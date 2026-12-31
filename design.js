@@ -68,7 +68,7 @@ function previewTee(){
 function printDraft(){if(validDesign()){studio=false;start(0,false,asDesign())}}
 function asJob(a){return [a.title,a.layers,a.tray,a.productType||0,a.fabric]}
 function archive(a,score){
- let n=state.portfolio.findIndex(d=>d.title===a.title&&d.fabric===a.fabric&&d.layers===a.layers);
+ let n=state.portfolio.findIndex(d=>d.title===a.title&&d.fabric===a.fabric&&d.layers===a.layers&&d.issue===a.issue);
  if(n>=0)score=Math.max(state.portfolio.splice(n,1)[0].score,score);
  state.portfolio.unshift({...a,score});save()
 }
@@ -90,14 +90,15 @@ function finishDesign(){
  rewardLink()+'<button class="'+(canBuy()?'wide':'primary')+'" onclick="board()">'+(a.event&&state.tourStep%3?'Continua il contratto':'Bacheca')+'</button><button onclick="detail(0,true)">Condividi</button> <button onclick="home()">Laboratorio</button>');
  sample('posted',asJob(a))
 }
-function menu(page=0){
+function menu(page=0,limited=false){
  if(busy)return;
- let ids=jobs.map((a,i)=>i).filter(i=>state.stars[i]),mine=state.portfolio.slice(page*9,page*9+9);
+ let ids=jobs.map((a,i)=>i).filter(i=>state.stars[i]),collection=state.portfolio.filter(a=>!limited||a.issue!=null),mine=collection.slice(page*9,page*9+9);
  show('<div class="giftHead"><h2>Creazioni</h2><button onclick="pop.close()">Chiudi</button></div>'+
+ (state.portfolio.some(a=>a.issue!=null)?'<button class="dayFilter" onclick="menu(0,'+(!limited)+')">'+(limited?'Tutte le creazioni':'Edizioni stagionali')+'</button>':'')+
  (doneCount()||Route.total()?'<button class="primary" onclick="editor()">Crea una maglietta</button>':'')+
- (mine.length?'<small>Le mie edizioni · '+state.portfolio.length+'</small><div class="personal">'+mine.map((a,i)=>'<button onclick="detail('+(i+page*9)+',true)">'+pic('own'+i)+a.title+'<br>'+stars(a.score)+'</button>').join('')+'</div>'+(page?'<button onclick="menu('+(page-1)+')">Indietro</button> ':'')+(state.portfolio.length>(page+1)*9?'<button onclick="menu('+(page+1)+')">Altre edizioni</button>':''):'')+
- (ids.length?'<small>Ordini · '+ids.length+' / 28</small><div id="grid">'+ids.map(i=>'<button onclick="detail('+i+',false)">'+pic('j'+i)+jobs[i][0]+'<br>'+stars(state.stars[i])+'</button>').join('')+'</div>':(mine.length?'':'<p>Completa la prima stampa per aprire il tuo archivio.</p>'))+'<button onclick="home()">Laboratorio</button>');
- for(let i of ids){edge(jobs[i]);sample('j'+i,jobs[i])}edge(j);
+ (mine.length?'<small>'+(limited?'Edizioni stagionali':'Le mie edizioni')+' · '+collection.length+'</small><div class="personal">'+mine.map((a,i)=>'<button onclick="detail('+state.portfolio.indexOf(a)+',true)">'+pic('own'+i)+a.title+(a.edition?'<br><small>'+a.edition+'</small>':'')+'<br>'+stars(a.score)+'</button>').join('')+'</div>'+(page?'<button onclick="menu('+(page-1)+','+limited+')">Indietro</button> ':'')+(collection.length>(page+1)*9?'<button onclick="menu('+(page+1)+','+limited+')">Altre edizioni</button>':''):'')+
+ (!limited&&ids.length?'<small>Ordini · '+ids.length+' / 28</small><div id="grid">'+ids.map(i=>'<button onclick="detail('+i+',false)">'+pic('j'+i)+jobs[i][0]+'<br>'+stars(state.stars[i])+'</button>').join('')+'</div>':(mine.length?'':'<p>Completa la prima stampa per aprire il tuo archivio.</p>'))+'<button onclick="home()">Laboratorio</button>');
+ if(!limited)for(let i of ids){edge(jobs[i]);sample('j'+i,jobs[i])}edge(j);
  mine.forEach((a,i)=>{let item=asJob(a);if(item[3])edge(item);sample('own'+i,item)});edge(j)
 }
 function detail(i,mine){

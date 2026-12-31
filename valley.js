@@ -333,7 +333,7 @@ function showBrief(){
  for(let k=0;k<2;k++)plot('offer'+k,artworkFor(b,k),true)
 }
 
-function spool(){return hoops[L.b-6]}
+function spool(){return L.hoop||hoops[L.b-6]}
 function canStitch(k){
  let [w,st,end,holes]=spool();
  return !holes.includes(k)&&!R.s.includes(k)&&around(R.s.at(-1),w).includes(k)&&(k!==end||R.s.length===w*w-holes.length-1)
@@ -365,7 +365,7 @@ function stitchView(){
  return '<div class="pcHoop"><div class="pcCloth" style="--n:'+w+'"><svg viewBox="0 0 '+(50*w)+' '+(50*w)+'">'+line+'stroke="#38190069" stroke-width="8" transform="translate(0 2)"/>'+line+'stroke="#ad4021" stroke-width="6"/>'+line+'stroke="#ffd481" stroke-dasharray="3 3" stroke-width="2"/></svg>'+pegs+'</div></div>'
 }
 function enamelView(){
- let {group,edge}=pool(R.s),colors=[...new Set(blanks[L.b-6])].sort(),w=Math.sqrt(R.s.length);
+ let {group,edge}=pool(R.s),colors=[...new Set(L.enamel||blanks[L.b-6])].sort(),w=Math.sqrt(R.s.length);
  let board=[...R.s].map((c,i)=>'<i class="'+(group.includes(i)?'fused':'')+'" style="--ink:'+jarColors[c]+'">'+(i===0?'★':jarGlyph[c])+'</i>').join('');
  let choices=colors.map(c=>btn('<i style="--ink:'+jarColors[c]+'">'+jarGlyph[c]+'</i>','dip:'+c,'pcPigment'+flagged(c),'aria-label="Smalto '+jarName[c]+'" '+(!edge.has(c)?'disabled':''))).join('');
  return '<div class="pcEnamel" role="img" aria-label="Spilla, '+group.length+' caselle unite su '+R.s.length+'" style="--n:'+w+'">'+board+'</div><div class="pcSwatches">'+choices+'</div>'
@@ -518,7 +518,7 @@ ink('g','Cabina','#e9462c',(g,v)=>{
  box(g,133,116,85,42,10,'#143747');box(g,171,116,8,42,1,v);
  box(g,145,171,60,5,2,'#ffecba')
 });
-for(let key of 'vcgGVyYHFB')inks[key].mask=inks[key].a.getContext('2d').getImageData(0,0,300,300).data;
+for(let key of 'vcgGVyYHFBJDA')inks[key].mask=inks[key].a.getContext('2d').getImageData(0,0,300,300).data;
 const stampColors=['#ed6846','#f9b23c','#4faf90','#397eae','#9a7ebc','#ad484a','#28615b','#6abacd'];
 const badgeName=['Vetta','Abete','Sole','Luna','Tenda','Gatto','Bici','Cabina'];
 const badgePaths=[
@@ -565,9 +565,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>3.3</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
+ if(isPreview)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>3.4</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
  return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>3.3</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>3.4</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
 }
 function showPanel(){
@@ -576,15 +576,117 @@ function showPanel(){
  document.body.classList.add('inValley');return true
 }
 function clearTimers(){
+ calendarDay=null;
  clearTimeout(postTimer);clearTimeout(turnTimer);holding=null;sewing=null;stamp=null;note='';highlight=[];sel3=-1
 }
 function exit(){
  if(isPreview){location.replace('./');return}
+ if((calendarDay!==null||L?.daily)&&typeof location!=='undefined'&&new URLSearchParams(location.search).has('oggi'))window.history?.replaceState(null,'',location.pathname);
  clearTimers();active=false;root.hidden=true;root.innerHTML='';$('mainGame').inert=false;document.body.classList.remove('inValley');home()
 }
 function mount(html,kind){
  root.className='pc '+kind;root.innerHTML=html;root.scrollTop=0
 }
+
+// The date and the chapter are independent. A saved Friday puzzle never
+// replaces the player's half-finished customer order.
+let calendarDay=null;
+const dayLayouts=[null,sortLayouts,sheetLayouts,patchLayouts,hoops,blanks,floodPar];
+const dayScore=d=>C.days?.[d]||0;
+const stamps=issue=>DayClub.weekDays.reduce((sum,_,i)=>sum+Number(!!dayScore(issue.first+i)),0);
+const stageFor=issue=>[2,0,1,0][issue.season];
+const nextPrize=count=>DayClub.thresholds.findIndex(n=>n>count);
+function dayBadge(info=DayClub.schedule()){
+ let done=dayScore(info.d);
+ return '<button class="dayBadge'+(done?' finished':'')+'" id="dayBadge" onclick="Route.daily()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 3V7M16 3V7M8 15L11 18L16 13"/></svg>'+(done?'Oggi ✓ · '+stamps(info)+'/7':'Sfida di oggi')+'</button>'
+}
+function drawPrize(id,info,i){
+ let el=$('pc'+id);if(!el)return;
+ let a=DayClub.productAt(info,i),g=el.getContext('2d');
+ g.clearRect(0,0,420,420);product(g,a.productType,a.layers,'',false,a.fabric)
+}
+function dayRibbon(info){
+ let count=stamps(info),slot=nextPrize(count),gap=slot<0?0:DayClub.thresholds[slot]-count;
+ if(slot<0)return 'Collezione completa';
+ if(gap>7-info.day-Number(!!dayScore(info.d)))return 'Vittorie di questa settimana · '+count;
+ return DayClub.products[slot]+' · '+(gap===1?'manca 1 vittoria':'mancano '+gap+' vittorie')
+}
+function weekRow(info){
+ return '<div class="dayWeek">'+DayClub.weekDays.map((name,i)=>{
+  let now=info.day===i,done=dayScore(info.first+i);
+  return '<span class="'+(now?'today ':'')+(done?'stamped':'')+'" aria-label="'+name+(now?', oggi':'')+(done?', completata':'')+'">'+name+'<i>'+(done?'✓':now?'★':i<info.day?'–':'·')+'</i></span>'
+ }).join('')+'</div>'
+}
+function daily(message=''){
+ if(isPreview||!showPanel())return;
+ clearTimers();L=null;R=null;sheet=null;won=false;
+ let info=DayClub.schedule(),best=dayScore(info.d),count=stamps(info),resume=!!C.dayRun&&C.dayRun.d===info.d;
+ calendarDay=info.d;
+ let shelf=DayClub.thresholds.map((n,i)=>{
+  let earned=count>=n;
+  return '<div class="dayPrize'+(earned?' earned':'')+'">'+canvasTag('day'+i,420)+'<b>'+DayClub.products[i]+'</b><span>'+(earned?'✓ In Creazioni':n+(n===1?' vittoria':' vittorie'))+'</span></div>'
+ }).join('');
+ let label=resume?'Riprendi':best?'Rigioca':'Gioca';
+ let pay=!best?'+'+info.fee+' G · Altri 10 G con tre stelle':best<3?'Migliora a tre stelle per altri 10 G':'Premio già ricevuto';
+ let next=DayClub.schedule(info.d+1),tomorrow=info.day===6?'Domani inizia «'+next.title+'»':'Domani · '+info.tomorrow;
+ let action=btn(label+' · '+info.mode,'today:'+info.d,'pcMain');
+ let lead=best?'Oggi · '+stars(best):'Sfida di oggi · '+DayClub.short(info.d);
+ mount(topBar(true)+'<div class="pcBrief dayBack"><div class="dayCard">'+
+  '<small>'+info.tag+'　/　'+info.range+'</small><h1>'+info.title+'</h1>'+
+  '<div class="dayWords">'+portrait(info.who)+'<div><b>'+cast[info.who][0]+'</b> «'+info.line+'»</div></div>'+
+  '<div class="dayShelf">'+shelf+'</div>'+
+  '<div class="dayNote">Un timbro al giorno. Valgono anche i giorni non consecutivi.</div>'+
+  weekRow(info)+'<div class="dayPlay"><b>'+lead+'</b><span>'+pay+'</span></div>'+
+  (message?'<p role="status">'+message+'</p>':'')+action+
+  '<p class="dayNext">'+tomorrow+' · Cambio alle 00:00 in Italia</p></div></div>','pcTalk pcLand'+stageFor(info));
+ for(let i=0;i<3;i++)drawPrize('day'+i,info,i)
+}
+function playDay(d){
+ if(isPreview||calendarDay!==d||!showPanel())return;
+ if(d!==DayClub.today())return daily('È iniziata una nuova giornata.');
+ clearTimers();won=false;calendarDay=null;
+ let info=DayClub.schedule(d);L=DayClub.build(info,dayLayouts);
+ sheet=L.t===2?makeSheet(L.cut,true):null;
+ R=C.dayRun?.d===d&&C.dayRun.mode===L.t?C.dayRun.run:createRun();
+ if(L.t===3&&R.failed&&R.s.bar.length<slots())R.failed=false;
+ rememberRun();render();root.querySelector('.pcWork')?.classList.add('pcUnfold')
+}
+function dayFinish(){
+ let info=L.daily,d=info.d;
+ if(d!==DayClub.today())return daily('È passata mezzanotte. La nuova sfida è pronta.');
+ let best=dayScore(d),points=score(),high=Math.max(points,best);
+ let bonus=high===3&&best<3?10:0,reward=(best?0:info.fee)+bonus;
+ C.days??={};C.days[d]=high;C.dayRun=null;state.cash+=reward;
+ let count=stamps(info),prize=best?-1:DayClub.thresholds.indexOf(count);
+ if(prize!==-1)archive(DayClub.productAt(info,prize),points);
+ else if(best&&high>best){
+  const piece=state.portfolio.find(a=>a.wonDay===d);
+  if(piece)piece.score=high
+ }
+ save();sound.hit('win');buzz(14);
+ let cash=root.querySelector('.pcCash');if(cash)cash.textContent=state.cash+' G';
+ let sub=reward?'+'+reward+' G · Saldo '+state.cash+' G':'Premio già ricevuto';
+ postTimer=setTimeout(()=>{
+  if(!active||!won||L?.daily!==info)return;
+  let header=prize>=0?DayClub.products[prize]+' in Creazioni!':best?'Sfida rigiocata!':'Sfida completata!';
+  let next=info.day<6?'Domani · '+info.tomorrow:'Domani inizia «'+DayClub.schedule(d+1).title+'»';
+  root.insertAdjacentHTML('beforeend','<div class="pcWin" role="status"><div class="pcTicket dayTicket"><small>'+info.title+'</small>'+
+   (prize>=0?canvasTag('prize',420):'')+'<div class="pcStars">'+stars(points)+'</div><h2>'+header+'</h2><b>'+sub+'</b>'+
+   weekRow(info)+'<p>'+dayRibbon(info)+'</p><p class="dayNext">'+next+'</p>'+btn('Torna al laboratorio','exit','pcMain')+'</div></div>');
+  if(prize>=0)drawPrize('prize',info,prize)
+ },restful()?160:720)
+}
+let lastDay=DayClub.today();
+function syncDay(){
+ if(isPreview||document.hidden)return;
+ let now=DayClub.today();
+ if(now===lastDay)return;
+ lastDay=now;
+ if(active&&(calendarDay!==null||L?.daily&&!won))return daily('La sfida di oggi è pronta.');
+ let tab=$('dayBadge');if(tab&&studio)tab.outerHTML=dayBadge()
+}
+document.addEventListener('visibilitychange',syncDay);window.addEventListener('pageshow',syncDay);setInterval(syncDay,30000);
+
 function setGarage(){
  if(!studio)return;
  let n=total(),i=Math.min(17,Math.floor(n/5));
@@ -593,11 +695,11 @@ function setGarage(){
  $('go').className='primary'+(!n?' beacon':'');
  $('sub').textContent=stages[stage()]+' · ★ '+rep();$('name').textContent=state.labName||'Print Club';
  $('tip').textContent=n>=size?'Tre capitoli · '+medals()+'/270 ★':client(i)[1]+' · '+(n%5)+'/5';
- $('labActions').innerHTML='<div class="actions"><button onclick="customize()">Personalizza</button><button onclick="Route.guide()" aria-label="Guida">?</button></div><div class="actions"><button onclick="Route.more()">Altri giochi</button><button class="teal" onclick="Route.map()">Mappa</button></div>';
+ $('labActions').innerHTML='<div class="actions"><button onclick="customize()">Personalizza</button><button onclick="Route.guide()" aria-label="Guida">?</button></div><div class="actions"><button onclick="Route.more()">Altri giochi</button><button class="teal" onclick="Route.map()">Mappa</button></div>'+dayBadge();
  say(canBuy()?aim()+' · Tocca la barra qui sotto.':n>=size?'18 collezioni consegnate · Migliora le tue stelle':n?'Ordine di '+client(i)[0]+' · consegna fra '+(5-n%5)+(n%5===4?' livello':' livelli'):'Il primo ordine di Ada · 5 livelli di fila')
 }
 function guide(){
- show('<small>Print Club 3.3</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
+ show('<small>Print Club 3.4</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
 }
 function more(){
  show('<small>Print Club · Laboratorio</small><h2>Altri giochi</h2><p>Qui trovi i lavori al banco e le sfide di stampa. I guadagni valgono anche per il nuovo capitolo.</p><button class="primary" onclick="pop.close();go()">Banco libero · '+doneCount()+'/28</button>'+(doneCount()||total()?sprintButton()+'<button onclick="editor(0)">Crea una maglietta</button><button onclick="board()">Bacheca</button>':'')+'<button onclick="pop.close()">Chiudi</button>')
@@ -646,10 +748,11 @@ function openLevel(i){
  rememberRun();render();root.querySelector('.pcWork')?.classList.add('pcUnfold')
 }
 function createRun(){
- let initial=[()=>'',()=>sortLayouts[L.b].slice(),()=>sheet.parts.map(()=>null),()=>({piles:patchLayouts[L.b].slice(),bar:''}),()=>[spool()[1]],()=>blanks[L.b-6]][L.t]();
- return {index:L.index,s:initial,hist:[],undo:0,help:0,twists:sheet?sheet.parts.map(()=>0):[],par:L.t===1?sortPlan(initial).length:L.t===5?floodPar[L.b-6]:0,failed:false}
+ let initial=[()=>'',()=>(L.jars||sortLayouts[L.b]).slice(),()=>sheet.parts.map(()=>null),()=>({piles:(L.piles||patchLayouts[L.b]).slice(),bar:''}),()=>[spool()[1]],()=>L.enamel||blanks[L.b-6]][L.t]();
+ return {index:L.index,s:initial,hist:[],undo:0,help:0,twists:sheet?sheet.parts.map(()=>0):[],par:L.t===1?sortPlan(initial).length:L.t===5?(L.par||floodPar[L.b-6]):0,failed:false}
 }
 function rememberRun(){
+ if(L.daily){if(!won){C.dayRun={d:L.daily.d,mode:L.t,run:R};save()}return}
  if(L.index===total()){C.run=R;save()}
 }
 function choose(k){
@@ -658,12 +761,12 @@ function choose(k){
  C.picks[L.b]=k;C.terms??=[];C.terms[L.b]=1;save();openLevel(L.index)
 }
 function allowance(){
- return [0,2,2,0,1,0][L.t]+Number(favor(L.b-1)==="undo")+Number(has(12))+freeMoves(L.t)+Number((L.b===1||L.b===5)&&helped(L.b-1))
+ return [0,2,2,0,1,0][L.t]+Number(!L.daily&&favor(L.b-1)==="undo")+Number(has(12))+freeMoves(L.t)+Number(!L.daily&&(L.b===1||L.b===5)&&helped(L.b-1))
 }
 function effort(){return R.undo+(L.t===1||L.t===5?Math.max(0,R.hist.length-R.par):0)}
 function freeClues(){
  if(isPreview)return 1;
- return Number(favor(L.b-1)==="clue")+Number(staff(0))+Number(has(10)&&L.t===0)+Number(precise([5,8,2,4,4,5][L.t]))+Number(L.b===2&&helped(1))
+ return Number(!L.daily&&favor(L.b-1)==="clue")+Number(staff(0))+Number(has(10)&&L.t===0)+Number(precise([5,8,2,4,4,5][L.t]))+Number(L.b===2&&helped(1))
 }
 function hintPenalty(){return Math.max(0,R.help-freeClues())}
 function score(){
@@ -688,7 +791,7 @@ function restart(){
  if(won||!R)return;clearTimers();R=createRun();rememberRun();render()
 }
 function finish(){
- if(won)return;won=true;if(isPreview)return previewEnd();let n=L.index,fresh=n===total(),points=score(),reward=0,delivery=0,bonus=0,doubled=false;
+ if(won)return;won=true;if(isPreview)return previewEnd();if(L.daily)return dayFinish();let n=L.index,fresh=n===total(),points=score(),reward=0,delivery=0,bonus=0,doubled=false;
  let previous=state.cash;
  let old=C.scores[n]||0;C.scores[n]=Math.max(old,points);
  if(fresh){
@@ -805,7 +908,7 @@ function status(txt,bad=false){
 function promptText(){
  if(L.t===4)return 'Dal rosso alla stella. Tocca o trascina su ogni foro una volta, senza diagonali.';
  if(L.t===5)return 'Parti dalla stella. Usa i colori qui sotto per unire tutta la spilla.';
- if(L.t===0&&has(17)&&L.index<total()&&R.s.length!==L.layers.length)return 'Ricrea il campione con tre stelle per la versione in oro.';
+ if(L.t===0&&!L.daily&&has(17)&&L.index<total()&&R.s.length!==L.layers.length)return 'Ricrea il campione con tre stelle per la versione in oro.';
  if(L.t===0)return R.s.length===L.layers.length?'Annulla uno strato e confronta le immagini.':'Tocca i telai dal fondo ai dettagli. Copia il campione.';
  if(L.t===1)return sel3<0?'Un colore per barattolo. Tocca prima quello da versare.':'Scegli un barattolo vuoto o con lo stesso colore in cima.';
  if(L.t===2)return sel3<0?'Trascina tutti gli adesivi sul foglio.'+(sheet.rotation?' Due tocchi per ruotarli.':' Oppure tocca un pezzo e poi il foglio.'):'Tocca una casella per posarlo.'+(sheet.rotation?' Ritocca l’adesivo per ruotarlo.':'');
@@ -816,7 +919,7 @@ function meterLine(){
  if(!t)bar=s.length+' / '+L.layers.length+' telai';
  if(t===1)bar=R.hist.length+(R.hist.length===1?' travaso':' travasi')+' · minimo '+R.par;
  if(t===2)bar=s.filter(Boolean).length+' / '+s.length+' adesivi';
- if(t===3)bar=(patchLayouts[L.b].join('').length-s.piles.join('').length-s.bar.length)/3+' / '+(patchLayouts[L.b].join('').length/3)+' terne';
+ if(t===3)bar=((L.piles||patchLayouts[L.b]).join('').length-s.piles.join('').length-s.bar.length)/3+' / '+((L.piles||patchLayouts[L.b]).join('').length/3)+' terne';
  if(t===4)bar=s.length+' / '+(spool()[0]**2-spool()[3].length)+' punti';
  if(t===5)bar=R.hist.length+(R.hist.length===1?' mossa':' mosse')+' · ★★★ entro '+(R.par+allowance());
  return bar
@@ -825,9 +928,9 @@ function flagged(id){return highlight.includes(id)?' pcHinted':''}
 function rackView(){
  let items=[...L.rack].map((id,i)=>{
   let at=R.s.indexOf(id);
-  return btn(canvasTag('ink'+i,200)+'<span>'+inks[id].name+'</span>'+(at<0?'':'<b>'+(at+1)+'</b>'),'ink:'+id,'pcFrame'+('iurowFY'.includes(id)?' pcPale':'')+(at>=0?' printed':'')+flagged(id),at>=0||R.s.length===L.layers.length?'disabled':'')
+  return btn(canvasTag('ink'+i,200)+'<span>'+inks[id].name+'</span>'+(at<0?'':'<b>'+(at+1)+'</b>'),'ink:'+id,'pcFrame'+('iurowFYJD'.includes(id)?' pcPale':'')+(at>=0?' printed':'')+flagged(id),at>=0||R.s.length===L.layers.length?'disabled':'')
  }).join('');
- let slots=Array.from(L.layers,(_,i)=>'<span class="'+(R.s[i]?('iurowFY'.includes(R.s[i])?'pcFull pcPale':'pcFull'):'')+'">'+(R.s[i]?canvasTag('slot'+i,100):i+1)+'</span>').join('');
+ let slots=Array.from(L.layers,(_,i)=>'<span class="'+(R.s[i]?('iurowFYJD'.includes(R.s[i])?'pcFull pcPale':'pcFull'):'')+'">'+(R.s[i]?canvasTag('slot'+i,100):i+1)+'</span>').join('');
  return '<div class="pcProof"><div><small>Campione</small><div class="pcSample">'+canvasTag('goal')+'</div></div><div class="pcActual"><small>La tua stampa</small><div class="pcPrintArea">'+canvasTag('proof')+(stamp?'<div class="pcReveal">'+canvasTag('newInk')+'</div><div class="pcPass" style="--pcInk:'+inks[stamp].v+'"></div>':'')+'</div></div></div><div class="pcSlots">'+slots+'</div><div class="pcFrames" style="--cols:'+Math.ceil(L.rack.length/2)+'">'+items+'</div>'
 }
 function jarView(){
@@ -865,10 +968,14 @@ function render(){
   title=L.t===4?'Ricamo':'Spilla';
   trail='<div class="pcHead">'+portrait(0)+'<div><small>Prova libera · Garda</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>'+(L.t===4?'1':'2')+' di 2</small></div></div>'
  }
- mount(topBar()+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore','aria-label="Punteggio e regole"')+(isPreview?'<span class="pcDemo">La partita resta invariata</span>':ribbon())+'<span class="pcRun">'+(isPreview?'':+(L.index<total()?'Riprova':(C.chain%3===2&&hintPenalty()===0?'Paga ×2':'Serie '+(C.chain%3)+'/3')))+'</span></div></div>'+
+ if(L.daily){
+  let info=L.daily;title=dayScore(info.d)?'Rigioca':'Sfida di oggi';
+  trail='<div class="pcHead">'+portrait(info.who)+'<div><small>'+info.title+'</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>'+DayClub.short(info.d)+'</small></div></div>'
+ }
+ mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore','aria-label="Punteggio e regole"')+(L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):isPreview?'<span class="pcDemo">La partita resta invariata</span>':ribbon())+'<span class="pcRun">'+(isPreview?'':L.daily?stamps(L.daily)+'/7':(L.index<total()?'Riprova':(C.chain%3===2&&hintPenalty()===0?'Paga ×2':'Serie '+(C.chain%3)+'/3')))+'</span></div></div>'+
  '<div class="pcAdvice" aria-live="polite" id="pcTip">'+(note||promptText())+'</div>'+
  '<div class="pcActions">'+btn(icon('undo')+'Annulla','back','',''+(!R.hist.length?'disabled':''))+btn(icon('restart')+'Riprova','reset')+btn(icon('hint')+'Indizio'+(R.help<freeClues()?' gratis':score()>1?' −1★':''),'hint','pcYellow')+'</div>'+
- (R.failed?'<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>'+btn('Riprova subito','reset','pcMain')+btn('Annulla la mossa','back','pcPlain')+btn('Mappa','map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+chapter(L.b));
+ (R.failed?'<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>'+btn('Riprova subito','reset','pcMain')+btn('Annulla la mossa','back','pcPlain')+btn(L.daily?'Sfida di oggi':'Mappa','map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
  if(L.t===0){
   plot('goal',L.layers);plot('proof',stamp?R.s.slice(0,-1):R.s);if(stamp){plot('newInk',stamp);$('pcslot'+(R.s.length-1))?.classList.add('justSet')}
   [...L.rack].forEach((id,i)=>plot('ink'+i,id));[...R.s].forEach((id,i)=>plot('slot'+i,id));
@@ -960,15 +1067,18 @@ function rules(){
  'Parti dal filo rosso. Trascina o tocca un foro alla volta, solo in orizzontale o verticale. Devi passarli tutti prima di chiudere sulla stella. Tocca il foro precedente per tornare indietro.',
  'La zona della stella cambia colore e assorbe le caselle dello stesso colore che toccano un suo lato. Unisci tutta la spilla. Il minimo è di '+R.par+' mosse.'
  ][L.t];
- show('<small>Livello '+(L.index+1)+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p><p>Per tre stelle hai '+n+' correzioni gratuite.'+(L.t===1?' Ogni travaso oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.</p><button class="primary" onclick="pop.close()">Continua</button>')
+ show('<small>'+(L.daily?'Sfida di oggi':isPreview?'Prova libera':'Livello '+(L.index+1))+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p><p>Per tre stelle hai '+n+' correzioni gratuite.'+(L.t===1?' Ogni travaso oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella.</p><p>'+(L.daily?'La sfida non cambia la serie dei 90 livelli. Ricevi un solo timbro al giorno.':'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.')+'</p><button class="primary" onclick="pop.close()">Continua</button>')
 }
 function act(action){
  if(action==='continue'&&won&&L&&R&&L.index===total()-1&&L.k!==4){clearTimers();return next()}
  let [key,idx]=action.split(':'),i=Number(idx);
+ if(key==='today')return playDay(i);
+ if(key==='daily')return daily();
  if(key==='equipment')return seeTool(i);
  if(key==='exit')return exit();
  if(key==='preview2'&&won&&isPreview)return preview(1);
  if(key==='region'&&[0,1,2].includes(i))return map(i);
+ if(key==='map'&&L?.daily)return daily();
  if(key==='map')return map(L&&!(won&&L.index===total()-1)?chapter(L.b):undefined);
  if(key==='audio')return sound.settings();
  if(key==='next')return next();
@@ -1032,5 +1142,5 @@ function finalMedal(){
  let guides=helped(17);
  return '<svg class="tile" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#192d31" stroke="#e8aa37" stroke-width="5"/><circle cx="50" cy="50" r="40" fill="'+(guides?'#ffcd61':'#a4d6da')+'" stroke="#fff1ba" stroke-width="3"/><path fill="#16403d" d="'+(guides?'M14 66L40 31L48 43L60 23L88 66ZM40 70H60V78H40Z':'M50 12L60 39L88 39L66 56L74 82L50 65L26 82L34 56L12 39L40 39Z')+'"/></svg>'
 }
-return {preview,install,toolDescription,nextPerk,gift:i=>i===16?finalMedal():badge([6,3,0,1,2,4,5,7][i-8]).replace('<svg','<svg class="tile"'),next,map,more,guide,active:()=>active,setGarage,total,medals}
+return {daily,preview,install,toolDescription,nextPerk,gift:i=>i===16?finalMedal():badge([6,3,0,1,2,4,5,7][i-8]).replace('<svg','<svg class="tile"'),next,map,more,guide,active:()=>active,setGarage,total,medals}
 })();

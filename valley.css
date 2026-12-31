@@ -444,3 +444,49 @@ body,.pc button,.pc{font-family:"Avenir Next","Trebuchet MS",system-ui,sans-seri
 .pc .pcTab{min-height:37px}
 
 .pcDemo{font-weight:750;color:#ffe9bb;font-size:12px;line-height:1.2}.pc .pcPin.used i{transform:translateZ(0)}
+
+
+/* Weekly collection and calendar */
+#labActions .dayBadge{pointer-events:auto;position:absolute;top:calc(100% + 9px);right:0;display:flex;align-items:center;gap:7px;min-height:38px;padding:8px 13px;border-radius:12px;background:linear-gradient(180deg,#ffe4a0,#f6ba50);color:#273832;border:1px solid #fff4bf;outline:1px dashed #98602574;outline-offset:-4px;box-shadow:0 3px #935c2e,0 6px 12px #11241e35;font-size:12px;font-weight:900}
+#labActions .dayBadge.finished{background:#e2efd9;color:#21503d;box-shadow:0 3px #6d8061,0 6px 12px #11241e35}
+.pc .dayBack{justify-content:flex-start;flex-direction:column;padding:14px}
+.pc .dayCard{padding:24px 18px 20px;flex-shrink:0;margin:auto;display:flex;flex-direction:column;align-items:stretch;width:min(100%,430px);border:1px solid #ffebba;outline:1px dashed #a9774760;outline-offset:-7px;box-shadow:0 15px 40px #10201566;border-radius:19px;background:var(--sheet);text-align:center;gap:12px;animation:pcUp .5s var(--pcEase);color:#223932}
+.pc .dayCard>small{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#8f5021;font-weight:900;opacity:1}
+.pc .dayCard h1{font-family:Georgia,serif;font-size:clamp(25px,7.3vw,34px);line-height:1.05;letter-spacing:-.04em}
+.dayWords{display:flex;align-items:center;gap:10px;text-align:left;line-height:1.28;font-size:14px}
+.dayWords .portrait{flex:none;width:52px;height:52px}
+.dayWords b{display:block;color:#365c50;font-size:12px;letter-spacing:.8px;text-transform:uppercase;margin-bottom:2px}
+.dayShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.dayPrize{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 3px 9px;border-radius:11px;box-shadow:inset 0 0 0 1px #b58b544f;background:linear-gradient(160deg,#f6e8c9,#eddfbf80);font-size:13px}
+.dayPrize canvas{display:block;width:100%;max-width:118px;height:auto;max-height:14dvh;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 2px #522d1b28)}
+.dayPrize span{font-size:11px;color:#86511e;font-weight:750}
+.dayPrize.earned{background:#d6e5cb;box-shadow:inset 0 0 0 1px #2b583459}
+.dayPrize.earned span{color:#2c623e}
+.dayNote{font-size:13px;line-height:1.28;font-weight:650}
+.dayWeek{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;align-self:stretch}
+.dayWeek span{font-size:10px;display:grid;justify-items:center;gap:5px;color:#675949;font-weight:800;text-transform:uppercase}
+.dayWeek i{display:grid;place-items:center;width:clamp(24px,7.5vw,32px);aspect-ratio:1;border:1.4px dashed #aa8f68;border-radius:50%;font:900 15px system-ui;background:#dec99c44;color:#826b46}
+.dayWeek .today i{border:2px solid #c3832a;background:#ffe19b;color:#955920;box-shadow:inset 0 0 0 2px #ffefbf}
+.dayWeek .stamped i{border:2px solid #2b6250;background:#2e6652;color:#fff4d5;box-shadow:inset 0 0 0 1.5px #fff3d4c7;transform:rotate(-9deg)}
+.dayPlay{display:grid;gap:3px;border-top:1px dashed #ab8a557d;padding-top:11px}
+.dayPlay b{font-size:16px;font-weight:900}
+.dayPlay span{font-size:13px;color:#3e6154;font-weight:800}
+.pc .dayCard .pcMain{min-height:49px;box-shadow:0 4px #a76c2a,0 6px 12px #6c3e1326}
+.pc .dayNext,.pc .dayTicket .dayNext{font-size:12px;line-height:1.34;font-weight:700;color:#516254}
+.pc .dayTicket #pcprize{width:min(21dvh,50%);height:auto;align-self:center;animation:pcUp .55s var(--pcEase)}
+.pc .pcCalendarLink{font-size:12px;line-height:1.12;min-height:37px;flex:1;background:#ffe7b0;border-radius:10px;color:#3d412f;padding:5px;max-width:260px;box-shadow:0 3px #a6733c}
+#pop .dayFilter{border:1px dashed #5e7768;background:#d5e7db;color:#254238;font-size:14px;min-height:42px}
+@media(max-height:705px),(max-width:350px){
+ .pc .dayBack{padding:8px 10px}
+ .pc .dayCard{gap:8px;padding:15px 14px}
+ .pc .dayCard h1{font-size:24px}
+ .dayWords{font-size:12px;gap:7px}.dayWords .portrait{width:43px;height:43px}
+ .dayPlay{padding-top:6px;gap:2px}.dayPlay b{font-size:14px}
+ .dayPlay span,.dayNote,.dayPrize b{font-size:12px}
+ .dayPrize canvas{max-height:12dvh}
+ .dayPrize span{font-size:10px}
+ .dayPrize{gap:1px;padding:5px 2px 6px}
+ .pc .dayNext{font-size:11px}.pc .dayCard .pcMain{min-height:44px}
+ #labActions .dayBadge{min-height:34px;padding-block:6px}
+}
+@media(prefers-reduced-motion:reduce){.pc .dayCard,.pc .dayTicket #pcprize{animation:none}}
