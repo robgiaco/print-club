@@ -15,15 +15,24 @@ gifts.push(
  ['Marta · Chalet Verde','La terrazza','La luna era uguale alla tua stampa. Ti mando la spilla della serata.','Spilla della luna · 90 G','moon',90],
  ['Nina · Club alpino','L’ultima cima','Questa è la prima toppa di chi è arrivato fin quassù.','Distintivo di vetta · 140 G','peak',140]
 );
-function available(){let n=doneCount(),m=state.valley?.scores?.length||0;return [n>0,state.stars.includes(3),n>=4,n>=7,n>=10,n>=14,n>=20,n>=28,m>=10,m>=20,m>=30].map((v,i)=>v?i:-1).filter(i=>i>=0&&!state.opened.includes(i))}
-const namesOfGifts=['Buono materiali','Lente','Ordine speciale','Abete di Natale','Tramonto viola','Pass per il backstage','Bandiera della vetta','Targa d’oro','Ruota del giro','Luna di smalto','Vetta d’oro'];
+gifts.push(
+ ['Lia · Bike Club','La pista sul lago','Ho ritagliato un abete dal copertone della mia prima bici.','Abete di gomma · 100 G','tyre',100],
+ ['Marta · Chalet Verde','A fine stagione','Il primo sole visto dal molo nuovo. L’ho fatto incidere per te.','Sole del molo · 120 G','sun',120],
+ ['Nina · Club alpino','La traversata','Una tenda da tasca. Per ricordarti la notte dopo la regata.','Tenda sul lago · 150 G','tent',150],
+ ['Lia · Bike Club','Prima neve','Quel gatto ha seguito le bici fino al traguardo. Ora è la nostra mascotte.','Gatto delle nevi · 120 G','cat',120],
+ ['Marta · Chalet Verde','L’ultimo impianto','Una corsa in cabina tutta per te. La sera le luci sembrano stelle.','Cabina di latta · 160 G','cabin',160],
+ ['Nina · Club alpino','La fiaccolata','Ci hai accompagnati fino alla fine. Ora il tuo nome è sul sentiero.','Edizione della fiaccolata · 250 G','trail',250]
+);
+function available(){let n=doneCount(),m=state.valley?.scores?.length||0;return [n>0,state.stars.includes(3),n>=4,n>=7,n>=10,n>=14,n>=20,n>=28,m>=10,m>=20,m>=30,m>=40,m>=50,m>=60,m>=70,m>=80,m>=90].map((v,i)=>v?i:-1).filter(i=>i>=0&&!state.opened.includes(i))}
+const namesOfGifts=['Buono materiali','Lente','Ordine speciale','Abete di Natale','Tramonto viola','Pass per il backstage','Bandiera della vetta','Targa d’oro','Ruota del giro','Luna di smalto','Vetta d’oro','Abete di gomma','Sole del molo','Tenda sul lago','Gatto delle nevi','Cabina di latta','Medaglia della fiaccolata'];
+function giftName(i){return i===16?(state.valley.picks[17]===0?'Oro delle guide':'Stella del sentiero'):namesOfGifts[i]}
 function presentArt(i){if(i>7)return Route.gift(i);return i===7?'<svg class="tile" viewBox="0 0 120 120" aria-label="Targa dorata"><rect width="120" height="120" fill="#fbedd1"/><rect x="8" y="21" width="104" height="80" rx="6" fill="#a57426"/><rect x="10" y="19" width="100" height="78" rx="5" fill="#ffcc57" stroke="#996719"/><path d="M21 57L42 33 55 48 69 29 99 57Z" fill="#185351"/><text x="60" y="82" text-anchor="middle" fill="#44340b" font-size="17" font-weight="bold">28 / 28</text></svg>':artwork([3,4,5,6,2,7,8][i])}
 function prize(){
 if(busy)return;let wait=available(),received=state.opened.slice().reverse();if(!wait.length&&!received.length)return;
 show('<div class="giftHead"><h2>Regali</h2><button onclick="pop.close()">Chiudi</button></div><small>'+received.length+' ricevuti · '+hearts()+' ♥</small>'+
 (wait.length?'<h3>Da scartare</h3>'+wait.map(i=>'<button class="parcelRow" onclick="claim('+i+')">'+giftIcon+'<span>Da '+gifts[i][0]+'</span><b>Scarta</b></button>').join(''):'')+
-(received.length?'<h3>La tua collezione</h3><div class="collection">'+received.map(i=>'<button onclick="giftDetail('+i+')">'+presentArt(i)+'<b>'+namesOfGifts[i]+'</b><span>Da '+gifts[i][0]+'</span></button>').join('')+'</div>':'')+'<p>'+buffs()+'</p>')}
-function giftDetail(i,fresh=false){if(!state.opened.includes(i))return;let [from,title,note,desc]=gifts[i];show('<small>'+title+'</small><div class="keepsake">'+presentArt(i)+'</div><h2>'+namesOfGifts[i]+'</h2><b>Da '+from+'</b><p>«'+note+'»</p><div class="bond">'+desc+'</div>'+(fresh?rewardLink():'')+(fresh&&available().length?'<button class="wide" onclick="claim()">Scarta il prossimo</button>':'')+'<button onclick="prize()">Tutti i regali</button> <button onclick="pop.close()">Chiudi</button>')}
+(received.length?'<h3>La tua collezione</h3><div class="collection">'+received.map(i=>'<button onclick="giftDetail('+i+')">'+presentArt(i)+'<b>'+giftName(i)+'</b><span>Da '+gifts[i][0]+'</span></button>').join('')+'</div>':'')+'<p>'+buffs()+'</p>')}
+function giftDetail(i,fresh=false){if(!state.opened.includes(i))return;let [from,title,note,desc]=gifts[i];show('<small>'+title+'</small><div class="keepsake">'+presentArt(i)+'</div><h2>'+giftName(i)+'</h2><b>Da '+from+'</b><p>«'+note+'»</p><div class="bond">'+desc+'</div>'+(fresh?rewardLink():'')+(fresh&&available().length?'<button class="wide" onclick="claim()">Scarta il prossimo</button>':'')+'<button onclick="prize()">Tutti i regali</button> <button onclick="pop.close()">Chiudi</button>')}
 function claim(i=available()[0]){if(!available().includes(i))return;let [from,title,_,desc,key,n]=gifts[i];sound.hit('gift');state.opened.push(i);if(key==='shield'||key==='bonus')state[key]+=n;else{state.cash+=n;state.keeps.push(key)}if(key==='violet')state.poster=3;save();refresh();giftDetail(i,true)}
 function buffs(){return [state.shield?state.shield+' pass Aiuto disponibili':'',state.bonus?'Prossima novità +'+state.bonus+' G':'',state.tips?'Bonus 3 stelle +'+state.tips+' G':''].filter(Boolean).join(' · ')}
 function home(){pop.close();studio=true;sceneDirty=true;refresh()}
@@ -54,7 +63,7 @@ function onward(){
  let n=nextJob();
  if(doneCount()===jobs.length&&!repeat)return '<button class="primary" onclick="finale()">Festeggia con i clienti →</button>';
  if(n>=0)return '<button class="primary" onclick="resumeJob()">Continua · '+jobs[n][0]+' →</button>';
- if(Route.total()<30)return '<button class="primary" onclick="home();Route.next()">Continua · Livello '+(Route.total()+1)+' →</button>';
+ if(Route.total()<90)return '<button class="primary" onclick="home();Route.next()">Continua · Livello '+(Route.total()+1)+' →</button>';
  return '<button class="primary" onclick="home()">Rientra in laboratorio →</button>'
 }
 function benchProgress(){
@@ -121,7 +130,7 @@ function canBuy(){let i=goal();return i>0&&state.cash>=item(i)[1]}
 function rewardLink(){
  if(!canBuy())return '';
  let i=goal();
- return '<button class="primary claim" onclick="focusGoal()">'+(i>12?'Assumi ':i>9?'Potenzia · ':'Sblocca ')+item(i)[0]+' · '+item(i)[1]+' G</button>'
+ return '<button class="primary claim" onclick="focusGoal()">'+(isHire(i)?'Assumi ':i>9?'Potenzia · ':'Sblocca ')+item(i)[0]+' · '+item(i)[1]+' G</button>'
 }
 function labUI(){
  let i=goal(),gap=i?item(i)[1]-state.cash:0;

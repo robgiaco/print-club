@@ -39,8 +39,13 @@ const jobs=[
 ['Pin del lago','bml','lmb',5],['Pin del passo','omf','fmo',5],['Luna piena','nump','um pn'.replace(' ','') ,6],['Costa Sud','beqt','qbet',6],['Portachiavi','mf','fm',7],['Segnalibro','xp','px',7],['Borraccia','beqt','tqeb',8],['Tazza','oxz','zox',8],['Linea Aurora','smf','fsm',9],['Linea Onda','sekw','wkse',9]];
 const types=['T-shirt','Shopper','Adesivo','Targhetta da bastone','Patch','Spilla in metallo','Magnete in metallo','Pelle','Gadget','Linea dedicata'];
 const gear=[['',0,''],['Piano tessile',240,'Allinea la tela e stampa le shopper.'],['Plotter',260,'Guida il taglio lungo il bordo degli adesivi.'],['Pressa curva',340,'Dosando la pressione, piega le targhette.'],['Ricamatrice',220,'Guida l’ago lungo il bordo delle patch.'],['Banco smalti',425,'Riempi a mano gli spazi delle spille.'],['Stampo magneti',490,'Sm alta e monta il retro magnetico.'.replace('Sm alta','Smalta')],['Punzone',580,'Imprimi un marchio a caldo sulla pelle.'],['Pressa cilindrica',675,'Centra il transfer sulla superficie curva.'],['Atelier',790,'Componi due linee coordinate per un cliente.'],['Luce di registro',160,'Prova il telaio in trasparenza prima di stampare.'],['Guida assistita',220,'Allarga la zona precisa di taglio, cucitura e pressione.'],['Racla di recupero',240,'Annulla una mossa senza perdere una stella.']];
-let state={cash:0,stars:jobs.map(()=>0),owns:[0],claimed:0,last:0,models:{},team:[],opened:[],due:3,keeps:[],poster:0,bonus:0,shield:0,story:null,deck:[],tips:0};try{let r=JSON.parse(localStorage.printClubStories);if(r?.stars?.length===jobs.length)state=r}catch{}
-const has=i=>state.owns.includes(i),hearts=()=>state.stars.reduce((s,n)=>s+n,0),save=()=>{try{localStorage.printClubStories=JSON.stringify(state)}catch{}};
+const isHire=i=>i===13||i===14;
+gear[15]=['Ago laser',1300,'Nel filo continuo il laser evita i punti che portano a un vicolo cieco.'];
+gear[16]=['Vasca a doppio bagno',1800,'Due mosse in più per le tre stelle sullo smalto.'];
+gear[17]=['Pressa a foglia d’oro',2750,'Ogni stampa a tre stelle crea un’edizione con alloro dorato. Vale anche nelle rigiocate.'];
+const isPreview=typeof location!=='undefined'&&new URLSearchParams(location.search).get('prova')==='1';
+let state={cash:0,stars:jobs.map(()=>0),owns:[0],claimed:0,last:0,models:{},team:[],opened:[],due:3,keeps:[],poster:0,bonus:0,shield:0,story:null,deck:[],tips:0};if(!isPreview)try{let r=JSON.parse(localStorage.printClubStories);if(r?.stars?.length===jobs.length)state=r}catch{}
+const has=i=>state.owns.includes(i),hearts=()=>state.stars.reduce((s,n)=>s+n,0),save=()=>{if(isPreview)return;try{localStorage.printClubStories=JSON.stringify(state)}catch{}};
 let lv=0,j=jobs[0],type=0,seq='',sel='',pct=0,lift=1,studio=true,zoomT=0,rot=-.29,drag=null,mode='print',busy=false,errors=0,aids=0,progress=0,choice=[],painted={},past=[],guide=false,stamp=0,phase=0,frameId=0;
 const art=tex(300),ac=art.getContext('2d',{willReadFrequently:true});
 for(let id in inks)inks[id].mask=inks[id].a.getContext('2d').getImageData(0,0,300,300).data;
@@ -92,22 +97,22 @@ function flat(x,y,z,w,d,v){poly(v,[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z])}
 function rod(x,y,z,X,Y,Z,r,v){let a=point(x,y,z),b=point(X,Y,Z);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=v;c.lineWidth=r*S;c.lineCap='round';c.stroke()}
 function can(x,y,z,r,h,v){let a=point(x,y,z),b=point(x,y,z+h),R=r*S;c.save();c.translate(...a);c.fillStyle=grad(c,-R,0,R,0,'#0006',v,v,'#fff8',v,'#0003');c.beginPath();c.ellipse(0,0,R,R*U,0,0,pi);c.lineTo(-R,b[1]-a[1]);c.ellipse(0,b[1]-a[1],R,R*U,0,pi,2*pi);c.closePath();c.fill();c.restore();c.beginPath();c.ellipse(...b,R,R*U,0,0,pi*2);c.fillStyle=v;c.fill()}
 function surface(x,y,z,s,back=false){c.save();c.transform(S*C*s,S*B*U*s,back?0:-S*B*s,back?S*V*s:S*C*U*s,...point(x,y,z))}
-const stages=['Garage','Capannone','Ufficio e produzione','Showroom','Polo creativo'],steps=[0,2,4,7,9],order=[4,1,2,3,5,6,7,8,9,10,11,12],count=()=>state.owns.filter(i=>i>0&&i<10).length,stage=()=>steps.filter(n=>count()>=n).length-1;
+const stages=['Garage','Capannone','Ufficio e produzione','Showroom','Polo creativo'],steps=[0,2,4,7,9],order=[4,1,2,3,5,6,7,8,9,10,11,12,15,16,17],count=()=>state.owns.filter(i=>i>0&&i<10).length,stage=()=>steps.filter(n=>count()>=n).length-1;
 let fresh=-1,popScale=1,auto=false,hits=[],preview=-1;
-function goal(){let i=state.target;return i&&!(i>12?staff(i-13):has(i))?i:order.find(k=>!has(k))}
+function goal(){let i=state.target;return i&&!(isHire(i)?staff(i-13):has(i))?i:[...order.slice(0,9),13,14,...order.slice(9)].find(k=>isHire(k)?!staff(k-13):!has(k))}
 function item(i){
- if(i>12)return [people[i-13][0],people[i-13][2]];
+ if(isHire(i))return [people[i-13][0],people[i-13][2]];
  let [title,price,desc]=gear[i],credit=i>0&&i<10?(state.valley?.voucher||0):0;
  return [title,Math.max(0,price-credit),desc]
 }
 function purchaseTool(i,model){
- if(!Number.isInteger(i)||i<1||i>12||has(i)||![1,2].includes(model))return false;
+ if(!Number.isInteger(i)||i<1||isHire(i)||!gear[i]||has(i)||![1,2].includes(model))return false;
  let cost=item(i)[1];if(state.cash<cost)return false;
  if(i<10){state.models[i]=model;if(state.valley)state.valley.voucher=0}
  state.owns.push(i);state.cash-=cost;return true
 }
-function aim(){let i=goal();if(!i)return 'Laboratorio completo';let [name,cost]=item(i);return cost<=state.cash?(i>12?'Assumi ':'Sblocca ')+name:name+' · mancano '+(cost-state.cash)+' G'}
+function aim(){let i=goal();if(!i)return 'Laboratorio completo';let [name,cost]=item(i);return cost<=state.cash?(isHire(i)?'Assumi ':'Sblocca ')+name:name+' · mancano '+(cost-state.cash)+' G'}
 function track(i){state.target=i;save();refresh();shop()}
-function focusGoal(){let i=goal();if(busy)return;if(!i||state.cash<item(i)[1])return shop();if(i>12)return team();if(i>9)return show('<small>Potenziamento permanente</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p><button class="primary" onclick="buy('+i+')">Acquista · '+gear[i][1]+' G</button><button onclick="shop()">Indietro</button>');compare(i)}
+function focusGoal(){let i=goal();if(busy)return;if(!i||state.cash<item(i)[1])return shop();if(isHire(i))return team();if(i>9)return show('<small>Potenziamento permanente</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p><button class="primary" onclick="buy('+i+')">Acquista · '+gear[i][1]+' G</button><button onclick="shop()">Indietro</button>');compare(i)}
 function progressCard(){let i=goal();if(!i)return '';let price=item(i)[1];return '<button class="track" onclick="focusGoal()"><small>Obiettivo · '+state.cash+' / '+price+' G</small>'+aim()+'<div class="rail"><div style="width:'+Math.min(100,state.cash/price*100)+'%"></div></div></button>'}
-function targetList(){show('<small>Risparmia per il prossimo acquisto</small><h2>Scegli il tuo obiettivo</h2>'+[...order.slice(0,9),13,14,10,11,12].filter(i=>i>12?!staff(i-13):!has(i)).map(i=>'<button class="store" onclick="track('+i+')"><span>'+item(i)[1]+' G</span>'+(goal()===i?'★ ':'')+item(i)[0]+'</button>').join('')+'<button onclick="shop()">Annulla</button>')}
+function targetList(){show('<small>Risparmia per il prossimo acquisto</small><h2>Scegli il tuo obiettivo</h2>'+[...order.slice(0,9),13,14,...order.slice(9)].filter(i=>isHire(i)?!staff(i-13):!has(i)).map(i=>'<button class="store" onclick="track('+i+')"><span>'+item(i)[1]+' G</span>'+(goal()===i?'★ ':'')+item(i)[0]+'</button>').join('')+'<button onclick="shop()">Annulla</button>')}

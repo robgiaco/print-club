@@ -194,6 +194,7 @@ if(t>0){for(let i=0;i<8;i++)tile(nx-16,ny-94+i*11,1,10,6,gold)}
 for(let id of state.team){let x=nx*(id?.73:.45)+Math.sin(clock*1.6+id)*12,y=ny-12;shadow(x-7,y-7,14,10);for(let dx of [-5,4])cube(x+dx,y,0,5,6,16,dark);cube(x-8,y-4,15,17,11,17,id?'#e26f43':'#369491');cube(x-6,y-4,32,14,12,13,'#fac394');cube(x-7,y-6,43,16,15,5,id?gold:dark);cube(x-7,y-5,34,4,11,11,dark);for(let dx of [-2,4])pot(x+dx,y+9,38,1.3,2,dark)}
 if(state.keeps.includes('pine')){for(let k=0;k<3;k++)pot(nx-19,ny*.48,8+k*11,16-4*k,14,'#28705c');pot(nx-19,ny*.48,44,5,6,gold)}
 if(state.keeps.includes('flag')){bar(nx-8,0,high,nx-8,0,high+49,3,dark);face(gold,[nx-8,0,high+49],[nx-56,0,high+13],[nx-8,0,high+20])}
+if(state.valley?.gold?.length){cube(8,5,12,70,3,21,gold,gold);label(43,9,17,'ORO '+state.valley.gold.length,13,dark)}
 if(state.keeps.includes('plaque')){cube(nx-mark+7,5,12,mark-14,3,21,gold,gold);label(nx-mark/2,9,17,'28 / 28',14,dark)}
 if(live)animateShop({g,nx,ny,cube,pot,bar,shadow,pt,gold,dark,paper});if(live&&hits.length){let active=hits.find(q=>q[0]===(fresh>=0?fresh:type))||hits[0];g.save();g.resetTransform();let r=w*(.022+.003*Math.sin(clock*4));let x=active[1],y=active[2]-active[3]*1.3;dot(g,x,y,r*1.15,dark);dot(g,x,y,r*.79,gold);g.restore()}
 g.restore()}

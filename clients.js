@@ -132,7 +132,7 @@ function deal(i){let f=state.friends[i];return f&&f.visits===0?cast[i][4+f.choic
 function pending(){return Object.keys(state.friends).map(Number).filter(i=>deal(i))}
 function customerList(){
 if(busy)return;let cards=cast.map((p,i)=>{let f=state.friends[i],d=deal(i),job=state.stars.findIndex((v,k)=>v&&owner(k)===i);
-if(job<0&&state.valley?.picks[i]!=null)return '<button class="client" onclick="Route.map()">'+portrait(i)+'<div><small>'+p[1]+'</small><b>'+p[0]+'</b><div>Dolomiti · '+Math.min(5,Route.total()-5*i)+'/5 livelli</div></div></button>';
+if(job<0&&state.valley?.picks[i]!=null){let b=state.valley.picks[i+12]!=null?i+12:state.valley.picks[i+6]!=null?i+6:i;return '<button class="client" onclick="Route.map()">'+portrait(i)+'<div><small>'+p[1]+'</small><b>'+p[0]+'</b><div>'+['Dolomiti','Garda','Inverno'][Math.floor(b/6)]+' · '+Math.min(5,Route.total()-5*b)+'/5 livelli</div></div></button>'}
 return '<button class="client" '+(job<0?'disabled':'onclick="invitation('+i+')"')+'>'+portrait(i)+'<div><small>'+p[1]+'</small><b>'+p[0]+'</b><div>'+(job<0?'Ancora da incontrare':d?d[0]+' · '+perks[d[2]]:'Riordina · 75 G'+(f?' · '+f.visits+' '+(f.visits===1?'ritorno':'ritorni'):''))+'</div>'+bondNote(i)+'</div></button>'}).join('');
 show('<small>Rubrica · '+pending().length+' proposte speciali</small><h2>I tuoi clienti</h2>'+cards+'<button onclick="pop.close()">Chiudi</button>')}
 function repeatIndex(i){if(i!==undefined&&deal(i)&&state.friends[i].original!=null)return state.friends[i].original;let ids=jobs.map((a,k)=>k).filter(k=>state.stars[k]&&(i===undefined||owner(k)===i));return ids[state.runs%ids.length]}
