@@ -10,9 +10,14 @@ const gifts=[
 ['Teo e Lia · Bike Club','Festa di primavera','Abbiamo fatto il pieno di iscrizioni. Ti abbiamo lasciato due pass per il backstage.','Due lavori con un aiuto gratuito ciascuno','shield',2],
 ['Nina · Club alpino','La vetta','Hai vestito tutti i nostri volontari. Ti mando la bandiera della spedizione.','Bandiera sul tetto del laboratorio','flag',0],
 ['Tutti i clienti','Collezione completa','Le tue 28 creazioni sono in mostra. Abbiamo fatto incidere una targa per il tuo studio.','Targa d’oro sulla parete','plaque',0]];
-function available(){let n=doneCount();return [n>0,state.stars.includes(3),n>=4,n>=7,n>=10,n>=14,n>=20,n>=28].map((v,i)=>v?i:-1).filter(i=>i>=0&&!state.opened.includes(i))}
-const namesOfGifts=['Buono materiali','Lente','Ordine speciale','Abete di Natale','Tramonto viola','Pass per il backstage','Bandiera della vetta','Targa d’oro'];
-function presentArt(i){return i===7?'<svg class="tile" viewBox="0 0 120 120" aria-label="Targa dorata"><rect width="120" height="120" fill="#fbedd1"/><rect x="8" y="21" width="104" height="80" rx="6" fill="#a57426"/><rect x="10" y="19" width="100" height="78" rx="5" fill="#ffcc57" stroke="#996719"/><path d="M21 57L42 33 55 48 69 29 99 57Z" fill="#185351"/><text x="60" y="82" text-anchor="middle" fill="#44340b" font-size="17" font-weight="bold">28 / 28</text></svg>':artwork([3,4,5,6,2,7,8][i])}
+gifts.push(
+ ['Lia · Bike Club','Il giro del lago','Al traguardo ci aspettavi anche tu. Questa ruota è per il tuo banco!','Patch del giro · 60 G','wheel',60],
+ ['Marta · Chalet Verde','La terrazza','La luna era uguale alla tua stampa. Ti mando la spilla della serata.','Spilla della luna · 90 G','moon',90],
+ ['Nina · Club alpino','L’ultima cima','Questa è la prima toppa di chi è arrivato fin quassù.','Distintivo di vetta · 140 G','peak',140]
+);
+function available(){let n=doneCount(),m=state.valley?.scores?.length||0;return [n>0,state.stars.includes(3),n>=4,n>=7,n>=10,n>=14,n>=20,n>=28,m>=10,m>=20,m>=30].map((v,i)=>v?i:-1).filter(i=>i>=0&&!state.opened.includes(i))}
+const namesOfGifts=['Buono materiali','Lente','Ordine speciale','Abete di Natale','Tramonto viola','Pass per il backstage','Bandiera della vetta','Targa d’oro','Ruota del giro','Luna di smalto','Vetta d’oro'];
+function presentArt(i){if(i>7)return Route.gift(i);return i===7?'<svg class="tile" viewBox="0 0 120 120" aria-label="Targa dorata"><rect width="120" height="120" fill="#fbedd1"/><rect x="8" y="21" width="104" height="80" rx="6" fill="#a57426"/><rect x="10" y="19" width="100" height="78" rx="5" fill="#ffcc57" stroke="#996719"/><path d="M21 57L42 33 55 48 69 29 99 57Z" fill="#185351"/><text x="60" y="82" text-anchor="middle" fill="#44340b" font-size="17" font-weight="bold">28 / 28</text></svg>':artwork([3,4,5,6,2,7,8][i])}
 function prize(){
 if(busy)return;let wait=available(),received=state.opened.slice().reverse();if(!wait.length&&!received.length)return;
 show('<div class="giftHead"><h2>Regali</h2><button onclick="pop.close()">Chiudi</button></div><small>'+received.length+' ricevuti · '+hearts()+' ♥</small>'+
@@ -64,13 +69,13 @@ show('<small>'+(locked?'Da sbloccare':award?'Nuova sede sbloccata':t===stage()?'
 let plan=state.owns.filter(i=>i<10);if(t!==stage())plan=[...new Set([...plan,...order])].slice(0,steps[t]+1);
 let canvas=$('tourpic');if(locked){canvas.width=24;canvas.height=20}
 diorama(canvas.getContext('2d'),canvas.width,canvas.height,t,plan)}
-function shop(tab=0){if(busy)return;show('<button style="float:right" onclick="pop.close()">Chiudi</button><small>'+state.cash+' G · '+state.stars.filter(Boolean).length+' creazioni</small><h2>Il tuo laboratorio</h2>'+(goal()?'<button onclick="targetList()">★ '+aim()+' · Cambia</button> ':'')+rewardLink()+'<div class="tabBar">'+['Macchine','Potenziamenti','Squadra'].map((n,k)=>'<button class="'+(k===tab?'on':'')+'" onclick="'+(k===2?'team()':'shop('+k+')')+'">'+n+'</button>').join('')+'<small>'+(tab?'Bonus permanenti':'Due nuovi ordini per macchina')+'</small>'+order.filter(i=>tab?i>9:i<10).sort((a,b)=>Number(has(a))-Number(has(b))).map(i=>{let [name,price,desc]=gear[i];return i?'<button class="store" '+(has(i)?(i<10?'onclick="pop.close();studio=true;enter('+i+')" ':'disabled'):price>state.cash?'disabled':'onclick="compare('+i+')"')+'><span>'+(has(i)?i<10?'Apri':'Attivo':price+' G')+'</span>'+name+(state.models[i]===1?' · Precisione':state.models[i]===2?' · Serie':'')+'<div>'+desc+'</div></button>':''}).join('')+repeatOffer()+'<button onclick="pop.close()">Chiudi</button>')}
-function compare(i){if(i>9)return buy(i);show('<small>'+gear[i][1]+' G · Acquisto definitivo</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p><button class="store" style="border-left:7px solid #45c7c0" onclick="buy('+i+',1)">Precisione<div>Bersagli più larghi, cursore più lento e un aiuto extra per lavoro.</div></button><button class="store" style="border-left:7px solid #ff962e" onclick="buy('+i+',2)">Serie<div>Ritmo più veloce. Ogni nuova creazione vale 35 G in più.</div></button><button onclick="shop()">Indietro</button>')}
+function shop(tab=0){if(busy)return;show('<button style="float:right" onclick="pop.close()">Chiudi</button><small>'+state.cash+' G · '+state.stars.filter(Boolean).length+' lavori al banco · '+Route.total()+' livelli</small><h2>Il tuo laboratorio</h2>'+(goal()?'<button onclick="targetList()">★ '+aim()+' · Cambia</button> ':'')+rewardLink()+'<div class="tabBar">'+['Macchine','Potenziamenti','Squadra'].map((n,k)=>'<button class="'+(k===tab?'on':'')+'" onclick="'+(k===2?'team()':'shop('+k+')')+'">'+n+'</button>').join('')+'<small>'+(tab?'Bonus permanenti':'Due nuovi ordini per macchina')+'</small>'+order.filter(i=>tab?i>9:i<10).sort((a,b)=>Number(has(a))-Number(has(b))).map(i=>{let [name,price,desc]=gear[i];return i?'<button class="store" '+(has(i)?(i<10?'onclick="pop.close();studio=true;enter('+i+')" ':'disabled'):price>state.cash?'disabled':'onclick="compare('+i+')"')+'><span>'+(has(i)?i<10?'Apri':'Attivo':price+' G')+'</span>'+name+(state.models[i]===1?' · Precisione':state.models[i]===2?' · Serie':'')+'<div>'+desc+'</div></button>':''}).join('')+repeatOffer()+'<button onclick="pop.close()">Chiudi</button>')}
+function compare(i){if(i>9)return buy(i);show('<small>'+gear[i][1]+' G · Acquisto definitivo</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p>'+([1,2,4].includes(i)?'<p><b>Dolomiti · '+({1:'Inchiostri',2:'Adesivi',4:'Patch'}[i])+'</b><br>Precisione dà 5 G e '+(i===4?'un indizio gratuito':'una correzione extra')+'. Serie dà 15 G. Bonus per ogni nuovo livello di questo tipo.</p>':'')+'<button class="store" style="border-left:7px solid #45c7c0" onclick="buy('+i+',1)">Precisione<div>Al banco hai bersagli più larghi, cursore lento e un aiuto extra.</div></button><button class="store" style="border-left:7px solid #ff962e" onclick="buy('+i+',2)">Serie<div>Al banco giochi più veloce e guadagni 35 G in più.</div></button><button onclick="shop()">Indietro</button>')}
 function buy(i,model=1){if(has(i)||state.cash<gear[i][1])return;sound.hit('buy');let before=stage();if(i<10)state.models[i]=model;state.owns.push(i);state.cash-=gear[i][1];save();sceneDirty=true;pop.close();studio=true;zoomT=0;fresh=i;popScale=.12;if(i<10)start(8+i*2);else refresh();arrival(i,before)}
 // Reputation opens new commissions. Best campaign scores count once.
 state.chain??=0;state.commissions??=0;state.portfolio??=[];state.badges??=[];state.fame??=0;
 state.decor??=0;state.floor??=0;state.tourStep??=0;state.eventWins??=0;
-const rep=()=>hearts()+state.fame;
+const rep=()=>hearts()+state.fame+(state.valley?.scores?.reduce((a,b)=>a+b,0)||0);
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function freeHints(){
  return Number(repeat&&bond(owner(lv))===0)+Number(repeat&&deal(owner(lv))?.[2]==='guide')+Number(staff(0))+Number(accurate())
@@ -138,7 +143,7 @@ function paintRoom(key,n){state[key]=n;state.labName=cleanName($('labTitle').val
 function finishRoom(){state.labName=cleanName($('labTitle').value);save();home()}
 // Low-frequency animation stops behind dialogs and when the page is hidden.
 function idleLab(){
- if(studio&&!pop.open&&!busy&&!document.hidden&&!$('audioPanel').open){
+ if(studio&&!Route.active()&&!pop.open&&!busy&&!document.hidden&&!$('audioPanel').open){
   clock=performance.now()/1000;draw()
  }
  setTimeout(idleLab,112)

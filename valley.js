@@ -1,0 +1,536 @@
+const Route=(()=>{
+// Compact puzzle state: jars are bottom-first strings. Searches keep symmetric jars equivalent.
+function pour(jars,a,b){
+ let x=jars[a],y=jars[b],c=x.slice(-1);
+ if(!x||a===b||y.length===4||y&&!y.endsWith(c))return null;
+ let n=1;while(y.length+n<4&&x[x.length-n-1]===c)n++;
+ let out=jars.slice();out[a]=x.slice(0,-n);out[b]=y+x.slice(-n);return out
+}
+function sorted(jars){return jars.every(j=>!j||j.length===4&&j===j[0].repeat(4))}
+function sortPlan(start,limit=25000){
+ const queue=[[start,[]]],key=a=>a.slice().sort().join('|'),seen=new Set([key(start)]);
+ for(let k=0;k<queue.length&&k<limit;k++){
+  let [s,path]=queue[k];if(sorted(s))return path;
+  for(let i=0;i<s.length;i++){
+   let x=s[i];if(!x||x===x[0].repeat(4))continue;
+   for(let j=0;j<s.length;j++){
+    if(!s[j]&&(s.indexOf('')!==j||x===x[0].repeat(x.length)))continue;
+    let a=pour(s,i,j);if(!a)continue;
+    let id=key(a);if(seen.has(id))continue;
+    seen.add(id);queue.push([a,path.concat([[i,j]])])
+   }
+  }
+ }
+ return null
+}
+function patchPick(s,i){
+ let stacks=s.piles.slice(),c=stacks[i].slice(-1);
+ if(!c||s.bar.length>=7)return null;
+ stacks[i]=stacks[i].slice(0,-1);
+ let bar=(s.bar+c).split('').sort().join('').replace(c.repeat(3),'');
+ return {piles:stacks,bar}
+}
+function patchPlan(start,limit=9000){
+ let seen=new Set(),budget=limit;
+ function search(s){
+  if(s.bar.length>=7||--budget<0)return null;
+  let id=s.piles.join('|');if(seen.has(id))return null;
+  seen.add(id);
+  let choices=s.piles.map((p,i)=>p?[i,patchPick(s,i)]:null).filter(Boolean);
+  if(!choices.length)return s.bar?null:[];
+  let rank=([i,x])=>x.bar.length*100-(s.bar.includes(s.piles[i].slice(-1))?10:0)-s.piles[i].length;
+  for(let [i,next] of choices.sort((a,b)=>rank(a)-rank(b))){
+   let tail=search(next);if(tail)return [i,...tail]
+  }
+  return null
+ }
+ return search(start)
+}
+function shape(points,turn=0){
+ let p=points.map(([x,y])=>[[x,y],[-y,x],[-x,-y],[y,-x]][turn%4]),X=Math.min(...p.map(a=>a[0])),Y=Math.min(...p.map(a=>a[1]));
+ return p.map(([x,y])=>[x-X,y-Y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0])
+}
+function makeSheet(lines,rotation){
+ let w=lines[0].length,h=lines.length,all=lines.join(''),parts=[];
+ for(let id of [...new Set(all)].sort()){
+  if(id==='#')continue;
+  let points=[];for(let i=0;i<all.length;i++)if(all[i]===id)points.push([i%w,Math.floor(i/w)]);
+  parts.push(shape(points,rotation?((id.charCodeAt(0)*3+1)%4):0))
+ }
+ let holes=[...all].map((c,i)=>c==='#'?i:-1).filter(i=>i>=0);
+ return {w,h,parts,holes,rotation}
+}
+function footprint(sheet,i,x,y,r){
+ let cells=shape(sheet.parts[i],r).map(([dx,dy])=>[x+dx,y+dy]);
+ if(cells.some(([a,b])=>a<0||b<0||a>=sheet.w||b>=sheet.h))return null;
+ return cells.map(([a,b])=>a+b*sheet.w)
+}
+function fitting(sheet,placed,i,x,y,r){
+ let cells=footprint(sheet,i,x,y,r);
+ return cells&&!cells.some(c=>sheet.holes.includes(c)||placed.some((q,k)=>i!==k&&q&&q.cells.includes(c)))?{x,y,r,cells}:null
+}
+function fitPlan(sheet,placed,limit=1){
+ let options=[],n=sheet.w*sheet.h,used=new Set([...sheet.holes,...placed.flatMap(p=>p?p.cells:[])]),solutions=[];
+ for(let i=0;i<sheet.parts.length;i++){
+  if(placed[i])continue;
+  let seen=new Set();
+  for(let r=0;r<(sheet.rotation?4:1);r++)for(let y=0;y<sheet.h;y++)for(let x=0;x<sheet.w;x++){
+   let z=fitting(sheet,placed,i,x,y,r);
+   if(z&&!seen.has(z.cells.join())){seen.add(z.cells.join());options.push({i,...z})}
+  }
+ }
+ function scan(opts,path){
+  if(solutions.length>=limit)return;
+  if(used.size===n){solutions.push(path);return}
+  let best=null;
+  for(let c=0;c<n;c++)if(!used.has(c)){
+   let list=opts.filter(q=>q.cells.includes(c));if(!list.length)return;
+   if(!best||best.length>list.length)best=list
+  }
+  for(let q of best){
+   q.cells.forEach(c=>used.add(c));
+   scan(opts.filter(p=>p.i!==q.i&&p.cells.every(c=>!used.has(c))),[...path,q]);
+   q.cells.forEach(c=>used.delete(c))
+  }
+ }
+ scan(options,[]);return solutions
+}
+// Every set starts and ends with a print. The second answer changes the last artwork and fee.
+const chapters=[
+ ['Alba al rifugio','Riapriamo il rifugio. Vorrei regalare qualcosa a chi ha liberato il sentiero dalla neve.','Una maglia per le guide','Una serie sulla neve','Le indossiamo domani, alle sei in punto.'],
+ ['Il giro del lago','Al giro di domenica c’è chi pedala per la prima volta. Voglio farli sentire della squadra.','La divisa di tutti','Una maglia per il podio','Le consegno alla partenza. Qui si aspetta anche chi va piano.'],
+ ['Notti in tenda','Al campeggio hanno spento le luci per vedere le stelle. Ci è piaciuto tanto che lo rifacciamo.','Una serie per gli ospiti','Una stampa al chiaro di luna','Il prossimo raduno lo facciamo sotto le stelle.'],
+ ['La terrazza','Venerdì apro la terrazza dello chalet. Ho cinque tavoli e una vista da far girare la testa.','Una linea per lo staff','Una serie per la prima sera','Stasera le mettiamo tutte. Anche il cuoco ne vuole una.'],
+ ['La grande commessa','Gli altri negozi hanno visto la mia vetrina. Ora vogliono una collezione per tutta la valle!','Vestiamo la valle','Una collezione numerata','Avevo tenuto una maglia per me. Venduta anche quella.'],
+ ['L’ultima cima','Questa volta arriviamo in vetta insieme. A chi ha aperto il sentiero vorrei lasciare un ricordo.','Una stampa per la cordata','L’edizione della vetta','Guarda quanti siamo partiti da quel piccolo garage.']
+];
+const sortLayouts=[["acbd","dbcb","aacd","adbc","",""],["cbaa","bdcd","dbcc","abad","",""],["dcbd","abac","cabc","bdda","",""],["edeb","cbce","decb","baaa","adcd","",""],["ecba","edab","deae","cabc","dcdb","",""],["edbf","cffc","ceda","afaa","ebcd","bedb","",""]];
+const sheetLayouts=[["BCCC","BBAC","BBAA","DDDA"],["EEDDD","ECCAD","BBCAA","BBCAA"],["BAACC","BBACC","BEAAD","EEDDD"],["AACCB","FA#CB","FACCB","FEDDB","EEEDD"],["EEEBGG","FEBBBG","FF#BCC","DFDAAC","DDDAAC"],["DG#HHH","DGGCCC","DGA#CB","DFAACB","FFAEBB","FEEE#B"]];
+const patchLayouts=[["dea","cac","adb","bde","bec"],["dcb","ebd","bad","efe","acf","acf"],["gce","ade","bga","abe","bcf","fdc","fdg"],["ccdfdg","bbaabe","efaeag","gdecea","dfbgdb","bfgcca","egfdcf"],["gedebh","bfdabh","aefchg","decgbg","baeagc","dhedfd","abhchc","ffgfac"],["edagdeba","hhcdbfgh","effcdcce","affgegac","dhbdaghb","gbbfaech"]];
+const names=['Stampa','Inchiostri','Adesivi','Patch'];
+const batches=[
+ ['Sole alto','srmf','mdfrps','Creste di luce','omif','bmif','msfoidb'],
+ ['Lago vivo','bmlw','mbqwlso','Sulle ruote','odlwc','smlwc','lcdwsobm'],
+ ['Fuoco al campo','nupv','pvnudmb','Cielo aperto','numifv','orumfv','nvofiurmp'],
+ ['Riva sud','beqht','hbeotqkl','Terrazza','srdlf','nudlp','sulndprfm'],
+ ['Corsa a valle','omilc','cmlosdfi','In funivia','brmfg','numfg','gmurfbndp'],
+ ['Prima traccia','ormifa','mnafirosp','La vetta','srmifga','numifga','giuframns']
+];
+
+const sequence=['01230','02130','03120','01320','02310','03210'];
+const codes=sequence.join('').split('').map(Number);
+const id2=(n)=>String(n).padStart(2,'0');
+function levelInfo(index){
+ let b=Math.floor(index/5),k=index%5,t=codes[index],d=batches[b],bet=C.picks[b]===1;
+ let title=k===0?d[0]:k===4?d[3]:['','Tinte','Taglio','Ricamo'][t]+' · '+cast[b][1];
+ let layers=k===4?d[bet?5:4]:d[1],rack=k===4?d[6]:d[2];
+ return {index,b,k,t,title,layers,rack,bet,hard:index===14||index===29,large:index===24}
+}
+
+// Additional screen-print separations for the valley, the bike club and the campsite.
+ink('v','Tenda','#f5a928',(g,v)=>{
+ path(g,'M87 238L146 140H186L252 238Z',v);
+ path(g,'M125 238L148 190L175 238Z','#802f31');
+ stroke(g,'M143 142L203 238M145 141L183 141L252 238H87L146 140','#ffedb5',5)
+});
+ink('c','Bici','#142d42',(g,v)=>{
+ g.lineCap='round';
+ for(let x of [98,203]){
+  dot(g,x,199,41,'#fff6df');
+  dot(g,x,199,35,v);dot(g,x,199,27,'#f8cb6a')
+ }
+ stroke(g,'M98 199L125 153H181L144 199H98M144 199L117 137M105 137H128M203 199L171 123H191','#fff6df',16);
+ stroke(g,'M98 199L125 153H181L144 199H98M144 199L117 137M105 137H128M203 199L171 123H191',v,9)
+});
+ink('g','Cabina','#e9462c',(g,v)=>{
+ stroke(g,'M10 123L288 41M175 74V107','#193743',7);
+ box(g,120,99,112,96,23,'#fdf6e3');box(g,125,104,102,86,19,v);
+ box(g,133,116,85,42,10,'#143747');box(g,171,116,8,42,1,v);
+ box(g,145,171,60,5,2,'#ffecba')
+});
+for(let key of 'vcg')inks[key].mask=inks[key].a.getContext('2d').getImageData(0,0,300,300).data;
+const stampColors=['#ed6846','#f9b23c','#4faf90','#397eae','#9a7ebc','#ad484a','#28615b','#6abacd'];
+const badgeName=['Vetta','Abete','Sole','Luna','Tenda','Gatto','Bici','Cabina'];
+const badgePaths=[
+ '<path fill="#fff5df" d="M6 48L24 15L33 31L42 20L59 48Z"/><path fill="#204646" d="M6 48L18 26L23 34L29 27L34 36L40 32L45 35L48 31L59 48Z"/>',
+ '<path fill="#194b40" d="M32 6L17 27H23L13 39H20L9 51H28V58H36V51H55L44 39H51L41 27H47Z"/><path fill="#fff3cd" d="M32 6L23 19L30 17L35 21L41 19Z"/>',
+ '<g stroke="#fff7cf" stroke-width="4" stroke-linecap="round"><path d="M32 5V11M32 53V59M5 32H11M53 32H59M13 13L18 18M46 46L51 51M13 51L18 46M46 18L51 13"/></g><circle cx="32" cy="32" r="15" fill="#ffdb6b"/>',
+ '<path fill="#fff3c2" d="M33 8A24 24 0 1 0 56 39Q25 47 33 8Z"/><path fill="#fff" d="M45 10L48 18L56 21L48 24L45 32L42 24L34 21L42 18Z"/>',
+ '<path fill="#ffdc80" d="M4 50L26 12H39L61 50Z"/><path fill="#342e43" d="M18 50L26 30L34 50Z"/><path stroke="#b65c39" stroke-width="3" d="M26 12L47 50"/>',
+ '<path fill="#172f40" d="M10 12L24 21H40L54 12V37Q53 54 32 54Q11 54 10 37Z"/><path fill="#ffcf40" d="M16 31Q26 29 28 37Q18 38 16 31M48 31Q38 29 36 37Q46 38 48 31M29 40H35L32 44Z"/>',
+ '<g fill="none" stroke="#fff3c9" stroke-width="3"><circle cx="16" cy="41" r="11"/><circle cx="48" cy="41" r="11"/><path d="M16 41L25 22H40L32 41H16M32 41L22 15H17H29M48 41L37 10H45"/></g>',
+ '<path stroke="#213643" stroke-width="4" d="M4 20L60 5M32 12V23"/><rect x="13" y="21" width="38" height="32" rx="8" fill="#fff3ca"/><path fill="#e24f2e" d="M17 29H30V42H17ZM34 29H47V42H34Z"/>'
+];
+function badge(i,patch=true){
+ return '<svg viewBox="0 0 72 72" aria-hidden="true">'+(patch?'<circle cx="36" cy="36" r="35" fill="#163238"/><circle cx="36" cy="36" r="31.5" fill="'+stampColors[i]+'" stroke="#ffedc8" stroke-dasharray="2 2" stroke-width="3"/>':'')+'<g transform="translate(4 4)">'+badgePaths[i]+'</g></svg>'
+}
+const chip=c=>badge(c.charCodeAt(0)-97);
+const canvasTag=(id,size=360)=>'<canvas width="'+size+'" height="'+size+'" id="pc'+id+'"></canvas>';
+function plot(id,sequence,shirt=false,color=null){
+ let el=$('pc'+id);if(!el)return;
+ let g=el.getContext('2d');g.clearRect(0,0,el.width,el.height);
+ if(shirt)product(g,0,sequence,'',false,color);
+ else g.drawImage(compose(sequence),0,0,el.width,el.height)
+}
+function pieceIcon(i,r){
+ let p=shape(sheet.parts[i],r),w=(Math.max(...p.map(c=>c[0]))+1)*32,h=(Math.max(...p.map(c=>c[1]))+1)*32;
+ let boxes=(color,stroke)=>p.map(([x,y])=>'<rect x="'+(x*32+2)+'" y="'+(y*32+2)+'" width="28" height="28" rx="5" fill="'+color+'" stroke="'+color+'" stroke-width="'+stroke+'"/>').join('');
+ let medoid=p.slice().sort((a,b)=>Math.hypot(a[0]*32+16-w/2,a[1]*32+16-h/2)-Math.hypot(b[0]*32+16-w/2,b[1]*32+16-h/2))[0];
+ return '<svg viewBox="0 0 '+w+' '+h+'" style="aspect-ratio:'+w+'/'+h+'" aria-hidden="true">'+boxes('#fffbed',5)+boxes(stampColors[i],1)+'<g transform="translate('+medoid[0]*32+' '+medoid[1]*32+') scale(.5)">'+badgePaths[i]+'</g></svg>'
+}
+const C=state.valley??={scores:[],picks:[],chain:0,run:null};
+const root=$('valley');
+let L=null,R=null,sheet=null,sel3=-1,note='',highlight=[],won=false,holding=null,stamp=null,postTimer=0,turnTimer=0,active=false;
+const medals=()=>C.scores.reduce((a,b)=>a+b,0);
+const total=()=>C.scores.length;
+const icon=(key)=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+({
+ close:'M6 6L18 18M6 18L18 6',map:'M3 5L9 3L15 6L21 4V19L15 21L9 18L3 20ZM9 3V18M15 6V21',undo:'M9 5L3 11L9 17M3 11H15Q21 11 21 17V19',restart:'M3 11A9 9 0 1 1 5 18M3 4V11H10',hint:'M9 17Q9 15 7 13A7 7 0 1 1 17 13Q15 15 15 17ZM10 21H14',rotate:'M5 8A8 8 0 1 1 4 15M5 2V8H11',audio:'M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 6Q24 12 19 18',home:'M3 11L12 3L21 11V21H3ZM8 21V13H16V21M8 17H16'
+ })[key]+'"/></svg>';
+function btn(label,action,cl='',attrs=''){
+ return '<button class="'+cl+'" data-act="'+action+'" '+attrs+'>'+label+'</button>'
+}
+function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
+function topBar(map=false){
+ return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>3.0</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
+}
+function showPanel(){
+ if(busy||state.story!==null)return false;
+ pop.close();active=true;root.hidden=false;$('mainGame').inert=true;
+ document.body.classList.add('inValley');return true
+}
+function clearTimers(){
+ clearTimeout(postTimer);clearTimeout(turnTimer);holding=null;stamp=null;note='';highlight=[];sel3=-1
+}
+function exit(){
+ clearTimers();active=false;root.hidden=true;root.innerHTML='';$('mainGame').inert=false;document.body.classList.remove('inValley');home()
+}
+function mount(html,kind){
+ root.className='pc '+kind;root.innerHTML=html;root.scrollTop=0
+}
+function setGarage(){
+ if(!studio)return;
+ let n=total(),i=Math.min(5,Math.floor(n/5));
+ $('who').innerHTML=portrait(i)+'<small>Clienti</small>';
+ $('go').textContent=n===30?'Mappa · 30/30':(C.run?'Riprendi · ':'Gioca · ')+(n+1)+'/30';
+ $('go').className='primary'+(!n?' beacon':'');
+ $('sub').textContent=stages[stage()]+' · ★ '+rep();$('name').textContent=state.labName||'Print Club';
+ $('tip').textContent=n===30?'Dolomiti · '+medals()+'/90 ★':cast[i][1]+' · '+(n%5)+'/5';
+ $('labActions').innerHTML='<div class="actions"><button onclick="customize()">Personalizza</button><button onclick="Route.guide()" aria-label="Guida">?</button></div><div class="actions"><button onclick="Route.more()">Altri giochi</button><button class="teal" onclick="Route.map()">Mappa</button></div>';
+ say(canBuy()?aim()+' · Tocca la barra qui sotto.':n===30?'Sei collezioni consegnate · Rigioca per le stelle':n?'Ordine di '+cast[i][0]+' · consegna fra '+(5-n%5)+(n%5===4?' livello':' livelli'):'Il primo ordine di Ada · 5 livelli di fila')
+}
+function guide(){
+ show('<small>Print Club 3.0</small><h2>Una valle, sei clienti</h2><p>Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>La terza vittoria consecutiva senza aiuti raddoppia la paga base. Gli obiettivi a tre stelle sono facoltativi.</p><p>Il laboratorio ti presta le macchine che ti mancano. Acquistale per ottenere un bonus nei livelli e aprire i lavori al banco.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
+}
+function more(){
+ show('<small>Print Club · Laboratorio</small><h2>Altri giochi</h2><p>Qui trovi i lavori al banco e le sfide della versione 2.1. I guadagni valgono anche per il nuovo capitolo.</p><button class="primary" onclick="pop.close();go()">Banco libero · '+doneCount()+'/28</button>'+(doneCount()||total()?sprintButton()+'<button onclick="editor(0)">Crea una maglietta</button><button onclick="board()">Bacheca</button>':'')+'<button onclick="pop.close()">Chiudi</button>')
+}
+function map(){
+ if(!showPanel())return;clearTimers();won=false;L=R=null;
+ let n=total(),idx=Math.min(5,Math.floor(n/5));
+ let tiles=chapters.map(([name],i)=>{
+  let locked=i*5>n;
+  return '<div class="pcStop '+(i===idx?'pcCurrent':'')+(locked?' pcLocked':'')+'"><div class="pcCustomer">'+(locked?'<i>?</i>':portrait(i))+'<div><small>'+id2(i+1)+' · '+(locked?'Dopo il livello '+(5*i):cast[i][0]+' / '+cast[i][1])+'</small><b>'+(locked?'Prossima tappa':name)+'</b></div></div><div class="pcNodes">'+[0,1,2,3,4].map(k=>{
+   let z=i*5+k,s=C.scores[z];
+   return btn((z+1)+'<span>'+(s?stars(s):z===n?'▶':k===4?'◆':'·')+'</span>','open:'+z,(s?'pDone':z===n?'pCurrent':''),'aria-label="Livello '+(z+1)+' · '+names[codes[z]]+(s?' · '+s+' stelle':'')+'" '+(n<z?'disabled':''))
+  }).join('')+'</div></div>'
+ }).join('');
+ let incomplete=C.scores.findIndex(s=>s<3);
+ mount(topBar(true)+'<div class="pcScroll" id="pcScroll"><div class="pcLandscape"><small>Capitolo 01 · Dolomiti</small><h1>La via delle cime</h1><b>'+n+' / 30 livelli　 ·　 ★ '+medals()+' / 90</b></div><div class="pcRoute">'+tiles+'</div></div><div class="pcDock">'+(n<30?btn('Gioca il livello '+(n+1)+' →','next','pcMain'):incomplete>=0?btn('Migliora il livello '+(incomplete+1)+' →','open:'+incomplete,'pcMain'):btn('Torna al laboratorio','exit','pcMain'))+'</div>','pcMap');
+ let el=root.querySelector('.pcCurrent');if(n>=10&&el)$('pcScroll').scrollTop=el.offsetTop-46
+}
+function next(){if(total()>=30)return map();openLevel(total())}
+function openLevel(i){
+ if(!Number.isInteger(i)||i<0||i>total()||i>=30||!showPanel())return;
+ clearTimers();won=false;L=levelInfo(i);R=null;
+ if(C.picks[L.b]==null){
+  let [title,line,a,b]=chapters[L.b];
+  mount(topBar()+'<div class="pcBrief"><div class="pcStory"><small>Ordine '+(L.b+1)+'/6 · Livelli '+(i+1)+'–'+(i+5)+'</small><h1>'+title+'</h1>'+person(L.b,line)+'<div class="pcOffers">'+[a,b].map((x,k)=>btn(canvasTag('offer'+k,420)+'<b>'+x+'</b><span>'+(k?'90 G con 3 ★, altrimenti 10 G':'45 G garantiti')+'</span>','pick:'+k)).join('')+'</div><p>Scegli la stampa finale e il compenso alla consegna.</p></div></div>','pcTalk');
+  for(let k=0;k<2;k++)plot('offer'+k,batches[L.b][4+k],true);
+  return
+ }
+ sheet=L.t===2?makeSheet(sheetLayouts[L.b],L.b>=2):null;
+ R=i===total()&&C.run?.index===i?C.run:createRun();
+ rememberRun();render()
+}
+function createRun(){
+ let initial=[()=>'',()=>sortLayouts[L.b].slice(),()=>sheet.parts.map(()=>null),()=>({piles:patchLayouts[L.b].slice(),bar:''})][L.t]();
+ return {index:L.index,s:initial,hist:[],undo:0,help:0,twists:sheet?sheet.parts.map(()=>0):[],par:L.t===1?sortPlan(initial).length:0,failed:false}
+}
+function rememberRun(){
+ if(L.index===total()){C.run=R;save()}
+}
+function choose(k){
+ if(!L||C.picks[L.b]!=null)return;
+ C.picks[L.b]=k;save();openLevel(L.index)
+}
+function allowance(){
+ return [0,2,2,0][L.t]+Number(has(12))+Number(L.t===1&&has(1)&&state.models[1]===1)+Number(L.t===2&&has(2)&&state.models[2]===1)
+}
+function effort(){return R.undo+(L.t===1?Math.max(0,R.hist.length-R.par):0)}
+function freeClues(){return Number(staff(0))+Number(has(10)&&L.t===0)+Number(has(4)&&L.t===3&&state.models[4]===1)}
+function hintPenalty(){return Math.max(0,R.help-freeClues())}
+function score(){
+ return Math.max(1,3-hintPenalty()-Math.ceil(Math.max(0,effort()-allowance())/2))
+}
+function commit(s,fx){
+ if(won||R.failed)return;
+ R.hist.push(R.s);R.s=s;sel3=-1;note='';highlight=[];sound.hit(fx);buzz(6);
+ let ok=L.t===0?s.length===L.layers.length&&matches(s,L.layers):L.t===1?sorted(s):L.t===2?s.every(Boolean):s.piles.every(p=>!p)&&!s.bar;
+ if(ok){note=['Stampa riuscita!','Colori pronti!','Foglio completo!','Terne completate!'][L.t];render();return finish()}
+ if(L.t===0&&s.length===L.layers.length)note='Le stampe sono diverse. Annulla l’ultimo strato.';
+ if(L.t===1&&!s.some((x,i)=>x&&s.some((y,j)=>i!==j&&(y||x!==x[0].repeat(x.length))&&pour(s,i,j))))note='Nessun travaso utile. Annulla la mossa.';
+ if(L.t===3&&s.bar.length===7){R.failed=true;if(L.index===total())C.chain=0;buzz(28)}
+ rememberRun();render()
+}
+function back(){
+ if(!R.hist.length||won)return;
+ R.s=R.hist.pop();R.undo++;R.failed=false;sel3=-1;highlight=[];note='';stamp=null;sound.hit('tap');rememberRun();render()
+}
+function restart(){
+ if(won||!R)return;clearTimers();R=createRun();rememberRun();render()
+}
+function finish(){
+ if(won)return;won=true;let n=L.index,fresh=n===total(),points=score(),reward=0,delivery=0,bonus=0,doubled=false;
+ let old=C.scores[n]||0;C.scores[n]=Math.max(old,points);
+ if(fresh){
+  C.run=null;C.chain=R.help===0?C.chain+1:0;doubled=C.chain>0&&C.chain%3===0;
+  let equipment=[0,1,2,4][L.t];
+  bonus=(staff(1)?5:0)+(equipment&&has(equipment)?(state.models[equipment]===2?15:5):0);
+  reward=(24+4*points+L.b*4)*(doubled?2:1)+bonus;
+  if(L.k===4)delivery=(L.bet?(points===3?90:10):45)+(L.hard?55:L.large?80:0);
+  reward+=delivery;state.cash+=reward
+ }
+ if(L.t===0){
+  let a={title:L.title,layers:L.layers,tray:L.layers,fabric:'#fff6df',valley:true};
+  archive(a,points)
+ }
+ save();sound.hit('win');buzz(15);
+ let bank=root.querySelector('.pcCash');if(bank)bank.textContent=state.cash+' G';
+ let memo={n,fresh,points,reward,delivery,doubled};
+ postTimer=setTimeout(()=>celebrate(memo),380)
+}
+function celebrate(m){
+ if(!L||L.index!==m.n||!active||!won)return;
+ let last=L.k===4,end=m.n===29,i=L.b;
+ let sub=m.fresh?('+'+m.reward+' G'+(m.doubled?' · Paga base ×2':'')+(m.delivery?' · di cui '+m.delivery+' per la consegna':'') ):'Miglior risultato · '+stars(C.scores[m.n]);
+ let label=L.t===0?'Stampa riuscita!':L.t===1?'Colori pronti!':L.t===2?'Taglio perfetto!':'Set completi!';
+ let result='<div class="pcWin" role="status"><div class="pcTicket">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(i)+canvasTag('done',420)+'</div><small>'+cast[i][0]+' · '+cast[i][1]+'</small>':L.t===0?canvasTag('done',420):'')+'<div class="pcStars">'+stars(m.points)+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':'Ordine consegnato!'):label)+'</h2>'+
+ (last&&m.fresh?'<p>«'+chapters[i][4]+'»</p>':'')+
+ '<b>'+sub+'</b>'+(last&&m.fresh?'<p>'+(end?'30/30 livelli · '+medals()+' stelle su 90':aim())+(m.n%10===9?' · Hai un regalo da aprire!':'')+'</p>':'')+
+ (last||!m.fresh?btn(!m.fresh||end?'Mappa dei livelli':'Prossimo cliente →',!m.fresh||end?'map':'next','pcMain')+btn('Laboratorio · '+state.cash+' G','exit','pcPlain'):'')+'</div></div>';
+ root.insertAdjacentHTML('beforeend',result);if(L.t===0)plot('done',L.layers,true);
+ if(!last&&m.fresh)postTimer=setTimeout(next,1120)
+}
+
+const jarColors={a:'#e55435',b:'#1e708a',c:'#f9ba32',d:'#459b61',e:'#915c9c',f:'#2c3457'};
+const jarGlyph={a:'●',b:'≈',c:'✦',d:'▲',e:'◆',f:'☾'};
+const jarName={a:'Rosso',b:'Blu',c:'Giallo',d:'Verde',e:'Viola',f:'Notte'};
+function status(txt,bad=false){
+ note=txt;let el=$('pcTip');if(el){el.textContent=txt;el.classList.toggle('pcWarn',bad)}
+}
+function promptText(){
+ if(L.t===0)return R.s.length===L.layers.length?'Annulla uno strato e confronta le immagini.':'Tocca i telai dal fondo ai dettagli. Copia il campione.';
+ if(L.t===1)return sel3<0?'Un colore per barattolo. Tocca prima quello da versare.':'Scegli un barattolo vuoto o con lo stesso colore in cima.';
+ if(L.t===2)return sel3<0?'Trascina tutti gli adesivi sul foglio.'+(sheet.rotation?' Due tocchi per ruotarli.':' Oppure tocca un pezzo e poi il foglio.'):'Tocca una casella per posarlo.'+(sheet.rotation?' Ritocca l’adesivo per ruotarlo.':'');
+ return 'Tocca 3 patch uguali. Libera il banco prima di riempire i 7 posti.'
+}
+function meterLine(){
+ let t=L.t,s=R.s,bar='';
+ if(!t)bar=s.length+' / '+L.layers.length+' telai';
+ if(t===1)bar=R.hist.length+' travasi · minimo '+R.par;
+ if(t===2)bar=s.filter(Boolean).length+' / '+s.length+' adesivi';
+ if(t===3)bar=(patchLayouts[L.b].join('').length-s.piles.join('').length-s.bar.length)/3+' / '+(patchLayouts[L.b].join('').length/3)+' terne';
+ return bar
+}
+function flagged(id){return highlight.includes(id)?' pcHinted':''}
+function rackView(){
+ let items=[...L.rack].map((id,i)=>{
+  let at=R.s.indexOf(id);
+  return btn(canvasTag('ink'+i,200)+'<span>'+inks[id].name+'</span>'+(at<0?'':'<b>'+(at+1)+'</b>'),'ink:'+id,'pcFrame'+('iurow'.includes(id)?' pcPale':'')+(at>=0?' printed':'')+flagged(id),at>=0||R.s.length===L.layers.length?'disabled':'')
+ }).join('');
+ let slots=Array.from(L.layers,(_,i)=>'<span class="'+(R.s[i]?('iurow'.includes(R.s[i])?'pcFull pcPale':'pcFull'):'')+'">'+(R.s[i]?canvasTag('slot'+i,100):i+1)+'</span>').join('');
+ return '<div class="pcProof"><div><small>Campione</small>'+canvasTag('goal')+'</div><div class="pcActual"><small>La tua stampa</small><div class="pcPrintArea">'+canvasTag('proof')+(stamp?'<div class="pcPass"></div>':'')+'</div></div></div><div class="pcSlots">'+slots+'</div><div class="pcFrames" style="--cols:'+Math.ceil(L.rack.length/2)+'">'+items+'</div>'
+}
+function jarView(){
+ return '<div class="pcJars" style="--per:'+Math.ceil(R.s.length/2)+'">'+R.s.map((s,i)=>{
+  let ok=s.length===4&&s===s[0].repeat(4);
+  return btn('<div class="pcGlass">'+[...s].map(c=>'<div style="background:'+jarColors[c]+'">'+jarGlyph[c]+'</div>').join('')+'</div><b>'+(ok?'✓':i+1)+'</b>','jar:'+i,'pcJar'+(i===sel3?' pcPour':'')+(ok?' pcSealed':'')+flagged(i),'aria-label="Barattolo '+(i+1)+(s?' · dall’alto '+[...s].reverse().map(c=>jarName[c]).join(', '):' vuoto')+'"')
+ }).join('')+'</div>'
+}
+function patchView(){
+ let content=R.s.piles.map((p,i)=>{
+  let top=p.slice(-1),more=p.slice(-2,-1);
+  return btn((more?'<span class="pcUnder">'+chip(more)+'</span>':'')+(top?'<span class="pcTop">'+chip(top)+'</span><b>'+p.length+'</b>':''),
+   'take:'+i,'pcPile'+flagged(i),top?'aria-label="Pila '+(i+1)+' · '+badgeName[top.charCodeAt(0)-97]+' · '+p.length+' rimaste"':'disabled')
+ }).join('');
+ return '<div class="pcPiles" style="--per:'+(R.s.piles.length>6?4:3)+'">'+content+'</div><div class="pcBox">'+Array.from({length:7},(_,i)=>'<span>'+(R.s.bar[i]?chip(R.s.bar[i]):'')+'</span>').join('')+'</div>'
+}
+function sheetView(){
+ let grid=Array.from({length:sheet.w*sheet.h},(_,i)=>btn(sheet.holes.includes(i)?'×':'','cell:'+i,(sheet.holes.includes(i)?'pcHole':'')+flagged('c'+i),'aria-label="Riga '+(1+Math.floor(i/sheet.w))+' colonna '+(i%sheet.w+1)+'"')).join('');
+ let laid=R.s.map((q,i)=>{
+  if(!q)return '';
+  let p=shape(sheet.parts[i],q.r),w=Math.max(...p.map(c=>c[0]))+1,h=Math.max(...p.map(c=>c[1]))+1;
+  return '<div class="pcGlued" style="top:'+100*q.y/sheet.h+'%;left:'+100*q.x/sheet.w+'%;width:'+100*w/sheet.w+'%;height:'+100*h/sheet.h+'%">'+pieceIcon(i,q.r)+'</div>'
+ }).join('');
+ let bench=R.s.map((q,i)=>btn(q?'✓':pieceIcon(i,R.twists[i]),'piece:'+i,'pcPiece'+(sel3===i?' pcSelect':'')+flagged(i),'aria-label="Adesivo '+badgeName[i]+'" '+(q?'disabled':''))).join('');
+ return '<div class="pcBoard" id="pcBoard" style="--w:'+sheet.w+';--h:'+sheet.h+'">'+grid+laid+'</div><div class="pcPieces '+(sheet.parts.length>5?'pcDouble':'')+'" style="--per:'+(sheet.parts.length>5?Math.ceil(sheet.parts.length/2):sheet.parts.length)+'">'+bench+'</div>'
+}
+function render(){
+ let counter=score(),content=[rackView,jarView,sheetView,patchView][L.t](),n=L.index+1;
+ let segs=Array.from({length:5},(_,k)=>'<i class="'+(k<L.k?'passed':k===L.k?'on':'')+'"></i>').join('');
+ let trail='<div class="pcHead">'+portrait(L.b)+'<div><small>'+cast[L.b][0]+' · '+cast[L.b][1]+'</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>Livello '+id2(n)+' / 30</small><div>'+segs+'</div></div></div>';
+ let title=L.hard?'Difficile · +55 G':L.large?'Maxi ordine · +80 G':L.k===4?'Consegna':L.t===0?L.title:'Prova '+(L.k+1)+'/5';
+ mount(topBar()+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore','aria-label="Punteggio e regole"')+'<span>'+(L.index<total()?'Riprova · senza crediti':(C.chain%3===2&&R.help===0?'Serie · paga ×2':'Serie '+(C.chain%3)+'/3'))+'</span></div></div>'+
+ '<div class="pcAdvice" aria-live="polite" id="pcTip">'+(note||promptText())+'</div>'+
+ '<div class="pcActions">'+btn(icon('undo')+'Annulla','back','',''+(!R.hist.length?'disabled':''))+btn(icon('restart')+'Riprova','reset')+btn(icon('hint')+'Indizio'+(R.help<freeClues()?' gratis':score()>1?' −1★':''),'hint','pcYellow')+'</div>'+
+ (R.failed?'<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato i sette posti. Riprova o annulla l’ultima mossa.</p>'+btn('Riprova subito','reset','pcMain')+btn('Annulla la mossa','back','pcPlain')+btn('Mappa','map','pcPlain')+'</div></div>':''),'pcLevel');
+ if(L.t===0){
+  plot('goal',L.layers);plot('proof',R.s);
+  [...L.rack].forEach((id,i)=>plot('ink'+i,id));[...R.s].forEach((id,i)=>plot('slot'+i,id));
+  stamp=null
+ }
+}
+function selectFrame(id){
+ if(!L.rack.includes(id)||R.s.includes(id)||R.s.length>=L.layers.length)return;
+ stamp=id;commit(R.s+id,'ink')
+}
+function jar(i){
+ highlight=[];note='';
+ if(sel3===i){sel3=-1;return render()}
+ if(sel3<0){
+  if(!R.s[i])return status('Prima scegli il barattolo da versare.');
+  sel3=i;return render()
+ }
+ let a=pour(R.s,sel3,i);
+ if(!a){sel3=R.s[i]?i:-1;note='Puoi versare solo nel vuoto o sullo stesso colore.';return render()}
+ commit(a,'drop')
+}
+function take(i){
+ let s=patchPick(R.s,i);if(!s)return;
+ commit(s,s.bar.length<R.s.bar.length?'gift':'sew')
+}
+function selectPiece(i){
+ if(R.s[i])return;
+ note='';highlight=[];
+ if(sel3===i&&sheet.rotation)R.twists[i]=(R.twists[i]+1)%4;
+ sel3=i;rememberRun();render()
+}
+function place(i,z){
+ let s=R.s.slice();s[i]=z;commit(s,'cut')
+}
+function cell(k){
+ let old=R.s.findIndex(p=>p?.cells.includes(k));
+ if(old>=0){
+  let a=R.s.slice();a[old]=null;R.undo++;commit(a,'tap');sel3=old;render();return
+ }
+ let i=sel3;if(i<0)return status('Tocca prima uno degli adesivi qui sotto.');
+ let choices=[],r=R.twists[i];
+ for(let [dx,dy] of shape(sheet.parts[i],r)){
+  let z=fitting(sheet,R.s,i,k%sheet.w-dx,Math.floor(k/sheet.w)-dy,r);
+  if(z)choices.push(z)
+ }
+ if(!choices.length)return status('Qui non entra. '+(sheet.rotation?'Prova a ruotarlo.':'Prova un’altra posizione.'),true);
+ let guide=choices.find(z=>z.cells.every(c=>highlight.includes('c'+c)));if(guide)return place(i,guide);
+ if(choices.length>1){
+  let distance=q=>q.cells.reduce((s,n)=>s+(n%sheet.w-k%sheet.w)**2+(Math.floor(n/sheet.w)-Math.floor(k/sheet.w))**2,0);
+  choices.sort((a,b)=>distance(a)-distance(b))
+ }
+ place(i,choices[0])
+}
+function hint(){
+ if(R.failed||won)return;
+ let undoMsg='Da qui non si chiude. Annulla una mossa e riprova.';
+ highlight=[];sel3=-1;R.help++;
+ if(L.t===0){
+  let i=0;while(i<R.s.length&&R.s[i]===L.layers[i])i++;
+  if(i<R.s.length)note='Per la sequenza suggerita torna a '+i+' telai.';
+  else{highlight=[L.layers[i]];note='Prossimo telaio · '+inks[L.layers[i]].name}
+ }
+ if(L.t===1){
+  let a=sortPlan(R.s)?.[0];
+  if(a){sel3=a[0];highlight=[a[1]];note='Versa dal '+(a[0]+1)+' al '+(a[1]+1)+'.'}
+  else note=undoMsg
+ }
+ if(L.t===2){
+  let p=fitPlan(sheet,R.s)[0]?.[0];
+  if(p){sel3=p.i;R.twists[p.i]=p.r;highlight=[p.i,...p.cells.map(c=>'c'+c)];note='Sistema l’adesivo nelle caselle dorate.'}
+  else note=undoMsg
+ }
+ if(L.t===3){
+  let a=patchPlan(R.s);if(a){highlight=[a[0]];note='Prendi la patch evidenziata.'}
+  else note='Prova ad annullare una mossa per aprire un’altra strada.'
+ }
+ rememberRun();render()
+}
+function rules(){
+ let n=allowance(),msg=[
+ 'Tocca i telai nell’ordine che ricrea il campione. Una stampa copre quella precedente.',
+ 'Tocca il barattolo di partenza e poi quello di arrivo. Si sposta tutto il colore che ci sta. Ogni colore deve finire in un solo barattolo.',
+ 'Trascina un adesivo sul foglio o tocca un pezzo e poi una casella. Tocca un pezzo già posato per staccarlo.'+(sheet?.rotation?' Tocca due volte un pezzo libero per girarlo.':''),
+ 'Completa le terne prima di esaurire i sette posti. Sotto ogni patch puoi intravedere la successiva.'
+ ][L.t];
+ show('<small>Livello '+(L.index+1)+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p><p>Per tre stelle hai '+n+' correzioni gratuite.'+(L.t===1?' Ogni travaso oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella.</p><p>Tre vittorie di fila senza indizi raddoppiano la paga base della terza.</p><button class="primary" onclick="pop.close()">Continua</button>')
+}
+function act(action){
+ let [key,idx]=action.split(':'),i=Number(idx);
+ if(key==='exit')return exit();
+ if(key==='map')return map();
+ if(key==='audio')return sound.settings();
+ if(key==='next')return next();
+ if(key==='open')return openLevel(i);
+ if(key==='pick')return choose(i);
+ if(!L||!R||won||holding)return;
+ if(key==='ink')selectFrame(idx);
+ else if(key==='jar')jar(i);
+ else if(key==='take')take(i);
+ else if(key==='piece')selectPiece(i);
+ else if(key==='cell')cell(i);
+ else if(key==='back')back();
+ else if(key==='reset')restart();
+ else if(key==='hint')hint();
+ else if(key==='rules')rules()
+}
+root.addEventListener('click',e=>{
+ let button=e.target.closest('button[data-act]');
+ if(!button||button.disabled)return;
+ act(button.dataset.act)
+});
+
+// Touch and mouse move the entire piece. Keep the end point visible above the fingertip.
+root.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||won||L?.t!==2||!R)return;
+ let piece=e.target.closest('button.pcPiece');if(!piece||piece.disabled)return;
+ let i=Number(piece.dataset.act.split(':')[1]);
+ holding={i,x:e.clientX,y:e.clientY,id:e.pointerId,el:piece,touch:e.pointerType==='touch'};
+ piece.setPointerCapture?.(e.pointerId)
+});
+function dragPiece(e){
+ let h=holding;if(!h||e.pointerId!==h.id)return;
+ let dx=e.clientX-h.x,dy=e.clientY-h.y;
+ if(!h.ghost&&Math.hypot(dx,dy)<7)return;
+ const b=$('pcBoard'),rect=b.getBoundingClientRect(),unit=rect.width/sheet.w,r=R.twists[h.i];
+ let p=shape(sheet.parts[h.i],r),w=(Math.max(...p.map(a=>a[0]))+1)*unit,height=(Math.max(...p.map(a=>a[1]))+1)*unit;
+ if(!h.ghost){
+  h.ghost=document.createElement('div');h.ghost.className='pcGhost';h.ghost.innerHTML=pieceIcon(h.i,r);root.appendChild(h.ghost);h.el.classList.add('pcSelect')
+ }
+ let X=e.clientX-w/2,Y=e.clientY-height/2-(h.touch?Math.min(50,height/2):0);
+ Object.assign(h.ghost.style,{width:w+'px',height:height+'px',left:X+'px',top:Y+'px'});
+ let x=(X-rect.left)/unit,y=(Y-rect.top)/unit,best=1.02;h.drop=null;
+ for(let a=Math.floor(x)-1;a<=Math.ceil(x)+1;a++)for(let d=Math.floor(y)-1;d<=Math.ceil(y)+1;d++){
+  let dist=Math.hypot(a-x,d-y);if(dist>=best)continue;
+  let z=fitting(sheet,R.s,h.i,a,d,r);if(z){h.drop=z;best=dist}
+ }
+ for(let [i,el] of [...b.querySelectorAll('button')].entries())el.classList.toggle('pcLanding',!!h.drop?.cells.includes(i))
+}
+root.addEventListener('pointermove',dragPiece);
+root.addEventListener('pointerup',e=>{
+ let h=holding;if(!h||h.id!==e.pointerId)return;dragPiece(e);holding=null;
+ if(!h.ghost)return;
+ if(h.drop)place(h.i,h.drop);
+ else{sel3=h.i;note='Sposta l’adesivo finché le caselle si illuminano.';render()}
+});
+root.addEventListener('pointercancel',e=>{if(holding?.id===e.pointerId){holding=null;render()}});
+return {gift:i=>badge([6,3,0][i-8]).replace('<svg','<svg class="tile"'),next,map,more,guide,active:()=>active,setGarage,total,medals}
+})();

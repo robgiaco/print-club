@@ -1,4 +1,4 @@
-// Print Club 2.1 — separate planning and dexterity, with a short optional run.
+// Print Club 3.0 — separate planning and dexterity, with a short optional run.
 let planInk='', rackInk='', gates=[], gate=0, lineX=210, lineY=88, practiceMiss=0;
 let movingRAF=0, runCash=0, exact=0;
 const isStack=()=>mode==='stack'||mode==='pull';
@@ -219,7 +219,7 @@ function sprintButton(){
  return '<button class="sprint" onclick="rulesSprint()"><b>⚡ Sfida · 3 magliette</b><span>Fino a 180 G →</span></button>'
 }
 function rulesSprint(){
- if(busy||state.story!==null||!doneCount())return;
+ if(busy||state.story!==null||(!doneCount()&&!Route.total()))return;
  let inside=runJobNow();
  show('<small>Serie speciale · '+(state.wonSprints||0)+' vinte</small><h2>Ti fermi o ci provi?</h2>'+
  '<div class="purse"><span>35 G</span>→<span>85 G</span>→<span>180 G</span></div>'+
