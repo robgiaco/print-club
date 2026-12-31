@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d1d1b"><meta name="apple-mobile-web-app-capable" content="yes"><title>Print Club</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Print Club"><meta name="robots" content="noindex"><meta name="description" content="Apri il garage, stampa la tua prima maglietta e fai crescere il laboratorio.">
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d1d1b"><meta name="apple-mobile-web-app-capable" content="yes"><title>Print Club 2.0</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Print Club"><meta name="robots" content="noindex"><meta name="description" content="Apri il garage, stampa la tua prima maglietta e fai crescere il laboratorio.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#10252c;color:#17323a;font:650 14px system-ui;user-select:none;-webkit-user-select:none}main{margin:auto;max-width:620px;height:100vh;height:100dvh;min-height:525px;display:flex;flex-direction:column;background:#fff9ed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}button{font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation;border:0;border-radius:13px;color:inherit;background:#eee7d9;min-height:43px;padding:8px 11px}button:active{transform:scale(.97)}button:disabled{opacity:.42}header,nav,footer,.row{display:flex;align-items:center;gap:7px;padding:8px 12px}header{color:#fff7dd;background:#122b33}header button{background:#ffffff15;font-size:13px}#cash{color:#ffcd62}strong{font:1000 clamp(16px,5vw,25px)/.95 system-ui;letter-spacing:-1px;margin-right:auto}strong span{color:#ff8753}small{display:block;font:850 10px system-ui;letter-spacing:1px;text-transform:uppercase;opacity:.76}nav div{margin-right:auto}nav b{font-size:17px}section{flex:1;min-height:0;position:relative;background:#b9cbbf;overflow:hidden}#scene{width:100%;height:100%;display:block;touch-action:none}aside{position:absolute;top:11px;right:11px;width:23%;background:#fffcf2;box-shadow:0 5px 13px #2b1c1640;padding:7px 4px;transform:rotate(3deg);border-radius:4px;text-align:center;font-size:10px;cursor:pointer}aside canvas{width:100%;max-height:14dvh;object-fit:contain;display:block}#tip{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#102b32dd;color:white;border-radius:24px;padding:7px 14px;font-size:12px;pointer-events:none}
 #tray{display:flex;gap:5px;padding:5px 10px;justify-content:center;align-items:center;text-align:center}#tray button{flex:1;position:relative;padding:4px 1px;font-size:clamp(9px,2.7vw,12px);min-width:0;background:#fffdf6;border:2px solid #e6dcca;box-shadow:0 2px #d8cdbb;overflow-wrap:anywhere}#tray button.sel{border-color:#ed622d;background:#ffecd0}#tray canvas{display:block;width:100%;height:min(9dvh,17vw);object-fit:contain}#tray i{position:absolute;top:-5px;right:-2px;border-radius:20px;background:#1a6157;color:white;padding:2px 6px}#msg{padding:7px 14px;min-height:45px;text-align:center;display:grid;place-items:center;font-size:13px}footer{padding-bottom:13px}footer button{flex:1;font-size:12px}.primary{background:#ec5926;color:white;font-size:15px;box-shadow:0 4px #a33616;flex:2;min-height:48px}dialog{border:none;background:#fff9ec;color:inherit;width:min(94%,440px);max-height:90dvh;border-radius:24px;text-align:center;padding:19px;overflow:auto}dialog::backdrop{background:#071d27be;backdrop-filter:blur(4px)}dialog h2{margin:6px 0;letter-spacing:-1px}dialog p{font-size:14px;line-height:1.45}dialog button{margin:4px 0}dialog .primary{display:block;width:100%;margin:12px 0}dialog canvas{width:57%;max-height:34vh;object-fit:contain}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:9px 0}#grid button{font-size:11px;min-width:0;padding:6px;margin:0}#grid canvas{width:100%;display:block}.store{width:100%;text-align:left;background:#e4e9dc;font-size:13px}.store span{float:right;color:#9e3f19}.store div{font-weight:550;margin-top:3px;font-size:12px}.meter{height:28px;width:95%;border-radius:9px;background:#d3d4c7;position:relative;overflow:hidden}.meter div{height:100%;background:#439870;position:absolute}.meter i{height:100%;position:absolute;background:#152f39;width:5px}.chips{display:flex;gap:4px;justify-content:center;margin:10px}#tray .swatch{width:29px;height:29px;border-radius:50%;box-shadow:inset 0 2px 4px #0003;margin:3px auto;border:1px solid #0002}[hidden]{display:none!important}
@@ -18,711 +18,115 @@ header{background:#213341}#tip{display:none}header strong span{color:#ffcf58}nav
 @media(prefers-reduced-motion:reduce){.rise{transform:translateY(-105%);animation:none}.beacon,#tray button.beacon,.demo *,.prologue,.milestone{animation:none}}
 .book{text-align:left}.book p{margin:4px 0 15px;font-weight:500}.book b{color:#14544b}@media(max-height:570px){#how{font-size:10px;min-height:29px;top:3px;left:4px}}@media(orientation:landscape) and (max-height:550px){.cover{background-blend-mode:normal;background-color:#081e26;box-shadow:inset 0 0 0 500px #051b2066}}
 #audioBtn{display:grid;place-items:center;padding:6px;min-width:36px}.brand button{float:right;letter-spacing:0;font:700 14px Arial;background:#162121c9;color:white;border:1px solid #ffffff80;min-height:39px}#audioPanel{width:min(90vw,360px)}#audioPanel div{display:flex;justify-content:space-between;align-items:center;font-size:16px;margin-top:12px}#audioPanel input{width:100%;margin:5px 0 15px;accent-color:#c28200;height:28px}#audioPanel [aria-pressed=true]{background:#205b51;color:white}#audioPanel div button{min-width:96px;font-size:13px}header{gap:4px;padding-inline:9px}header button{padding-inline:7px}#joy span{display:none}@media(max-width:370px){header strong{font-size:15px;max-width:65px}header{padding-inline:6px}#cash{font-size:11px}}
-@media(display-mode:standalone),(display-mode:fullscreen){button[aria-label="Schermo intero"]{display:none}}#newBuild{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#f8ac0b;color:#201c10;font-size:13px;border:2px solid #fff;z-index:3}body{overscroll-behavior:none}main{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}</style>
-<main><header><strong>PRINT <span>CLUB</span></strong><button id="cash" onclick="shop()"></button><button id="audioBtn" data-mute onclick="sound.settings()" aria-label="Musica ed effetti"></button><button onclick="full()" aria-label="Schermo intero">⛶</button><button id="joy" hidden onclick="prize()" aria-label="Regali"></button></header>
-<nav><button id="who" aria-label="Clienti" onclick="if(!busy){if(repeat&&!paid&&!studio)hello(owner(lv));else if(!studio&&!paid)present(true);else customerList()}"></button><div><small id="sub"></small><b id="name"></b></div><button id="auto" onclick="if(!busy){auto=!auto;if(auto&&sel)pass();else refresh()}">Auto</button><button id="room" onclick="studio?tour():toggle()">Sede</button></nav>
-<section><button id="newBuild" hidden onclick="location.replace('./?v='+Date.now())">Aggiorna Print Club</button><canvas id="scene"></canvas><button id="how" hidden onclick="studio?handbook():lesson(true)">Guida</button><aside onclick="zoom()" id="sample">CAMPIONE<canvas id="target" width="420" height="420"></canvas>Ingrandisci</aside><div id="tip"></div></section>
-<div id="msg" aria-live="polite"></div><div id="tray"></div><footer><button id="undo" onclick="undo()">Annulla</button><button class="primary" id="go" onclick="go()"></button><button id="help" onclick="help()">Aiuto</button></footer><div id="shutter" hidden></div></main><img hidden id="atlas" alt=""><dialog id="audioPanel" data-mute><small>Print Club</small><h2>Audio</h2><div><label for="mv">Musica</label><button id="switchmusic" onclick="sound.togglePref('music')"></button></div><input id="mv" type="range" min="0" max="100" oninput="sound.volume('mv',value)"><div><label for="fv">Effetti sonori</label><button id="switchfx" onclick="sound.togglePref('fx')"></button></div><input id="fv" type="range" min="0" max="100" oninput="sound.volume('fv',value)" onchange="sound.hit('ink')"><button class="primary" onclick="$('audioPanel').close()">Fatto</button></dialog><dialog id="pop"></dialog>
-<script>
-const $=id=>document.getElementById(id),P=$('scene'),c=P.getContext('2d'),pi=Math.PI,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),say=s=>$('msg').textContent=s;
-async function full(){if(!document.documentElement.requestFullscreen){show('<h2>Gioca dalla Home</h2><p>Su iPhone apri il gioco in Safari. Tocca Condividi, poi Aggiungi alla schermata Home e attiva Apri come app web.</p><button class="primary" onclick="pop.close()">Chiudi</button>');return}try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Usa il browser a tutto schermo oppure aggiungi il gioco alla schermata Home.')}}
-function canvas(){let a=document.createElement('canvas');a.width=a.height=300;return a}
-function path(c,d,v){c.fillStyle=v;c.fill(new Path2D(d))}
-function dot(c,x,y,r,v){c.fillStyle=v;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
-function box(c,x,y,w,h,r,v){c.fillStyle=v;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
-function pine(c,x,y,z,v){c.save();c.translate(x,y);c.scale(z,z);path(c,'M0 -82L-21 -42 -12 -44 -28 -22 -17 -25 -34 -4 -4 -4 -4 3 4 3 4 -4 34 -4 17 -25 28 -22 12 -44 21 -42Z',v);c.restore()}
-let inks={};
-function ink(id,name,v,fn){let a=canvas();fn(a.getContext('2d'),v);inks[id]={a,name,v}}
-for(let [id,n,v] of [['s','Sole','#efaa36'],['o','Tramonto','#e76b3e'],['b','Cielo','#64b9c9'],['n','Notte','#1d385c']])ink(id,n,v,(c,v)=>dot(c,150,131,112,v))
-ink('m','Roccia','#3c7774',(c,v)=>path(c,'M14 203L76 105 102 130 148 38 197 119 220 90 286 203Z',v))
-ink('i','Neve','#f1eee0',(c,v)=>path(c,'M112 110L148 38 184 98 162 85 150 102 137 84ZM47 151L76 105 103 132 80 124 72 137 63 132ZM198 118L220 90 248 138 223 120 217 128Z',v))
-ink('f','Bosco','#143f3c',(c,v)=>{path(c,'M18 193Q79 175 144 202Q198 169 282 190L262 224Q150 258 38 224Z',v);[.6,.93,.58,.7,.52,.86,1.08,.64].forEach((z,i)=>pine(c,40+i*31,213,z,v))})
-ink('l','Lago','#2e7ca2',(c,v)=>{path(c,'M20 183Q145 170 280 183L255 216Q150 254 45 216Z',v);box(c,63,230,173,9,4,v);box(c,100,245,100,7,3,v)})
-ink('u','Luna','#fbe5ab',(c,v)=>dot(c,181,96,55,v))
-ink('w','Onde','#f6db95',(c,v)=>{for(let i=0;i<4;i++){let y=186+i*12;c.beginPath();c.moveTo(50+i*12,y);c.bezierCurveTo(95,y-15,200,y+13,250-i*12,y);c.strokeStyle=v;c.lineWidth=5;c.stroke()}})
-ink('d','Cime','#944f40',(c,v)=>path(c,'M15 195L71 66 118 121 159 58 184 109 217 79 285 195Z',v))
-ink('p','Abeti','#153f39',(c,v)=>{pine(c,85,224,1.6,v);pine(c,151,234,2.25,v);pine(c,219,224,1.5,v)})
-ink('a','Anello','#183d38',(c,v)=>{c.beginPath();c.arc(150,133,117,0,7);c.strokeStyle=v;c.lineWidth=9;c.stroke()})
-ink('r','Raggi','#f6ce75',(c,v)=>{for(let i=0;i<16;i++){c.save();c.translate(150,128);c.rotate(i*Math.PI/8);box(c,49,-4,68,8,4,v);c.restore()}})
-ink('e','Corallo','#ed694a',(c,v)=>dot(c,172,119,72,v))
-ink('q','Mare','#198ca0',(c,v)=>path(c,'M28 144Q85 127 150 144T272 144L253 205Q150 272 47 205Z',v))
-ink('h','Sabbia','#f4bf72',(c,v)=>path(c,'M28 223Q127 159 270 213Q240 251 154 253Q75 250 28 223Z',v))
-ink('k','Onda','#14647b',(c,v)=>path(c,'M23 207Q91 209 120 131Q155 48 244 92Q179 74 178 140Q177 181 264 174Q249 244 139 248Q55 244 23 207Z',v))
-ink('t','Palma','#173f38',(c,v)=>{path(c,'M93 239Q89 135 126 80L134 85Q111 147 115 236Z',v);c.save();c.translate(129,84);for(let i=0;i<7;i++){c.rotate(.89);path(c,'M0 0Q35 -40 75 4Q38 -10 0 9Z',v)}c.restore();path(c,'M31 230Q75 208 145 225Q199 207 270 225L239 245Q149 261 54 246Z',v)})
-ink('x','Gatto','#33273d',(c,v)=>{path(c,'M60 72L113 110Q150 98 187 110L240 72L228 161C250 263 50 263 72 161Z',v);for(let y of [170,188,206]){box(c,23,y,80,5,2,v);box(c,197,y,80,5,2,v)}})
-ink('z','Occhi','#ffca52',(c,v)=>{path(c,'M88 150 Q120 130 140 166 Q100 178 88 150 M212 150 Q180 130 160 166 Q200 178 212 150 M140 185H160L150 197Z',v);for(let x of [115,185])box(c,x-3,146,6,22,3,'#33273d')})
+@media(display-mode:standalone),(display-mode:fullscreen){button[aria-label="Schermo intero"]{display:none}}#newBuild{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#f8ac0b;color:#201c10;font-size:13px;border:2px solid #fff;z-index:3}body{overscroll-behavior:none}main{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* Mobile workshop */
+:root{--ink:#1d2524;--honey:#ffb82e;--pine:#16584c;--paper:#f8f6ef}
+body,main,nav,#pop{color:var(--ink)}main,nav,#pop{background:var(--paper)}
+header{background:#192824;min-height:54px;padding:7px 10px}
+header strong{white-space:nowrap}strong em{display:inline-block;margin-left:5px;font:800 9px Arial;color:#f6e5bb;letter-spacing:0;vertical-align:middle;border:1px solid #fff4;padding:2px 3px;border-radius:4px}
+button,#pop{border-radius:11px}button{transition:background .16s,transform .15s}
+#pop{border:1px solid #fff6;box-shadow:0 12px 52px #0f231e44}
+#pop:has(.cover){border:none}
+#pop h2{font-size:clamp(21px,6.4vw,27px);letter-spacing:-.05em}
+.primary,nav #room{background:var(--honey);color:#1a231d}
+#pop .claim,#tray .ready{background:var(--pine);color:#fffbef}
+#tray .ready .rail div{background:#f9bc4e}
+#labActions{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+.actions{display:flex;gap:4px}
+.actions button,#how,#rank{pointer-events:auto;font-weight:800;font-size:12px;padding:9px 10px;min-height:37px;border-radius:18px;background:#fff9eefa;color:#19352e;box-shadow:0 2px 6px #102e2722}
+.actions button[aria-label]{min-width:34px}
+.actions .teal{background:#144b41;color:#fffbf3}
+#how{left:10px;top:10px}
+#rank{position:absolute;bottom:9px;left:10px;color:#ffbd3e;background:#142522ee;letter-spacing:2px;font:900 15px/18px Arial;pointer-events:none}
+#sample{width:min(22%,101px);right:9px;top:9px;background:#fffcf4;box-shadow:0 3px 8px #2c16152a;border:0;border-radius:9px;font-size:9px}
+#flash,#arrival{position:absolute;pointer-events:none;text-align:center;z-index:2}
+#flash{left:50%;transform:translateX(-50%);bottom:13%;font-size:14px;color:#fef9eb;background:#124a3ef5;border-radius:12px;padding:12px 17px;white-space:nowrap;box-shadow:0 4px 10px #10211633}
+#flash.miss{background:#953620}
+#arrival{inset:0;display:grid;align-content:end;justify-items:center;gap:10px;padding-bottom:5%;background:linear-gradient(transparent 65%,#142b2790)}
+#arrival b{border-radius:35px;padding:12px 22px;background:#162820;color:var(--honey)}
+.delivery{animation:rollin 1.65s both}
+@keyframes rollin{from{transform:translateX(-400px)}40%,70%{transform:translateX(0)}to{transform:translateX(400px)}}
+#msg{padding:6px 12px;min-height:39px;font-size:13px;line-height:1.26}
+#tray .goal{padding:10px 8px}
+#tray:empty{display:none}
+#tray .meter{height:36px;border-radius:9px;background:#dddace;box-shadow:inset 0 1px 5px #23170521}
+#tray .meter div{background:#259973;border-inline:2px solid #19674b}
+#needle{margin-left:-3px;border-inline:1px solid white;width:7px;background:#10201e}
+.stitch{height:7px;width:95%;background:#dfd9cf;border-radius:10px;overflow:hidden}
+.stitch i{display:block;height:100%;background:#15866c}
+#msg,#rank,.store span{font-variant-numeric:tabular-nums}
+#tray button{border-radius:10px}
+#tray button.sel,.picked{outline:2px solid #162c26;outline-offset:-2px;background:#ffe4a0}
+#tray button:disabled{opacity:.52}
+#tray button i{top:0;right:0}
+.ticket,.duo>div,.request{background:white;border:1px solid #e6dece;padding:11px;border-radius:12px}
+.ticket{margin:12px 0}.ticket .person{font-size:14px}.ticket .portrait,.request .portrait{width:50px;height:50px}.ticket p{font-size:13px}
+.festival{width:100%;display:block;border-radius:7px}
+.payout,.badge{margin:10px 0;font-size:13px;font-weight:750;color:#165448}
+.duo,.request,.elements,.swatches,.fabricRow{display:flex;gap:6px;align-items:center;margin:5px 0}
+.duo>div,.elements button,.swatches button,.fabricRow button{flex:1;min-width:0;font-size:12px}
+.duo canvas{display:block;width:100%;max-height:23dvh}
+.swatches button,.elements button{min-height:38px;padding:5px 1px;margin:0}
+.swatches i{width:100%;height:18px;border-radius:5px;display:block;margin-bottom:5px}
+.fabricRow button{min-height:33px;margin:3px 0;box-shadow:inset 0 0 1px #0005}
+.request{text-align:left;font-size:13px}
+#decorPic{width:100%;display:block;max-height:29dvh;margin:6px auto}
+#customArt{width:100%;height:min(30dvh,250px);display:block}
+.sampleStudio{border-radius:10px;background:radial-gradient(circle,#fff6e2 0 25%,#e1d8c6 73%)}
+#pop input{display:block;width:100%;text-align:center;border:1px solid #d6d3c7;font:bold 16px Arial;color:#23483d;background:white;border-radius:10px;padding:10px;margin:8px 0}
+#postcard{display:block;width:100%;max-height:54dvh;height:auto;margin:12px auto;border-radius:8px}
+#download{display:block;text-decoration:underline;color:var(--pine);padding:12px}
+#download.primary{text-decoration:none;border-radius:12px;background:var(--honey);color:var(--ink);font-weight:bold;font-size:16px;padding:16px}
+#pop .store{line-height:1.2}
+#pop #grid button{overflow-wrap:anywhere}
+@media(max-width:380px){header strong{font-size:15px}header{gap:4px;padding-inline:8px}#joy{padding-inline:6px}header button{padding-inline:6px}.actions button{font-size:11px;padding:7px}#pop{padding:14px}}
+@media(max-width:350px){header strong em{display:none}.actions button{font-size:10px}.elements button,.swatches button{font-size:10px}}
+@media(max-height:700px){header,nav,footer{padding-block:4px}#sample{width:18%}#msg{font-size:12px;min-height:33px}#rank{font-size:12px;min-height:25px;padding:5px}#customArt{height:22dvh}#pop .elements button{min-height:33px}}
+@media(prefers-reduced-motion:reduce){.delivery,.beacon{animation:none!important}}
 
+#tray .stitch i,#tray #needle{top:0;right:auto;padding:0;border-radius:4px}
+#tray .stitch i{position:static;background:#259973}
+#tray #needle{background:#10201e}
+#tray .meter #zone{border-radius:4px}
+#tray .goal.ready{border:2px solid #185741}
+#tray button.goal.ready small{color:#fff3c8}
+#tray button.goal.ready .rail{height:3px}
+#pop .bounty{display:block;color:#134e41;background:#e2eee7;font-weight:800;font-size:13px;border-radius:8px;margin:9px 0;padding:9px}
+#pop .result .person{margin:8px 0}
+#pop .result .summary{padding:9px}
+#pop .result .links button{font-size:12px}
+#pop:has(#customArt) button{line-height:1.13}
+#pop:has(.lesson) .primary{margin-bottom:2px}
+#pop .primary{padding:11px 9px}
+#pop .store:disabled{opacity:.68}
+#pop .store span{font-size:13px;margin-left:4px}
+#pop .me{margin:4px auto;display:flex;align-items:center;text-align:left;gap:12px}
+#pop .me canvas{width:24%;flex-shrink:0}
+#pop .me small{margin:3px auto;font-size:11px}
+#tray .meter{overflow:hidden}
+#pop .version{color:#1f5141}
+#pop .tabBar{display:flex;gap:5px;margin:9px 0}
+#pop .tabBar button{width:100%;font-size:13px;padding:8px 6px}
+#pop .tabBar button.on{background:#154c43;color:white}
+@media(min-height:526px){html,body{overflow:hidden}}
+#tray .goal{padding:10px 5px}
+@media(max-height:650px){#sample{width:18%;font-size:8px}#tray canvas{height:min(8vh,14vw)}#rank{bottom:4px}#labActions{top:4px}}
 
-function tex(w,h=w){let a=canvas();a.width=w;a.height=h;return a}
-function grad(g,x,y,X,Y,...colors){let a=g.createLinearGradient(x,y,X,Y);colors.forEach((v,i)=>a.addColorStop(i/(colors.length-1),v));return a}
-function stroke(g,d,v,w){g.strokeStyle=v;g.lineWidth=w;g.stroke(new Path2D(d))}
-function txt(g,s,x,y,n,v,w=600){g.textAlign='center';g.fillStyle=v;g.font='900 '+n+'px system-ui';g.fillText(s,x,y,w)}
-let seed=43;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
-let grain=tex(140),gc=grain.getContext('2d');for(let i=0;i<13000;i++)box(gc,rnd()*140,rnd()*140,1,1,0,i%2?'#0000001c':'#ffffff41');
-const jobs=[
-['Alpine Sun','smf','fsm',0],['Lake Days','bmlw','lwbm',0],['Wild Peaks','omif','ifmo',0],['Moonlight','nump','mnpu',0],['Golden Hour','ordfa','darfo',0],['Summit','srmifa','iafrsm',0],['Summer State','beqt','tqbe',0],['Ride the Wave','sekwt','wtsek',0],['Paradise','orqht','htroq',0],['Endless Summer','serqhta','atqerhs',0],
-['Night Cat','oxz','zox',1],['Palm Club','beht','theb',1],['Gattino','bxz','zbx',2],['Surf','sekw','wkse',2],['Passo Alto','smf','fms',3],['Cima Est','omif','ifom',3],['Base Camp','nump','pnmu',4],['Sole e neve','smif','ifs m'.replace(' ','') ,4],
-['Pin del lago','bml','lmb',5],['Pin del passo','omf','fmo',5],['Luna piena','nump','um pn'.replace(' ','') ,6],['Costa Sud','beqt','qbet',6],['Portachiavi','mf','fm',7],['Segnalibro','xp','px',7],['Borraccia','beqt','tqeb',8],['Tazza','oxz','zox',8],['Linea Aurora','smf','fsm',9],['Linea Onda','sekw','wkse',9]];
-const types=['T-shirt','Shopper','Adesivo','Targhetta da bastone','Patch','Spilla in metallo','Magnete in metallo','Pelle','Gadget','Linea dedicata'];
-const gear=[['',0,''],['Piano tessile',240,'Stampa due shopper in tela.'],['Plotter',260,'Guida il taglio lungo il bordo degli adesivi.'],['Pressa curva',290,'Dosando la pressione, piega le targhette.'],['Ricamatrice',220,'Cuci il bordo delle patch seguendo il tracciato.'],['Banco smalti',360,'Riempi a mano gli spazi delle spille.'],['Stampo magneti',400,'Sm alta e monta il retro magnetico.'.replace('Sm alta','Smalta')],['Punzone',450,'Imprimi un marchio a caldo sulla pelle.'],['Pressa cilindrica',520,'Allinea il transfer sulla tazza e sulla borraccia.'],['Atelier',580,'Componi due linee coordinate per un cliente.'],['Luce di registro',160,'Prova il telaio in trasparenza prima di stampare.'],['Guida assistita',220,'Allarga la zona precisa di taglio, cucitura e pressione.'],['Racla di recupero',240,'Annulla una mossa senza perdere una stella.']];
-let state={cash:0,stars:jobs.map(()=>0),owns:[0],claimed:0,last:0,models:{},team:[],opened:[],due:3,keeps:[],poster:0,bonus:0,shield:0,story:null,deck:[],tips:0};try{let r=JSON.parse(localStorage.printClubStories);if(r?.stars?.length===jobs.length)state=r}catch{}
-const has=i=>state.owns.includes(i),hearts=()=>state.stars.reduce((s,n)=>s+n,0),save=()=>{try{localStorage.printClubStories=JSON.stringify(state)}catch{}};
-let lv=0,j=jobs[0],type=0,seq='',sel='',pct=0,lift=1,studio=true,zoomT=0,rot=-.29,drag=null,mode='print',busy=false,errors=0,aids=0,progress=0,choice=[],painted={},past=[],guide=false,stamp=0,phase=0,frameId=0;
-const art=tex(300),ac=art.getContext('2d',{willReadFrequently:true});
-for(let id in inks)inks[id].mask=inks[id].a.getContext('2d').getImageData(0,0,300,300).data;
-function compose(s){ac.clearRect(0,0,300,300);for(let id of s)ac.drawImage(inks[id].a,0,0);return art}
-function matches(s,t){let a=ac;compose(s);let p=a.getImageData(0,0,300,300).data;compose(t);let q=a.getImageData(0,0,300,300).data,n=0;for(let i=0;i<p.length;i+=4)if(Math.abs(p[i]-q[i])+Math.abs(p[i+1]-q[i+1])+Math.abs(p[i+2]-q[i+2])>65&&++n>30)return false;return true}
-const steel=g=>grad(g,45,75,355,320,'#53636a','#fff8d7','#aa8551','#f9dda2','#775537','#ffecb9');
-function product(g,t,s,name='',live=false){
-g.save();g.shadowColor='#183c4960';g.shadowBlur=10;g.shadowOffsetY=7;
-let shape,base='#fff6df',metal=steel(g);
-if(t===0||t===9){shape=new Path2D('M144 32Q210 68 276 32L344 58L407 147L334 191L303 151L309 389Q210 406 111 389L117 151L86 191L13 147L76 58Z')}
-if(t===1){stroke(g,'M143 122V85C143 -4 277 -4 277 85V122','#d9af77',18);shape=new Path2D('M63 98H357V376Q210 399 63 376Z');base='#eed6ac'}
-if(t===2||t===4||t===5||t===6){dot(g,210,210,154,t===4?'#153844':t===2?'#fff':metal);shape=new Path2D();shape.arc(210,210,139,0,pi*2);base=t===4?'#dfc99e':t===2?'#fff':'#fff3d4'}
-if(t===3){shape=new Path2D('M34 99Q210 61 386 99V317Q210 357 34 317Z');base=metal}
-if(t===7){shape=new Path2D('M88 115L163 41H257L332 115V364Q210 410 88 364Z');base=grad(g,88,0,334,360,'#eda766','#bf6937','#8d4224')}
-if(t===8){if(name==='Tazza'||live&&lv===25){stroke(g,'M319 147Q446 129 385 246Q355 287 318 278','#f6ebd7',25);shape=new Path2D('M74 81H338V329Q210 370 74 329Z')}else{box(g,154,10,112,57,12,'#233c42');shape=new Path2D('M155 51H265Q318 73 318 119V365Q210 403 102 365V119Q102 73 155 51Z')}base=grad(g,96,0,328,0,'#a0b7ba','#feffff','#fff9de','#a8aba5')}
-g.shadowOffsetX=4;g.shadowBlur=1;g.fillStyle=base;g.fill(shape);g.lineWidth=4;g.strokeStyle='#213341';g.stroke(shape);g.shadowColor='transparent';g.save();g.clip(shape);
-if(t===0||t===1||t===9){g.globalAlpha=.13;g.fillStyle=grad(g,40,0,380,0,'#0001','#fff1','#54331829','#fff4','#0000','#fff2','#4120131a','#fff5','#0001');g.fillRect(0,0,420,420);
-for(let k of [-1,1]){g.save();g.translate(210,0);g.scale(k,1);path(g,'M91 150Q76 123 70 84L83 174L93 340L89 203L108 155Z',grad(g,74,0,105,0,'#55351e00','#53351c20','#ffffff77','#fff0'));path(g,'M103 305L48 384L108 341Z','#633c170d');g.restore()}
-if(t!==1){path(g,'M144 32Q210 65 276 32Q266 92 210 88Q154 92 144 32Z','#0002');path(g,'M154 38Q210 64 266 38Q256 75 210 75Q164 75 154 38Z','#b7aa96');box(g,192,51,36,14,1,'white');txt(g,'CLUB',210,62,9,'#173c3d')}
-g.globalAlpha=1;g.setLineDash([3,3]);stroke(g,'M110 375Q210 387 310 375','#50362133',1);g.setLineDash([])}
-if(t===7){dot(g,210,74,17,metal);dot(g,210,74,10,'#553321');g.setLineDash([5,4]);g.strokeStyle='#ffcf91';g.lineWidth=3;g.stroke(shape);g.setLineDash([]);g.setLineDash([])}
-if(t===3)for(let x of [51,369]){dot(g,x,210,9,'#ffecb9');dot(g,x,210,6,'#543721')}
-if(t===5||t===6){
-let map=compose(s);g.save();g.translate(115,115);g.scale(190/300,190/300);
-for(let id of s){g.drawImage(inks[live&&painted[id]||id].a,0,0);if(live&&!painted[id]){let tmp=tex(300),h=tmp.getContext('2d');h.drawImage(inks[id].a,0,0);h.globalCompositeOperation='source-in';h.fillStyle='#cec8b6';h.fillRect(0,0,300,300);g.drawImage(tmp,0,0)}}
-g.restore();g.drawImage(outline,115,115,190,190)
-}else{
-compose(s);if(live&&sel&&mode==='print'){ac.save();ac.beginPath();ac.rect(0,0,300,pct*300);ac.clip();ac.drawImage(inks[sel].a,0,0);ac.restore()}
-if(t===7){ac.globalCompositeOperation='source-in';ac.fillStyle='#5e2715';ac.fillRect(0,0,300,300);ac.globalCompositeOperation='source-over';g.shadowColor='#ffbf79';g.shadowOffsetY=2}
-g.drawImage(art,115,115,190,190);g.shadowColor='transparent'}
-if(t===0||t===1||t===4||t===7||t===9){g.globalAlpha=t===7?.28:.03;g.fillStyle=g.createPattern(grain,'repeat');g.fillRect(0,0,420,420);g.globalAlpha=1}
-if(t===4&&(!live||mode==='done')){g.restore();g.save();for(let i=0;i<130;i++){g.save();g.translate(210,210);g.rotate(i*2*pi/130);box(g,138,0,14,3,1,'#fbab53');g.restore()}}
-if(t===4){for(let i=0;i<420;i+=3)stroke(g,'M0 '+i+'l420 -25','#ffffff36',1)}
-if(t===3||t===5||t===6||t===8){g.fillStyle=grad(g,80,0,338,85,'#fff0','#ffffff55','#fff0','#0001','#ffffff55');g.fillRect(0,0,420,420)}
-if(name&&(!live||mode!=='print'||seq.length===j[1].length))txt(g,name.toUpperCase(),210,300,14,t===7?'#552611':'#183839',170)
-g.restore();g.restore()}
-const outline=tex(300);
-function edge(j=jobs[lv]){let g=outline.getContext('2d'),d=g.createImageData(300,300),a=ac;compose(j[1]);let src=a.getImageData(0,0,300,300).data;for(let i=4;i<src.length-1200;i+=4)if(Math.abs(src[i]-src[i+4])+Math.abs(src[i]-src[i+1200])+Math.abs(src[i+3]-src[i+7])+Math.abs(src[i+3]-src[i+1203])>16)for(let k of [0,4,1200,1204])d.data.set([99,65,28,255],i+k);g.putImageData(d,0,0)}
+.personal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}
+.personal button{font-size:11px;min-width:0;padding:6px;margin:0;background:#fff;overflow-wrap:anywhere}
+.personal canvas{width:100%;display:block}
 
-
-let W,H,S,C,B,U,V,ox,oy;const plane=tex(840),pv=plane.getContext('2d'),world=tex(1),film=tex(400);
-function point(x,y,z){return [ox+S*(x*C-y*B),oy+S*((x*B+y*C)*U-z*V)]}
-function invert(x,y,z=4){let a=(x-ox)/S,b=((y-oy)/S+z*V)/U;return [(a*C+b*B)/.8+210,(b*C-a*B)/.8+210]}
-function poly(v,...p){c.beginPath();p.forEach((a,i)=>i?c.lineTo(...point(...a)):c.moveTo(...point(...a)));c.closePath();c.fillStyle=v;c.fill()}
-function cube(x,y,z,w,d,h,top,front,side='#294149'){
-let X=x+w,Y=y+d,Z=z+h,q=B>0?X:x;
-poly(side,[q,y,z],[q,Y,z],[q,Y,Z],[q,y,Z]);poly(front,[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]);poly(top,[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z])}
-function flat(x,y,z,w,d,v){poly(v,[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z])}
-function rod(x,y,z,X,Y,Z,r,v){let a=point(x,y,z),b=point(X,Y,Z);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=v;c.lineWidth=r*S;c.lineCap='round';c.stroke()}
-function can(x,y,z,r,h,v){let a=point(x,y,z),b=point(x,y,z+h),R=r*S;c.save();c.translate(...a);c.fillStyle=grad(c,-R,0,R,0,'#0006',v,v,'#fff8',v,'#0003');c.beginPath();c.ellipse(0,0,R,R*U,0,0,pi);c.lineTo(-R,b[1]-a[1]);c.ellipse(0,b[1]-a[1],R,R*U,0,pi,2*pi);c.closePath();c.fill();c.restore();c.beginPath();c.ellipse(...b,R,R*U,0,0,pi*2);c.fillStyle=v;c.fill()}
-function surface(x,y,z,s,back=false){c.save();c.transform(S*C*s,S*B*U*s,back?0:-S*B*s,back?S*V*s:S*C*U*s,...point(x,y,z))}
-const stages=['Garage','Capannone','Ufficio e produzione','Showroom','Polo creativo'],steps=[0,2,4,7,9],order=[4,1,2,3,5,6,7,8,9,10,11,12],count=()=>state.owns.filter(i=>i>0&&i<10).length,stage=()=>steps.filter(n=>count()>=n).length-1;
-let fresh=-1,popScale=1,auto=true,hits=[],preview=-1;
-function goal(){let i=state.target;return i&&!(i>12?staff(i-13):has(i))?i:order.find(k=>!has(k))}
-function item(i){return i>12?[people[i-13][0],people[i-13][2]]:gear[i]}
-function aim(){let i=goal();if(!i)return 'Laboratorio completo';let [name,cost]=item(i);return cost<=state.cash?(i>12?'Assumi ':'Sblocca ')+name:name+' · mancano '+(cost-state.cash)+' G'}
-function track(i){state.target=i;save();refresh();shop()}
-function focusGoal(){let i=goal();if(!i||state.cash<item(i)[1])return shop();if(i>12)return team();if(i>9)return shop();compare(i)}
-function progressCard(){let i=goal();if(!i)return '';let price=item(i)[1];return '<button class="track" onclick="focusGoal()"><small>Obiettivo · '+state.cash+' / '+price+' G</small>'+aim()+'<div class="rail"><div style="width:'+Math.min(100,state.cash/price*100)+'%"></div></div></button>'}
-function targetList(){show('<small>Risparmia per il prossimo acquisto</small><h2>Scegli il tuo obiettivo</h2>'+[...order.slice(0,9),13,14,10,11,12].filter(i=>i>12?!staff(i-13):!has(i)).map(i=>'<button class="store" onclick="track('+i+')"><span>'+item(i)[1]+' G</span>'+(goal()===i?'★ ':'')+item(i)[0]+'</button>').join('')+'<button onclick="shop()">Annulla</button>')}
-const scripts=[
-['Domani riapro il rifugio. Vorrei una maglietta per chi ha spalato la neve con me.','Quella squadra si merita il sole. Quello che spunta dietro le cime?','Proprio lui. Alle sei del mattino lo vediamo solo noi.','Ne tengo una per me. La metto domani per aprire la porta.'],
-['Domenica facciamo il giro del lago. Ci sono anche tre ragazzi alla prima uscita.','Maglia del club solo per chi arriva in fondo?','Macché! La diamo alla partenza. Si fa squadra subito.','Me le porto alla partenza. E stavolta si aspetta anche chi va piano.'],
-['Ho due magliette dello staff talmente scolorite che ieri mi hanno chiesto dove fosse il gestore.','E tu che hai risposto?','Che se lo trovavano, lo mandassero a tagliare l’erba. Mi servono le cime belle visibili!','Ora mi riconoscono da fondo campeggio. Addio pause tranquille.'],
-['Stasera apriamo la terrazza dello chalet. Ho pensato a una maglietta per chi serve ai tavoli.','Riprendiamo la luna che si vede dalla terrazza?','Sì. Così resta con noi anche se si copre il cielo.','È la stessa luna delle nostre sere in terrazza.'],
-['Quando tramonta il sole, la mia vetrina diventa tutta arancione. Dura dieci minuti.','E se quei dieci minuti finissero su una maglietta?','Esatto. Così posso venderli pure a novembre.','Questa la espongo alle cinque, quando la luce fa il resto.'],
-['Sabato accompagno sei principianti sulla loro prima cima. Voglio una maglia per ricordarsela.','Ci scriviamo anche la quota?','Lascia solo la vetta. Per qualcuno l’impresa è stata partire.','Le nascondo nello zaino. Le tiro fuori sulla cima.'],
-['Al giro estivo avremo venti volontari. L’anno scorso nessuno capiva a chi chiedere acqua.','Un’unica maglietta, riconoscibile anche in corsa?','Sì, deve vedersi prima della sete!','La squadra dei ristori è pronta.'],
-['Al campeggio partono i corsi di surf. Il mio istruttore ha paura di perdere il gruppo.','Gli stampiamo un’onda sulla maglietta?','Bella grande. Ha già perso due pagaie.','Con questa lo vedo persino dalla reception.'],
-['Sto preparando una vetrina per chi passa agosto in città.','Mandiamo in vacanza almeno le magliette?','Una palma e un tramonto. Al ventilatore penso io.','Ora manca solo un po’ di sabbia.'],
-['Domenica chiudo il rifugio per la stagione. La squadra vorrebbe un ultimo ricordo.','Una maglietta per prolungare l’estate?','Sì. Almeno finché non arriva la prima neve.','La indosseremo tutti alla cena di fine stagione.'],
-['Il gatto dello chalet dorme sulle valigie di chi sta per partire.','Lo facciamo viaggiare su una shopper?','Finalmente potrà andare ovunque senza lasciare peli.','Il gatto ha già scelto la prima borsa.'],
-['Alla bottega abbiamo finito i sacchetti. Vorrei qualcosa che la gente tenga.','Portiamo le palme del tuo campione su tela?','Sì. Voglio rivederle in giro anche dopo i saldi.','Ne appendo una alla porta della bottega.'],
-['I bambini hanno eletto il gatto del campeggio presidente.','Al presidente servirà un adesivo ufficiale.','E un bel contorno. Lo attaccano sulle borracce.','Il presidente approva. O almeno non ha soffiato.'],
-['Abbiamo una nuova uscita fra lago e sentiero. Vorremmo un adesivo per i caschi.','Tagliamo intorno all’onda?','Sì, così sembra che si muova mentre pedaliamo.','Il mio casco si riconosce già da lontano.'],
-['Da noi c’è un rito. A ogni passo raggiunto, una targhetta sul bastone.','Quale passo festeggiamo oggi?','Passo Alto. La curva deve aderire bene al legno.','Questa va sul bastone del più giovane del gruppo.'],
-['Mio padre accompagnava i clienti fino a Cima Est. Ho ancora il suo bastone.','Una targhetta per quella salita?','Sì. Vorrei montarla proprio sotto la sua impugnatura.','Stasera lo metto accanto alla porta del rifugio.'],
-['Al campo base gli zaini sembrano tutti uguali. Ieri mi sono portata a casa due scarponi sinistri.','Una patch ricamata per riconoscere il vostro gruppo?','Sì. E un bordo resistente, che di strada ne farà parecchia.','La prima la cucio sul mio zaino.'],
-['Le giacche dello chalet sono arrivate senza stemma. Tra due giorni aprono gli impianti.','Ci mettiamo una patch con sole e neve?','Sì. Cura il bordo, sulle giacche scure si vede ogni punto.','Ecco il dettaglio che mancava alle giacche.'],
-['Per la gara sul lago mi hanno proposto le solite medaglie.','Che ne dici di una spilla da portare ogni giorno?','Affare fatto. Per lo smalto uso i colori del club.','Domani ne punto una sulla mia giacca.'],
-['C’è una guida che fa questo passo da quarant’anni. A fine mese va in pensione.','Una spilla da mettere sul cappello?','Sì. Dice di non volere feste, ma al cappello ci tiene.','Gli farò trovare la spilla sulla tesa.'],
-['Una coppia è tornata allo chalet per rivedere la luna piena. Tre sere di pioggia.','Regaliamogliela da portare a casa.','Un magnete! Così domattina la trovano a colazione.','Lo metto sul vassoio, fra il pane e la marmellata.'],
-['Dal rifugio si vede il lago solo nelle giornate limpide. Me lo chiedono sempre.','Un magnete con la vista verso sud?','Sì, così ho una risposta pronta anche con la nebbia.','Ne tengo uno sul frigo della cucina.'],
-['Ho rifatto le chiavi dei bungalow. I vecchi portachiavi di plastica erano tutti crepati.','Proviamo la pelle con il marchio impresso a caldo?','Ecco, una cosa che migliora con gli anni. Come me.','Ora mi tocca lucidare anche il bancone.'],
-['La libreria accanto alla bottega organizza letture serali. Voglio regalarle qualcosa.','Un segnalibro di pelle con il disegno impresso?','Perfetto. A chi legge fino a tardi serve un posto dove fermarsi.','Lo infilo nel libro della prima serata.'],
-['Quest’anno niente bicchieri usa e getta ai ristori. Ognuno avrà la sua borraccia.','Allineo il disegno al centro, ben visibile sul telaio?','Sì. Così il club si vede anche nelle foto in corsa.','Riempiamole. Si parte!'],
-['Al bar del campeggio il gatto ha più ammiratori del cuoco.','Gli dedichiamo la tazza della colazione?','Al gatto, sì. Al cuoco per ora non diciamo niente.','Il cuoco ne ha prenotate due.'],
-['Abbiamo un angolo libero al rifugio. Vorrei esporre tre prodotti che raccontino la stessa alba.','Usiamo lo stesso disegno su tutti e tre?','Esatto. Chi entra deve riconoscerli come una famiglia.','Adesso quel piccolo angolo racconta tutto il rifugio.'],
-['Sto preparando un angolo dello chalet dedicato al lago. Ho spazio per tre pezzi.','Li leghiamo con la stessa onda?','Sì. Anche separati devono ricordare lo stesso posto.','Li espongo insieme davanti alla finestra sul lago.']
-];
-const firstChat=[
-['Mi è rimasta una parete vuota tra i barattoli.','Ho due vecchi poster al rifugio. Le cime delle guide o le onde del club sul lago?','Chiamo le guide. Il loro poster ha trovato casa.','Lo racconto ai ragazzi del lago. Non ci crederanno!'],
-['E per la prossima gara?','Ho il budget per vestire tutta la squadra o per un pezzo speciale da podio. Tu che faresti?','Raccolgo le taglie e ti richiamo.','Allora chiedo al capitano di scegliere il pezzo forte.'],
-['Il pacco è arrivato intero?','Il contenuto sì, la scatola un po’ meno. La buttiamo o hai un’idea migliore?','Ci ricavo uno stencil e te lo riporto.','Ottimo. E la prossima consegna te la pago io.'],
-['Cosa hai in mente per le suite?','Un regalo da lasciare sul letto. Possiamo fare una prova insieme o numerare ogni pezzo.','Ti porto il tessuto della stanza. Vediamo i colori insieme.','Tengo il numero uno per la prima ospite.'],
-['C’è già qualcuno interessato?','Il mio vicino cerca un fornitore. Una gallerista cerca un pezzo unico. A chi mando una foto?','Vado a bussare qui accanto.','Le mando la foto. Ha un occhio tremendo per i dettagli.'],
-['Come prepariamo il prossimo ordine?','Posso aiutarti col campione oppure lasciarti fare da solo. Se viene perfetto c’è un premio.','Ti porto il campione. In due si sbaglia meno.','D’accordo. Questa volta ti aspetto in cima!']
-];
-const chapter=[
-'È il primo giorno. Hai una pressa usata e un garage. Qualcuno bussa alla serranda.',
-'Nel capannone del porto c’è ancora odore di vernice. Il primo ordine arriva prima degli scaffali.',
-'Dalla scrivania nuova si vede il lago. Oggi il primo campione passa dall’ufficio al banco.',
-'In piazza alzano le serrande. Davanti alla vetrina dello showroom si è già fermato qualcuno.',
-'È sera in città. Al tavolo del nuovo studio si lavora ancora, con le finestre illuminate.'
-];
-state.readJobs??=[];state.readPlaces??=[];
-function exchange(i,a,b,c,scene=''){return '<div class="chat">'+(scene?'<p class="sceneText">'+scene+'</p>':'')+person(i,a)+'<div class="mine"><small>Tu</small>'+b+'</div><div class="theirs">'+c+'</div></div>'}
-// Risposte e reazioni per ciascuna creazione
-const answers=[
-['Che cosa ricordate di quelle mattine?','Il sole dietro le cime. Per cinque minuti smettiamo tutti di spalare.','Ti preparo un campione prima che apra il rifugio.','Mi hai tolto un pensiero. Domattina alle sei saremo già lassù.'],
-['Chi pedala con i tre nuovi?','Io, in fondo al gruppo. La prima salita non si fa da soli.','Usiamo un disegno che si riconosca anche da lontano.','Bene. Alla prima curva sapranno già chi seguire.'],
-['E tu che hai risposto?','Che se lo trovavano, lo mandassero a tagliare l’erba!','Facciamo risaltare le cime anche da lontano.','Ottimo. Stavolta mi troveranno perfino dietro la siepe.'],
-['Qual è il tuo momento preferito, lassù?','Quando spunta la luna e per un attimo nessuno parla.','Riprendo la luna del campione. La controlliamo alla luce dei tavoli.','Finalmente qualcuno che pensa anche alle luci della sera.'],
-['Se potessi fermare quei dieci minuti, con chi li passeresti?','Con mio padre. Era lui a tirare giù la serranda, sempre un po’ tardi.','Portami una foto al tramonto. Parto da quei colori.','Te la mando stasera. Ho già messo la sveglia.'],
-['Ti ricordi la tua prima cima?','Eccome. Avevo paura e il sorriso più grande del mondo.','Teniamo la vetta al centro, ben visibile nelle foto.','Perfetto. A quella foto terranno parecchio.'],
-['Quante borracce hai riempito tu, l’anno scorso?','Troppe. A sera avevo i bicipiti di un canottiere.','Un’unica grafica per tutti i ristori.','Così chi arriva stanco sa subito dove fermarsi.'],
-['E le pagaie, le tiene d’occhio?','Solo una. L’altra si sarà iscritta a un corso migliore.','Gli stampo un’onda che si vede dalla riva.','Così non devo più seguirlo col binocolo.'],
-['Mandiamo in vacanza almeno le magliette?','Sì! Al ventilatore penso io.','Riprendo i toni caldi della tua vetrina.','Perfetto. Ho già scelto dove appenderla.'],
-['Cosa ti mancherà di più?','Le colazioni tutti insieme, quando il rifugio ancora dorme.','Le preparo prima della cena di chiusura.','Ottimo. Le nascondo sotto le sedie per la sorpresa.'],
-['Lo facciamo viaggiare su una shopper?','Finalmente farà un viaggio senza lasciare peli.','Centriamo il gatto fra i due manici.','Così spunta anche quando la borsa è piena.'],
-['A chi regali la prima borsa?','Alla signora del forno. È la mia pubblicità preferita.','Tengo la palma ben visibile anche con la tela piegata.','Ottimo. Ne piego metà per il banco.'],
-['Il presidente ha già un programma?','Tre pisolini al giorno e crocchette per tutti!','Taglio il contorno seguendo le orecchie.','Perfetto. È da quelle che i bambini lo riconoscono.'],
-['Prima nuotata o prima pedalata?','Pedalata. Se tocco l’acqua, poi chi mi tira fuori?','Seguo il profilo dell’onda con il taglio.','Sì, deve sembrare in movimento.'],
-['Qual è stata la tua prima targhetta?','Passo Alto. La guardavo ogni volta che volevo mollare.','Controllo che la curva segua il bastone.','Grazie. Deve resistere a parecchi chilometri.'],
-['Mi racconti una delle sue salite?','A ogni tornante inventava una storia. Così non sentivo la fatica.','Prendo la misura sotto la vecchia impugnatura.','Grazie. Vorrei lasciare intatti i segni delle sue mani.'],
-['E il proprietario dei due destri?','È mio fratello. Se ne è accorto solo a casa!','Rinforziamo il bordo della patch.','Bene. I nostri zaini ne vedono di tutti i colori.'],
-['Chi mette la giacca per primo?','Il portiere di notte. Aspetta la prima neve più dei bambini.','Controllo il bordo su fondo scuro.','È il dettaglio che mi preoccupava.'],
-['Tu dove metteresti la spilla?','Sulla giacca di jeans. Voglio portarmi il lago in città.','Scelgo gli smalti dai colori del club.','Bene. I ragazzi ci tengono tantissimo.'],
-['Quante volte ti ha portato lassù?','Ho perso il conto. La prima volta mi ha anche prestato gli scarponi.','La preparo per la tesa del suo cappello.','Perfetto. Niente festa, solo un piccolo grazie.'],
-['E se domani trovassero la luna a colazione?','Sul vassoio! Mi piace, ci metto anche un biglietto.','Controllo lo smalto prima di fissare il magnete.','Bene. Vorrei che lo portassero a casa senza un graffio.'],
-['Quante volte ti chiedono dov’è il lago?','Anche dieci al giorno. Uno ha chiesto se l’avevamo spostato.','Usiamo la vista dal versante sud.','Esatto. È la foto che tengo dietro al bancone.'],
-['Vuoi qualcosa che migliori con gli anni, come te?','Finalmente qualcuno che se ne accorge!','Imprimo il marchio a caldo sulla pelle.','Bene. Queste chiavi fanno cento cambi di mano.'],
-['Hai già scelto il libro per la prima sera?','Un giallo. Spero che nessuno arrivi all’ultima pagina prima di me.','Una pressione uniforme per lasciare il segno sulla pelle.','Proprio quello che volevo. Discreto e pulito.'],
-['Chi avrà la prima borraccia?','Quello che ha raccolto tutti i bicchieri l’anno scorso. Se la merita.','Allineo la stampa per farla vedere sul telaio.','Ottimo. Ci fanno le foto alla partenza.'],
-['Al cuoco l’hai già detto?','Aspetto che finisca il ragù. Per sicurezza.','Tengo il gatto dalla parte opposta al manico.','Così si vede anche da dietro il bancone.'],
-['Chi vorresti far tornare con la mente lassù?','Chi è partito prima dell’alba e si è perso lo spettacolo.','Scelgo tre prodotti con lo stesso sole.','Bene. Voglio che sembrino nati insieme.'],
-['Cosa vorresti che ricordassero i tuoi ospiti?','Il rumore dell’acqua prima che si svegli il paese.','Cerco la stessa onda in tutti e tre i pezzi.','Perfetto. Devono stare bene anche in stanze diverse.']
-];
-const callbacks=[
-['Mi hai fatto ripensare a quelle mattine. Oggi ti aiuto io.','Di te mi fido anche quando ho il rifugio pieno.'],
-['Con te mi sento in squadra. Faccio da gregaria!','Sai far filare tutto liscio. Ti affido anche questo.'],
-['Con te si ride. E se serve una mano, ci sono.','Quando ci sei tu posso lasciare il telefono in reception.'],
-['Con te riesco a raccontare quello che ho in mente. Vediamolo insieme.','Con te so che anche i piccoli dettagli sono a posto.'],
-['Mi piace come ragioni. Stavolta porto anch’io qualche idea.','Mi fido del tuo occhio. Al preventivo aggiungo qualcosa.'],
-['Ormai siamo in cordata. Ti do una mano io.','Mi fido di te come del mio compagno di salita.']
-];
-state.replies??={};state.bonds??={};
-function bond(i){return state.bonds[i]?.kind}
-function labelBond(q){return q===0?'Complicità':q===1?'Fiducia':''}
-function effect(q){return q===0?'Un Aiuto gratuito in più':q===1?'+20 G':''}
-function bondNote(i){let q=bond(i);return q==null?'':'<div class="bond">'+labelBond(q)+' · '+effect(q)+' sui riordini</div>'}
-function callback(i){let q=bond(i);if(q==null)return '';let k=state.bonds[i].job,recall=[['La squadra ha tenuto da parte un caffè per te. Stavolta ti do una mano io.','Il campione era pronto prima di aprire. È per questo che torno da te.'],['Ti ricordi i tre nuovi? Oggi fanno loro da gregari. Io faccio da gregaria a te!','Alla prima curva nessuno ha perso il gruppo. Bella idea quella grafica!'],['Ho trovato qualcuno per il prato. Adesso posso darti una mano!','Ora mi trovano anche dietro la siepe. Mi hai convinto.'],['Ieri è uscita la luna e ho pensato a te. Scegliamo i colori insieme?','Con la luce dei tavoli era perfetta. Hai avuto occhio.'],['Mio padre ha visto la maglia. Ora vuole darci una mano anche lui.','Il tramonto della foto è finito in vetrina. Mi fido del tuo occhio.'],['Ho ritrovato la foto della mia prima cima. Oggi faccio io da guida a te!','La vetta si vede in ogni foto. Ti affido anche il prossimo lavoro.']];return '<div class="callback">«'+(recall[k]?.[q]??callbacks[i][q])+'»'+bondNote(i)+'</div>'}
-function answer(q){if(studio||repeat||paid||state.stars[lv]||state.replies[lv]!=null||![0,1].includes(q))return;state.replies[lv]=q;save();present(true)}
-function brief(force=false){
-if(studio||repeat||paid||state.story!==null||(!force&&(state.stars[lv]||(state.replies[lv]!=null&&state.readJobs.includes(lv)))))return;
-let intro=!state.readPlaces.includes(stage())?chapter[stage()]:'',i=owner(lv),q=state.replies[lv],a=answers[lv],line=scripts[lv][0];
-let slip='<div class="slip">'+pic('briefArt')+'<div><small>'+types[type]+'</small><b>'+j[0]+'</b></div></div>';
-if(q==null&&!state.stars[lv]){
-show('<small>'+places[stage()]+'</small><div class="chat">'+(intro?'<p class="sceneText">'+intro+'</p>':'')+person(i,line)+'</div>'+slip+'<small class="question">Cosa rispondi?</small>'+[0,1].map(n=>'<button class="reply" onclick="answer('+n+')">'+a[2*n]+'<small>'+labelBond(n)+' · '+effect(n)+' al riordino</small></button>').join(''));return}
-let words=q==null?scripts[lv].slice(1,3):a.slice(q*2,q*2+2);
-show('<small>'+places[stage()]+'</small>'+exchange(i,line,words[0],words[1])+ (q==null?'':'<div class="bond">'+labelBond(q)+' · '+effect(q)+' sui riordini di '+cast[i][0]+'</div>')+slip+'<button class="primary" onclick="acceptBrief()">Inizia il lavoro</button>')}
-function present(force=false){brief(force);if(pop.open&&pop.innerHTML.includes('briefArt'))sample('briefArt')}
-function needsReply(){return !studio&&!paid&&!repeat&&!state.stars[lv]&&state.replies[lv]==null}
-function acceptBrief(){if(needsReply())return present(true);if(!state.readJobs.includes(lv))state.readJobs.push(lv);if(!state.readPlaces.includes(stage()))state.readPlaces.push(stage());save();pop.close();lesson()}
-
-const cast=[
-['Ada','Rifugio Sole','La prima neve non aspetta. E neanche i miei ospiti!','Che poster appendiamo in garage?',
-['Cime alpine','Le guide hanno visto la foto del tuo garage. Insieme al poster vogliono anche la tua grafica!','bulk'],
-['Onde al sole','I surfisti hanno riconosciuto il poster. Vogliono un pezzo speciale per la finale!','bet']],
-['Lia','Bike Club','Pronti? Tre, due, uno… stampa!','Per la gara, squadra o podio?',
-['Vestiamo la squadra','Siamo in dodici. Stessa grafica per tutti!','bulk'],
-['Puntiamo sul podio','Ci siamo. Mi serve un pezzo da primo posto.','bet']],
-['Bruno','Camping','Io tengo pure gli scarti. Possono sempre servire.','Mi è arrivata una scatola rotta. Che facciamo?',
-['Recuperiamo il cartone','Col tuo cartone ho fatto uno stencil. Proviamolo!','guide'],
-['Porto io la prossima','Hai mantenuto la parola. Ti pago anche il viaggio.','bulk']],
-['Marta','Chalet Verde','I dettagli si notano. Soprattutto quelli piccoli.','Per le suite vorrei qualcosa di speciale.',
-['Facciamo una prova insieme','Ho tenuto la prova colore. Ti do una mano.','guide'],
-['Creiamo una serie numerata','La suite nuova merita un pezzo impeccabile.','bet']],
-['Leo','Bottega 8','Questa la metto in vetrina. Anzi, in due.','Ti presento qualcuno?',
-['Il negozio vicino','Il vicino ci sta. Facciamo un ordine insieme.','bulk'],
-['La gallerista','Ha scelto te. Vuole un pezzo da esposizione.','bet']],
-['Nina','Club alpino','Un passo alla volta. Anche quando si stampa.','Come affrontiamo la prossima via?',
-['In cordata','Ti faccio sicura io. Se sbagli, recuperiamo.','guide'],
-['In solitaria','Se arrivi in cima con tre stelle, offro io!','bet']]];
-const perks={bulk:'100 G garantiti',bet:'75 G · 140 G con tre stelle',guide:'90 G e un Aiuto gratuito'};
-state.friends??={};
-let returning=-1;
-const owner=k=>[0,1,2,3,4,5,1,2,4,0,3,4,2,1,5,0,5,3,1,5,3,0,2,4,1,2,0,3][k];
-function portrait(i){return '<i aria-hidden="true" class="portrait" style="background-position:'+i%3*50+'% '+Math.floor(i/3)*100+'%"></i>'}
-function person(i,line){return '<div class="person">'+portrait(i)+'<div><small>'+cast[i][1]+'</small><b>'+cast[i][0]+'</b><div>«'+line+'»</div></div></div>'}
-function deal(i){let f=state.friends[i];return f&&f.visits===0?cast[i][4+f.choice]:null}
-function pending(){return Object.keys(state.friends).map(Number).filter(i=>deal(i))}
-function customerList(){
-if(busy)return;let cards=cast.map((p,i)=>{let f=state.friends[i],d=deal(i),job=state.stars.findIndex((v,k)=>v&&owner(k)===i);
-return '<button class="client" '+(job<0?'disabled':'onclick="invitation('+i+')"')+'>'+portrait(i)+'<div><small>'+p[1]+'</small><b>'+p[0]+'</b><div>'+(job<0?'Ancora da incontrare':d?d[0]+' · '+perks[d[2]]:'Riordina · 75 G'+(f?' · '+f.visits+' '+(f.visits===1?'ritorno':'ritorni'):''))+'</div>'+bondNote(i)+'</div></button>'}).join('');
-show('<small>Rubrica · '+pending().length+' proposte speciali</small><h2>I tuoi clienti</h2>'+cards+'<button onclick="pop.close()">Chiudi</button>')}
-function repeatIndex(i){if(i!==undefined&&deal(i)&&state.friends[i].original!=null)return state.friends[i].original;let ids=jobs.map((a,k)=>k).filter(k=>state.stars[k]&&(i===undefined||owner(k)===i));return ids[state.runs%ids.length]}
-function invitation(i){let k=repeatIndex(i),d=deal(i);if(k===undefined)return;show((d?'<small>Qualche giorno dopo · '+d[0]+'</small>'+exchange(i,d[1],'Ripartiamo da '+jobs[k][0]+'?', ['Sì, è quello che hanno scelto.','Sì, è il preferito della squadra.','Sì, stavolta alla scatola ci penso io.','Esatto. È quello che si abbina meglio alla suite.','Sì. È quello che ha fatto colpo.','Quello. Lo riconoscerei anche nella nebbia.'][i]):person(i,cast[i][2]))+callback(i)+'<h2>'+jobs[k][0]+'</h2><p>'+types[jobs[k][3]]+' · '+(d?perks[d[2]]:'Riordino · 75 G')+'</p><button class="primary" onclick="repeatOrder('+i+')">Accetta l’ordine</button><button onclick="customerList()">Altri clienti</button> <button onclick="home()">Torna al laboratorio</button>')}
-function repeatOffer(){if(!doneCount())return '';let i=pending()[0]??owner(repeatIndex()),d=deal(i);return '<button class="client hot" onclick="invitation('+i+')">'+portrait(i)+'<div><small>'+cast[i][1]+'</small><b>'+cast[i][0]+' torna →</b><div>'+(d?perks[d[2]]:'Riordino · 75 G')+'</div>'+bondNote(i)+'</div></button>'}
-function repeatOrder(i){if(!doneCount())return;let k=repeatIndex(i??pending()[0]);if(k===undefined)return;studio=false;start(k,true)}
-function hello(i){let d=deal(i);show('<small>Consegna · '+jobs[lv][0]+'</small>'+person(i,d?d[1]:cast[i][2])+callback(i)+'<p>'+(d?perks[d[2]]:'Riordino · 75 G')+'</p><button class="primary" onclick="pop.close()">Al lavoro</button>')}
-const giftIcon='<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 8H22V12H2ZM4 12V21H20V12M12 8V21M12 8C1 8 5-3 10 4ZM12 8C23 8 19-3 14 4Z"/></svg>';
-function artwork(n){return '<i aria-hidden="true" class="tile tile'+n+'" style="--col:'+n%3+';--row:'+Math.floor(n/3)+'"></i>'}
-function posters(choice){let labels=['Cime alpine','Onde al sole','Tramonto viola'];return '<div class="posters">'+labels.slice(0,!choice&&state.keeps.includes('violet')?3:2).map((a,i)=>'<button onclick="'+(choice?'decide('+i+')':'decorate('+(i+1)+')')+'" class="'+(!choice&&state.poster===i+1?'hung':'')+'">'+artwork(i)+'<b>'+a+'</b><span>'+(choice?perks[cast[0][i+4][2]]:state.poster===i+1?'✓ Appeso':'Appendi')+'</span></button>').join('')+'</div>'}
-function meeting(i){let a=cast[i];show((doneCount()===1?'<div class="milestone">Prima consegna!</div>':'')+'<small>'+state.delivery+'</small>'+exchange(i,scripts[lv][3],firstChat[i][0],firstChat[i][1])+(i===0?posters(true):a.slice(4).map(([answer,_,perk],q)=>'<button class="store" onclick="decide('+q+')">'+answer+'<div>Al ritorno · '+perks[perk]+'</div></button>').join('')))}
-function repeatPay(i){let extra=bond(i)===1?20:0,p=deal(i)?.[2];return p==='bet'?(75+extra)+' G oppure '+(140+extra)+' G con 3 stelle':((p==='bulk'?100:p==='guide'?90:75)+extra)+' G garantiti'}
-function remember(i,q){if(state.friends[i])return;state.friends[i]={choice:q,visits:0,original:lv};if(i===0)state.poster=q+1;state.story=null;save();home();let n=nextJob();show('<small>Hai scelto · '+cast[i][4+q][0]+'</small>'+person(i,firstChat[i][q+2])+(doneCount()===1?'<p>La prima maglietta ti ha fatto conoscere. Con i crediti degli ordini puoi comprare la ricamatrice nello Shop.</p>':'')+'<div class="summary"><small>Riordino di '+cast[i][0]+' · '+j[0]+'</small><b>'+repeatPay(i)+'</b><div>Puoi accettarlo anche più tardi da Clienti.</div></div><button class="primary" onclick="repeatOrder('+i+')">Inizia il riordino di '+cast[i][0]+'</button>'+(n>=0?'<button class="wide" onclick="resumeJob()">Nuovo ordine · '+jobs[n][0]+'</button>':'')+'<button class="plain" onclick="home()">Torna al laboratorio</button>')}
-let repeat=false,paid=false;
-state.runs??=0;
-
-
-function enter(i){if(!has(i))return shop();let all=jobs.map((x,k)=>x[3]===i?k:-1).filter(k=>k>=0);let q=all.find(k=>!state.stars[k])??all[0];if(type!==i||state.stars[lv]){if(state.stars[q]&&!(repeat&&!paid&&type===i)){show('<small>'+types[i]+'</small><h2>Ordini completati</h2>'+repeatOffer()+'<button onclick="menu()">Creazioni</button> <button onclick="pop.close()">Chiudi</button>');return}if(!(repeat&&!paid&&type===i))start(q)}toggle()}
-const places=['Borgo · Prima mattina','Porto industriale · Tramonto','Dolomiti · Lago alpino','Centro storico · Piazza','Metropoli · Notte'];
-function horizon(g,w,h,t){
-g.save();g.scale(w/1000,h/1000);
-let pal=[['#85c9db','#ffedc5','#91b36a','#426851'],['#ba6863','#ffbd6a','#9b6660','#563f48'],['#5698c3','#f9f2d8','#55babc','#176471'],['#e99993','#ffdfab','#e6b29a','#b9786d'],['#111638','#694687','#28305b','#0d1631']][t];
-function box(x,y,l,b,col){g.fillStyle=col;g.fillRect(x,y,l,b)}
-function poly(col,...p){g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fillStyle=col;g.fill()}
-function rope(x,y,X,Y,r,col){g.strokeStyle=col;g.lineWidth=r;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}
-function rand(i){let a=Math.sin(i*31.78+1)*1792;return a-Math.floor(a)}
-box(0,0,1000,1000,grad(g,0,0,0,460,pal[0],pal[1]));box(0,410,1000,590,grad(g,0,410,0,1000,pal[2],pal[3]));
-g.save();g.scale(1,w/h);dot(g,t===1?242:821,129*h/w,54,t===4?'#fff5cd':'#fff3c8');g.restore();
-if(t<4)for(let k=0;k<12;k++)box(rand(k)*1040-120,35+rand(k+5)*164,40+rand(k+8)*172,3+k%4,'#fff9e854')
-if(t===0||t===2){
-for(let i=-1;i<10;i++){let x=i*122,y=(t?75:230)+rand(i)*130;poly(t?'#7696ae':'#92ab85',x-190,430,x,y,x+170,430);poly(t?'#4c708c':'#719578',x,y,x+170,430,x+35,430);if(t)poly('#fff8e9',x-75,y+(430-y)*.39,x,y,x+50,y+(430-y)*.295,x+6,y+44,x-13,y+78,x-21,y+55)}
-if(t===2){for(let i=0;i<120;i++)box(rand(i)*1000,435+rand(i+9)*562,15+rand(i+2)*86,3,'#dafff544');for(let x of [65,883]){let y=x===65?756:488;poly('#fff8df',x,y,x+35,y-82,x+35,y);poly('#e89245',x+40,y,x+40,y-55,x+64,y);poly('#23455b',x-6,y+5,x+77,y+5,x+62,y+16,x+6,y+16)}}
-else{for(let x of [12,688,847]){box(x,286,154,154,'#f8deb4');poly('#af6146',x-15,288,x+76,213,x+167,288);for(let n=0;n<3;n++)box(x+14+n*48,311,28,44,'#506469')}
-poly('#d9c9ad',0,820,1000,560,1000,770,0,1040);for(let i=0;i<75;i++)dot(g,rand(i)*1000,865+rand(i+2)*135,3,i%2?'#f7d365':'#fff5c3')}
-for(let i=0;i<45;i++){let x=rand(i)*1090-40,y=410+rand(i+8)*37,l=40+rand(i+3)*119;poly(i%2?'#305b53':'#41685c',x-l*.23,y,x,y-l,x+l*.23,y)}
-}
-if(t===1){
-for(let i=0;i<30;i++)box(i*36,350-95*rand(i),38,165,'#935354');
-for(let x of [77,781,937]){let y=x===781?116:189;box(x,y-38,13,310,'#443846');box(x-75,y,245,11,'#443846');rope(x,y-38,x+162,y,5,'#443846');rope(x-66,y,x,y-38,5,'#443846');box(x+128,y,3,111,'#443846');box(x+110,y+105,40,26,'#513747')}
-for(let i=0;i<5;i++){box(i*220,420,206,113,['#88473a','#42646e'][i%2]);for(let k=0;k<14;k++)box(i*220+10+14*k,427,5,96,'#231d3138')}
-box(0,537,1000,463,'#534f51');for(let i=0;i<12;i++)poly('#ecac53',i*104-200,990,i*104-152,990,i*104-90,932,i*104-138,932)}
-if(t===3){
-for(let i=0;i<7;i++){let x=i*160-44,y=145+rand(i)*119;box(x,y,160,590,['#c87554','#ecba78','#be6a64','#e29876'][i%4]);box(x-4,y-8,168,17,'#99503f');for(let q=0;q<2;q++){for(let k=0;k<3;k++){let u=x+24+q*72,v=y+38+k*86;box(u-10,v,53,54,'#487778');box(u,v,31,54,'#243444');box(u-5,v+54,43,6,'#f4cb99')}}for(let k=0;k<8;k++)box(x+20*k,525,20,45,k%2?'#fff3de':'#c54336')}
-box(0,740,1000,260,'#d7aa83');for(let i=0;i<6;i++)for(let k=0;k<12;k++)box(k*100-i%2*50,741+48*i,96,44,'#e5be98');
-for(let i=0;i<25;i++){let x=i*42,y=29+68*Math.sin(i/24*Math.PI);rope(x,y,x+42,29+68*Math.sin((i+1)/24*Math.PI),2,'#633b36');poly(i%2?'#fbeac4':'#c14939',x,y,x+30,y+1,x+15,y+35)}}
-if(t===4){for(let i=0;i<85;i++)dot(g,rand(i)*1000,rand(i+2)*307,i%3+1,'#fffae5');
-for(let k=0;k<3;k++)for(let i=0;i<14;i++){let x=i*80-k*25,y=145+k*208+rand(i+8*k)*224,l=70+rand(i)*39;box(x,y,l,860,['#454075','#222a51','#0f1835'][k]);box(x,y,l,4,'#729dea');for(let a=9;a<l-9;a+=17)for(let b=18;b<540;b+=32)if(rand(a+b+i)>.46)box(x+a,y+b,8,14,b%3?'#57a5db':'#ffce87')}
-box(0,935,1000,65,'#111a35');box(0,935,1000,4,'#f49e55')}
-g.restore()}
-function diorama(g,w,h,t,plan,live=false){
-let dark='#1d1d1b',gold='#f8ac0b',paper='#f4f3ee',gray='#9d9e99',steel='#454849',ice='#9db9b7',wood='#c78f59',cream='#f2cb96',a=.866,b=.49;
-const nx=[224,284,339,428,486][t],ny=[178,268,354,400,433][t],high=[113,135,140,151,154][t],area=(nx+ny)*a,ht=(nx+ny)*b+high+16,scale=Math.min(w/(area*1.08+15),h/(ht*1.16+20));
-g.save();g.resetTransform();horizon(g,w,h,t);
-g.translate(w/2+(ny-nx)*a*scale/2,h*.548+scale*(high-ht/2));g.scale(scale,scale);g.lineJoin='round';
-const pt=(x,y,z=0)=>[(x-y)*a,(x+y)*b-z];
-function face(v,...q){g.beginPath();q.forEach((p,i)=>i?g.lineTo(...pt(...p)):g.moveTo(...pt(...p)));g.closePath();g.fillStyle=v;g.fill();if(v.length===7){g.strokeStyle=v;g.lineWidth=.36;g.stroke()}}
-function color(v,m){if(v.length!==7)return v;let n=parseInt(v.slice(1),16);return '#'+[n>>16,n>>8&255,n&255].map(i=>Math.round(Math.min(i*m,255)).toString(16).padStart(2,'0')).join('')}
-function tile(x,y,z,l,d,v){face(v,[x,y,z],[x+l,y,z],[x+l,y+d,z],[x,y+d,z])}
-function cube(x,y,z,l,d,h,v,fr=color(v,.87),si=color(v,.68)){let X=x+l,Y=y+d,Z=z+h;face(fr,[x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z]);face(si,[X,y,z],[X,Y,z],[X,Y,Z],[X,y,Z]);tile(x,y,Z,l,d,v)}
-function bar(x,y,z,X,Y,Z,r,v){g.beginPath();g.moveTo(...pt(x,y,z));g.lineTo(...pt(X,Y,Z));g.lineWidth=r;g.strokeStyle=v;g.lineCap='round';g.stroke()}
-function shadow(x,y,l,d,z=1){for(let i=1;i<=5;i++)tile(x-i*.65+4,y-i*.65+5,z,l+i*1.6,d+i*1.5,'#211b1410')}
-function art(x,y,z,axis,fn){g.save();g.transform(axis===1?a:axis===2?-a:a,b,axis===0?-a:0,axis===0?b:1,...pt(x,y,z));fn();g.restore()}
-function label(x,y,z,word,n,col,axis=1){art(x,y,z,axis,()=>{g.textAlign='center';g.fillStyle=col;g.font='bold '+Math.round(n)+'px Arial';g.fillText(word,0,0)})}
-function pot(x,y,z,r,h,v){let [u,k]=pt(x,y,z);g.fillStyle=color(v,.76);g.beginPath();g.ellipse(u,k,r,r*.49,0,0,7);g.fill();g.fillRect(u-r,k-h,r*2,h);g.fillStyle=v;g.beginPath();g.ellipse(u,k-h,r,r*.49,0,0,7);g.fill()}
-function tree(x,y,s){shadow(x-7*s,y-7*s,14*s,14*s);pot(x,y,0,10*s,15*s,'#ad7050');for(let i=0;i<11;i++){let k=i*2.39;let [u,v]=pt(x,y,13*s);g.save();g.translate(u,v);g.rotate(Math.sin(k)*1.12);g.fillStyle=['#244e40','#316451','#73916b','#436e52'][i%4];g.beginPath();g.ellipse(0,(-12-i%4*2)*s,(3+i%3)*s,(12+i%4*2)*s,0,0,7);g.fill();g.restore()}}
-function carton(x,y,z=0){shadow(x,y,22,17,z);cube(x,y,z,22,17,15,'#d7ad79');cube(x+9,y,z+15,4,17,.4,'#ecd19e');cube(x+3,y+17,z+5,7,.35,5,paper)}
-function pane(x,length,z,height){
-art(x,4,z+height,1,()=>{let u=length,H=height;
-g.fillStyle=grad(g,0,0,0,H,'#a8c6ca','#fae8c7');g.fillRect(0,0,u,H);
-dot(g,u*.7,H*.27,H*.145,'#ffecb3');
-for(let j=0;j<3;j++){g.beginPath();g.moveTo(0,H);for(let n=0;n<=22;n++){let y=.50+.15*j+.08*Math.sin(n*2+j)+.11*Math.cos(n*.64-j);g.lineTo(u*n/22,H*y)}g.lineTo(u,H);g.fillStyle=['#a2afaa','#778e87','#46665f'][j];g.fill()}
-if(t!==2){g.save();g.beginPath();g.rect(0,0,u,H);g.clip();g.scale(u/w,H/h);horizon(g,w,h,t);g.restore()}
-for(let k=0;k<u;k+=35){g.fillStyle=steel;g.fillRect(k,0,2,H)}g.strokeStyle=dark;g.lineWidth=3;g.strokeRect(0,0,u,H);g.fillRect(0,H*.36,u,2)})
-cube(x-2,3,z-3,length+4,6,3,dark)}
-g.save();g.shadowColor='#20211948';g.shadowBlur=15*scale;g.shadowOffsetY=9*scale;tile(0,0,-12,nx,ny,dark);g.restore()
-cube(0,0,-13,nx,ny,13,'#d6d4cb','#acaea7','#848885')
-for(let x=0;x<nx;x+=32)for(let y=0;y<ny;y+=32)tile(x,y,.2,Math.min(31.3,nx-x),Math.min(31.3,ny-y),[['#e1e0d9','#e4e3de','#deded7'],['#bcb5a5','#c6bdad','#aea99e'],['#deb580','#efce9f','#e9c490'],['#f7e5cd','#ffead5','#d88d77'],['#454d66','#59627a','#4d5570']][t][(x/32+y/32*5)%3])
-cube(-5,-5,0,6,ny+5,high,steel,steel,['#aaa99e','#824336','#895c45','#e99a7c','#1d2742'][t])
-cube(0,-5,0,nx,7,high,steel,['#ede5d3','#cb7350','#ecce9e','#ffebcb','#242b46'][t],steel)
-for(let y=5;y<ny-2;y+=16)bar(2,y,4,2,y,high-1,1,'#18191724')
-cube(1,1,0,3,ny-1,6,dark);cube(1,2,0,nx-2,3,6,dark)
-let mark=nx*.32;
-cube(nx-mark,2,0,mark,2,high-1,t>0?dark:gold,t>0?dark:gold)
-label(nx-mark/2,5,high*.52,'0'+(t+1),mark*.63,t?gold:dark);label(nx-mark/2,5,high*.38,'PRINT CLUB',mark*.099,t?paper:dark)
-if(!t){
-cube(11,2,0,99,4,92,dark);for(let z=6;z<91;z+=8)cube(14,6,z,93,2,7,'#bbbcb4','#d4d4cc')
-cube(52,8,14,18,3,3,dark);for(let x=19;x<107;x+=22)cube(x,9,63,17,1,10,'#8aa9ac')
-tree(132,17,.88);carton(177,19);carton(193,41);carton(177,19,15)
-}else{
-if(t===1){
-for(let i=0;i<3;i++){let x=i*nx/3;face('#763b30',[x,1,high],[x+nx/3,1,high],[x+nx/3,1,high+42]);bar(x,2,high,x+nx/3,2,high+42,5,steel)}
-for(let z=9;z<high;z+=10){bar(3,3,z,3,ny,z,.9,'#b97557');for(let y=z%20>10?15:3;y<ny;y+=31)bar(3,y,z,3,y,z-10,.8,'#b97557')}
-}
-if(t===2){for(let y=0;y<ny;y+=25)cube(1,y,1,7,9,high,'#b67b50');bar(0,0,high,0,ny,high,11,wood)}
-if(t===3){for(let y=46;y<ny;y+=94)art(4,y,high-10,2,()=>{g.fillStyle='#884939';g.beginPath();g.arc(0,44,38,Math.PI,2*Math.PI);g.lineTo(38,140);g.lineTo(-38,140);g.fill();g.fillStyle='#c37d62';g.fillRect(-31,45,62,95)})}
-if(t===4){for(let z of [6,high-6])bar(3,0,z,3,ny,z,5,'#79efff');bar(0,2,high,nx,2,high,6,'#eb85bb')}
-pane(10,nx-mark-18,t===4?15:high*.46,t===4?high-20:high*.47)
-for(let y=18;y<ny-5;y+=85){cube(1,y,1,7,6,high-2,steel);cube(1,y-2,high-12,11,10,8,dark)}
-for(let i=0;i<3;i++){let x=nx*.08+i*nx*.14;face('#fff7da60',[x,6,1],[x+nx*.115,6,1],[x+nx*.115+55,ny*.56,1],[x+55,ny*.56,1])}
-}
-let sign=['INK','DOCK','ALPINE','CASA','NEON'][t];
-art(3,ny*.64,high*.64,2,()=>{g.scale(-1,1);txt(g,sign,0,0,t?32:19,t?paper:dark,ny*.45)})
-cube(2,ny*.48,high*.53,2,ny*.34,5,gold)
-for(let y of [ny*.32,ny*.85]){cube(2,y,high-5,16,5,4,dark);cube(14,y-11,high-11,5,27,6,paper)}
-if(state.poster){art(12,ny*.28,high*.9,2,()=>{let m=high*.44;g.scale(-m/55,m/55);g.fillStyle=paper;g.fillRect(-26,-3,52,68);let im=$('atlas');if(im.naturalWidth)g.drawImage(im,(state.poster-1)*320+44,4,232,312,-23,0,46,62)})}
-function rack(y){shadow(6,y,27,61);for(let q of [y,y+58])for(let x of [6,30])cube(x,q,1,2,2,68,dark)
-for(let z of [5,28,51]){cube(5,y,z,28,60,2,steel);if(z===51){for(let u=0;u<4;u++){pot(20,y+8+u*14,z+2,6,9,[gold,paper,'#b55236',dark][u]);pot(20,y+8+u*14,z+11,6.6,1.8,paper)}}else for(let u=0;u<2;u++)cube(9,y+3+u*27,z+2,19,24,16,u?wood:'#b89160')}}
-rack(10)
-if(t>=2){
-let end=nx*.6;tile(40,5,1,end-40,89,'#b78e65');for(let i=45;i<end;i+=10)tile(i,5,1.2,1,88,'#9b7955')
-for(let x of [62,end-39])cube(x,35,1,4,27,26,dark)
-cube(55,30,27,end-82,34,4,'#e1b580');
-for(let x of [81,end-55]){cube(x,42,31,10,8,9,dark);cube(x-10,41,38,30,3,21,dark);cube(x-8,44,40,26,1,17,'#91a7a5');cube(x-7,54,31,23,7,1,paper);pot(x+4,73,3,9,14,steel);cube(x-6,77,13,20,5,18,steel)}
-tree(end-14,17,1.06);
-for(let x of [41,end-2])cube(x,4,0,3,90,72,'#a1cece3d')
-cube(41,90,0,end-41,2,72,'#77c0c32e')
-for(let x of [41,end*.48,end*.74,end])cube(x,90,0,2,3,73,dark)
-cube(40,90,72,end-37,3,2,dark);cube(end,3,72,2,89,2,dark);
-label(end*.59,95,58,'OFFICE',11,dark);tree(end+20,50,1.26)
-}
-if(t>=3){
-let x=nx-108;cube(x,16,0,103,54,4,'#bda17c');for(let i=0;i<2;i++)cube(x+8+i*87,35,4,3,3,71,dark);
-cube(x+8,35,74,90,3,3,dark)
-for(let n=0;n<6;n++){let xx=x+15+n*13;bar(xx,37,74,xx,37,65,1,dark);art(xx,37,67,2,()=>{path(g,'M-5 0L-18 7 -14 18 -10 15 -10 41 10 41 10 15 14 18 18 7 5 0Z',[dark,'#ab5735',gold,'#e9d8b8','#435a55',paper][n]);dot(g,0,13,3,n===0?paper:dark)})}
-label(x+55,72,7,'COLLECTION',8,dark)
-}
-if(t===4){rack(100);for(let i=0;i<3;i++){cube(9,ny-83+i*20,0,55,18,9+i*10,'#c2bbb1');pot(30,ny-74+i*20,9+i*10,8,22,i===1?gold:dark)}tree(63,ny-23,1.3)}
-if(t===1){carton(nx-47,10);carton(nx-40,32);tree(75,21,1)}
-let loc=t===0?[[104,111],[181,100]]:t===1?[[96,105],[190,89],[92,204],[202,195]]:[];
-if(t>=2){let cols=t===2?3: t===3?3:4;for(let row=0;row<3;row++)for(let col=0;col<cols;col++)loc.push([71+col*(nx-130)/(cols-1),153+row*(ny-196)/2])}
-if(t===4){
-loc.splice(8,1);
-cube(315,338,0,163,89,2,'#b99f7c')
-for(let x of [342,446])cube(x,366,2,8,35,30,dark)
-cube(329,358,32,140,48,5,paper)
-for(let i=0;i<5;i++)cube(340+i*16,370,37,14,24,2,[dark,gold,'#a94b26','#547369','#e5d7c0'][i])
-cube(436,369,37,21,19,3,dark)
-for(let x of [361,425]){cube(x,413,3,6,6,17,dark);cube(x-9,405,20,23,20,6,gold)}
-}
-let layout=plan.map((id,k)=>[id,...loc[k]]);if(live)hits=[];
-function unit([id,x,y]){
-let s=t===0&&id===0?1.19:t===2?.90:1;
-let [u,v]=pt(x,y,19),pos=g.getTransform();if(live)hits.push([id,u*pos.a+pos.e,v*pos.d+pos.f,scale*s*49]);
-g.save();g.translate(u,v);if(fresh===id&&live)s*=popScale;g.scale(s,s);g.translate(-u,-v)
-function q(dx,dy,z,l,d,h,col){cube(x+dx,y+dy,z,l,d,h,col)}
-let accent=state.models[id]===1?"#45c7c0":state.models[id]===2?"#ff962e":[gold,'#96a89b','#ce7250','#415450',gold,'#49746c','#72878a','#b46138','#719486',gold][id]
-shadow(x-35,y-19,70,43);q(-31,-17,2,62,34,5,dark);q(-30,-16,7,60,32,21,'#636961');q(-32,-18,27,64,36,3,paper);q(-31,16,8,60,1,6,accent);
-for(let i of [-26,23])q(i,16,16,3,1,8,dark)
-if(id===0||id===1){q(-25,-15,30,51,29,3,dark);
-art(x,y,34,0,()=>{path(g,id?'M-14 -12H14V14H-14Z':'M-6 -13L-23 -7 -19 1 -13 -1 -13 14 13 14 13 -1 19 1 23 -7 6 -13Q0 -7 -6 -13Z',paper);dot(g,0,0,6,gold);path(g,'M-8 5L-2 -2 0 1 3 -3 8 5Z',dark)})
-for(let dx of [-27,24]){q(dx,-16,33,3,4,23,dark);q(dx,-16,53,3,9,3,accent)}
-q(-27,-16,55,54,4,4,accent);q(-19,-11,48,38,3,5,steel);q(-9,-12,53,18,4,5,gold)
-}else if(id===4){
-q(-24,-9,30,49,21,4,steel);q(12,-10,34,12,17,25,paper);q(-23,-10,52,48,20,14,paper);q(-19,10,55,21,1,8,dark);q(11,10,54,10,2,10,gold);q(-22,-7,44,26,15,9,dark)
-for(let k=0;k<5;k++){let a=x-17+k*8;pot(a,y-1,66,3,7,[gold,steel,'#ae5337',paper,'#4c7a6d'][k]);bar(x-20+k*5,y+5,44,x-20+k*5,y+5,36,1.3,steel)}
-pot(x-10,y+5,34,9,1,gold)
-}else if(id===2){q(-27,-14,31,54,21,18,paper);q(-22,7,34,44,1,5,dark);q(-12,8,34,24,12,1,paper);q(-24,-10,49,45,10,1,accent)}
-else if(id===5){for(let i=0;i<4;i++){pot(x-21+i*14,y,30,6,12,[gold,'#bf5b36',steel,paper][i]);pot(x-21+i*14,y,42,4,5,dark)}}
-else if(id===9){q(-5,-10,30,10,5,16,steel);q(-23,-10,41,46,3,27,dark);q(-21,-7,43,42,1,23,paper);label(x,y-5,48,'Aa',16,dark);q(-13,6,30,26,8,1,gray)}
-else{q(-23,-10,30,11,19,29,steel);q(-24,-11,54,39,22,10,accent);q(-10,-5,44,20,10,10,dark);q(-13,-12,30,28,23,5,accent);bar(x+4,y,65,x+24,y,78,3,dark);pot(x+24,y,77,4,5,gold)}
-g.restore()}
-layout.sort((a,b)=>a[1]+a[2]-b[1]-b[2]).forEach(unit);
-if(!t){carton(13,ny-38);carton(40,ny-29);tree(nx-24,ny-29,.9)}
-if(t>0){for(let i=0;i<8;i++)tile(nx-16,ny-94+i*11,1,10,6,gold)}
-for(let id of state.team){let x=nx*(id?.73:.45),y=ny-12;shadow(x-7,y-7,14,10);for(let dx of [-5,4])cube(x+dx,y,0,5,6,16,dark);cube(x-8,y-4,15,17,11,17,id?'#e26f43':'#369491');cube(x-6,y-4,32,14,12,13,'#fac394');cube(x-7,y-6,43,16,15,5,id?gold:dark);cube(x-7,y-5,34,4,11,11,dark);for(let dx of [-2,4])pot(x+dx,y+9,38,1.3,2,dark)}
-if(state.keeps.includes('pine')){for(let k=0;k<3;k++)pot(nx-19,ny*.48,8+k*11,16-4*k,14,'#28705c');pot(nx-19,ny*.48,44,5,6,gold)}
-if(state.keeps.includes('flag')){bar(nx-8,0,high,nx-8,0,high+49,3,dark);face(gold,[nx-8,0,high+49],[nx-56,0,high+13],[nx-8,0,high+20])}
-if(state.keeps.includes('plaque')){cube(nx-mark+7,5,12,mark-14,3,21,gold,gold);label(nx-mark/2,9,17,'28 / 28',14,dark)}
-if(live&&hits.length){let active=hits.find(q=>q[0]===(fresh>=0?fresh:type))||hits[0];g.save();g.resetTransform();let r=w*.023;let x=active[1],y=active[2]-active[3]*1.3;dot(g,x,y,r*1.15,dark);dot(g,x,y,r*.79,gold);g.restore()}
-g.restore()}
-function garage(){diorama(c,W,H,stage(),state.owns.filter(i=>i<10),true)}
-function hit(x,y){let a=hits.map(([id,u,v,r])=>[id,Math.hypot(x-u,y-v)/r]).sort((a,b)=>a[1]-b[1])[0];if(a&&a[1]<1.16)enter(a[0])}
-function roomDraw(){c.fillStyle='#deddd6';c.fillRect(0,0,W,H);flat(-140,-172,1,280,360,'#a6a59f');flat(-144,-180,2,280,360,'#242422');flat(-138,-174,3,268,348,'#f4f3ee');for(let x of [-130,108])for(let y of [-164,147])flat(x,y,3,12,4,'#f8ac0b')}
-function mesh(){
-let a=lift*1.03,d=Math.cos(a),e=Math.sin(a),z=9,hinge=-92;
-let pt=(x,y,h=0)=>[x,hinge+y*d+h*e,z+y*e+h*d];
-function rail(x,y,w,b,h,v,face){let at=(i,k,l)=>pt(x+i*w,y+k*b,l*h);
-poly(face,at(0,1,0),at(1,1,0),at(1,1,1),at(0,1,1));let side=B>0?1:0;poly('#76502d',at(side,0,0),at(side,1,0),at(side,1,1),at(side,0,1));poly(v,at(0,0,1),at(1,0,1),at(1,1,1),at(0,1,1))}
-let sh=10+lift*22;flat(-98+sh,-86,5,196,10,'#301a1222');flat(96,-85,5,sh,178,'#301a122b');flat(-91,92,5,195,sh,'#301a121e');flat(-80,16+pct*152-92,5,167,10,'#351b113d');
-let O=point(...pt(-92,0)),X=point(...pt(92,0)),Y=point(...pt(-92,184));
-c.save();c.transform((X[0]-O[0])/400,(X[1]-O[1])/400,(Y[0]-O[0])/400,(Y[1]-O[1])/400,...O);
-c.fillStyle='#c9e6da3a';c.fillRect(0,0,400,400);for(let i=0;i<400;i+=4){c.fillStyle='#a1aba833';c.fillRect(i,0,.7,400);c.fillRect(0,i,400,.7)}
-c.globalAlpha=.22;c.drawImage(inks[sel].a,35,35,330,330);c.restore()
-for(let x of [-99,87])rail(x,0,12,184,9,'#efbd76','#9e6038')
-for(let y of [-7,179])rail(-99,y,198,12,9,'#ffd895','#9e6038')
-let y=16+pct*152;
-for(let i=-78;i<80;i+=4)rod(...pt(i,y+2,1),...pt(i+4,y+2,1),5+Math.sin(i*.22+pct*7)*2,inks[sel].v)
-rod(...pt(-76,y+2,3),...pt(76,y+2,3),1.2,'#ffffff90')
-rail(-82,y-7,164,7,9,'#31585b','#183138');rail(-86,y-16,172,13,16,'#f89551','#c14920');rail(-53,y-15,106,11,31,'#255958','#153e45')}
-function draw(){
-if(!W)return;if(studio){garage();return}
-let u=1,ang=0,pitch=1.42;U=Math.sin(pitch);V=Math.cos(pitch);B=Math.sin(ang);C=Math.cos(ang);
-S=Math.min(W/(730-310*u),H/(665-270*u));ox=W*(.49-.045*u);oy=H*(.58-.075*u);
-c.setTransform(1,0,0,1,0,0);
-if(sceneDirty){roomDraw();world.width=W;world.height=H;world.getContext('2d').drawImage(P,0,0);sceneDirty=false}else c.drawImage(world,0,0)
-pv.setTransform(2,0,0,2,0,0);pv.clearRect(0,0,420,420);product(pv,type,seq,j[0],true)
-if(guide&&sel){pv.globalAlpha=.64;pv.drawImage(inks[sel].a,115,115,190,190);pv.globalAlpha=1}
-if(mode==='done'&&type===2){pv.beginPath();pv.arc(210,210,149,0,2*pi);pv.strokeStyle='#b2b4a2';pv.lineWidth=2;pv.stroke()}
-if(mode==='trace'){for(let i=0;i<2;i++){pv.beginPath();pv.arc(210,210,145,-pi/2,-pi/2+pi*2*(i?progress:1));pv.strokeStyle=i?'#fb9541':'#fff';pv.lineWidth=7;pv.setLineDash(type===4?[4,3]:[]);pv.stroke();pv.setLineDash([])}dot(pv,210+145*Math.sin(2*pi*progress),210-145*Math.cos(2*pi*progress),14,'#e34520')}
-if(mode==='done'&&type===3){
-for(let i=0;i<100;i++){let a=(i/100-.5)*2.12,b=a+.0212,x=134*Math.sin(a),z=5+134*(Math.cos(a)-Math.cos(1.06)),dx=134*(Math.sin(b)-Math.sin(a));surface(x,-168,z,.4);c.drawImage(plane,i*8.4,0,8.5,840,0,0,dx/.4+1,840);c.restore()}}
-else{surface(-168,-168,4,.4);c.drawImage(plane,0,0);c.restore()}
-if(sel&&mode==='print')mesh()
-if(mode==='press'){let h=88-80*stamp,y=-165+90*stamp;cube(-83,y,h,166,88+57*stamp,20,'#284854','#14313a');cube(-55,y+20,h+20,110,55,19,'#ff9b4a','#d35829')}
-
-}
-function resize(){let r=P.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);W=P.width=Math.max(2,Math.round(r.width*q));H=P.height=Math.max(2,Math.round(r.height*q));sceneDirty=true;draw()}
-
-
-const pop=$('pop'),pic=id=>'<canvas width="420" height="420" id="'+id+'"></canvas>';
-function show(s){pop.innerHTML=s;if(!pop.open)pop.showModal();pop.scrollTop=0}
-function sample(id,t=j){let g=$(id).getContext('2d');g.clearRect(0,0,420,420);product(g,t[3],t[1],t[0])}
-function zoom(){show('<small>'+types[type]+'</small><h2>'+j[0]+'</h2>'+pic('big')+'<button class="primary" onclick="pop.close()">Chiudi</button>');$('big').style.width='95%';sample('big')}
-function anim(ms,fn,end){let t=performance.now(),k=++frameId;busy=true;function tick(now){if(k!==frameId)return;let p=cl((now-t)/ms);fn(p*p*(3-2*p));draw();if(p<1)requestAnimationFrame(tick);else{busy=false;end()}}requestAnimationFrame(tick)}
-function toggle(){if(busy)return;studio=!studio;drag=null;zoomT=studio?0:1;sceneDirty=true;refresh();if(!studio)present()}
-function start(i,reorder=false){if(!has(jobs[i][3]))return shop();repeat=reorder;paid=false;pop.close();frameId++;lv=i;j=jobs[i];type=j[3];state.last=i;save();seq=sel='';errors=aids=pct=progress=stamp=0;lift=1;busy=guide=false;choice=[];painted={};past=[];drag=null;mode=type===9?'line':type===5||type===6?'paint':type===7?'press':'print';edge();sample('target');sceneDirty=true;refresh();if(!studio)present()}
-// Motore audio del laboratorio. Avvio soltanto con un gesto.
-const sound=(()=>{
-const prefs=Object.assign({music:true,fx:true,mv:38,fv:62},state.sound||{});
-let ac,noise,mix,score,foley,timer,at=0,tick=0,stitch=null,lastCut=-1,lastSwipe=-1;
-const Context=typeof window!=='undefined'&&(window.AudioContext||window.webkitAudioContext);
-function bus(dest){const n=ac.createGain();n.connect(dest);return n}
-function apply(){
-if(!ac)return;
-score.gain.setTargetAtTime(prefs.music?prefs.mv/100*(studio?.58:.40):0,ac.currentTime,.028);
-foley.gain.setTargetAtTime(prefs.fx?prefs.fv/100:0,ac.currentTime,.012)}
-function startSound(){
-if(!Context||document.hidden||(!prefs.music&&!prefs.fx))return;
-try{
-if(!ac){
-ac=new Context();mix=ac.createDynamicsCompressor();mix.threshold.value=-14;mix.ratio.value=5;mix.connect(ac.destination);score=bus(mix);foley=bus(mix);score.gain.value=foley.gain.value=0;
-noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);let v=noise.getChannelData(0);for(let n=0;n<v.length;n++)v[n]=Math.random()*2-1;
-at=ac.currentTime+.06;apply()}
-if(ac.state!=='running')ac.resume().catch(()=>{});
-if(!timer&&prefs.music){pump();timer=setInterval(pump,90)}
-}catch{}}
-function envelope(src,dest,t,l,v,attack=.005){
-let g=bus(dest);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+attack);g.gain.exponentialRampToValueAtTime(.00003,t+l);src.connect(g);return g}
-function tone(dest,t,f,l,v,wave='sine',end=0,attack=.006){
-let o=ac.createOscillator();o.type=wave;o.frequency.setValueAtTime(f,t);if(end)o.frequency.exponentialRampToValueAtTime(end,t+l);
-envelope(o,dest,t,l,v,attack);o.start(t);o.stop(t+l+.01)}
-function hiss(dest,t,hz,l,v,q=.8,attack=.006,end=0){
-let src=ac.createBufferSource(),filter=ac.createBiquadFilter();filter.type='bandpass';filter.frequency.setValueAtTime(hz,t);filter.Q.value=q;
-if(end)filter.frequency.exponentialRampToValueAtTime(end,t+l);src.buffer=noise;src.connect(filter);envelope(filter,dest,t,l,v,attack);src.start(t,Math.random()*.6,l)}
-const notes=[[50,57,61,64,66],[47,54,57,62,66],[43,50,59,62,66],[45,52,59,61,64],[42,49,57,61,64],[47,54,57,62,66],[40,47,55,59,62],[45,52,55,59,64]];
-function pluck(t,n,v,l){let f=440*2**((n-69)/12);tone(score,t,f,l,v,'sine',0,.013);tone(score,t+.001,f*2.002,l*.46,v*.26,'sine',0,.007);tone(score,t,f*3,l*.22,v*.09)}
-function beat(k,t){
-let b=k%8,bar=Math.floor(k/8),ch=notes[bar%8],part=Math.floor(bar/8)%4;
-if(!b||b===5)pluck(t,ch[b===5?1:0]-12,!b?.42:.21,1.52);
-if(b===0||b===4&&bar%2===0){for(let i=1;i<=4;i++)pluck(t+(i-1)*.025,ch[i],b?.067:.112,b?1.18:2.55)}
-let pick=[[3,1,6],[1,4,7],[2,5,7],[1,5,6]][(bar+part)%4],j=pick.indexOf(b);
-if(j>=0&&(studio||j!==2)&&!(bar%4===3&&j===2)){let m=ch[2+(bar+j+part)%3];pluck(t+.018,m+(j===1||part===1?12:0),j===1?.135:.091,1.3)}
-if(b===2||b===6)hiss(score,t,1750,.19,.075,1.1,.022,3600);
-if(b===0||b===5)tone(score,t,125,.21,.17,'sine',55);
-if(studio&&b%2===1&&part!==3)hiss(score,t,5500,.082,.043)}
-function pump(){
-if(!ac||document.hidden||!prefs.music)return;
-if(at<ac.currentTime)at=ac.currentTime+.035;
-while(at<ac.currentTime+.24){beat(tick++,at);at+=.375}}
-function hit(name){
-if(!prefs.fx||!ac||document.hidden)return;
-const t=ac.currentTime;
-let tap=(x,v=1)=>{hiss(foley,x,1200,.08,v*.39);tone(foley,x,231,.12,v*.23,'triangle',84)};
-if(name==='lift'){
-hiss(foley,t,380,.87,.54,.85,.23,1200);tone(foley,t,77,.76,.14,'triangle',148);
-for(let n=0;n<16;n++){let x=t+.04+n*.044;hiss(foley,x,1300+n*120,.07,.29,1.2);tone(foley,x,450+(n%3)*120,.048,.084,'triangle',300)}
-tap(t+.75,1.4);tap(t+.82,.6)}
-if(name==='ink'&&t-lastSwipe>.28){lastSwipe=t;hiss(foley,t,740,.46,.74,.92,.11,3100);hiss(foley,t+.015,3100,.4,.205,1.2,.12,550);tone(foley,t+.01,176,.3,.06,'triangle',310);tap(t+.34,.4)}
-if(name==='drop'){tone(foley,t,430,.12,.19,'sine',890);hiss(foley,t,800,.06,.12)}
-if(name==='press'){hiss(foley,t,1100,.31,.43,1,.05,250);tap(t+.28,1.6);tone(foley,t+.28,130,.22,.46,'sine',48);hiss(foley,t+.38,650,.31,.24,.8,.06,1900)}
-if(name==='cut'&&t-lastCut>.09){lastCut=t;hiss(foley,t,3800,.136,.3,1.45,.02,1400);tone(foley,t,633,.115,.049,'triangle',312)}
-if(name==='sew'&&(!stitch||t>stitch+.115)){stitch=t;for(let i=0;i<3;i++){let x=t+i*.048;hiss(foley,x,2400,.037,.39,1.35);tone(foley,x,422,.029,.15,'triangle',178);tone(foley,x+.014,163,.037,.18,'sine',98)}tone(foley,t,112,.18,.1,'triangle',90)}
-if(name==='tap')tap(t,.52);
-if(name==='gift'||name==='win'||name==='buy'){let tones=name==='gift'?[660,880,1100,1320]:name==='buy'?[330,494,660]:[440,554,660];tones.forEach((f,i)=>{tone(foley,t+i*.084,f,.49,.108);tone(foley,t+i*.084,f*2,.24,.027)})}
-}
-function togglePref(key){
-prefs[key]=!prefs[key];state.sound=prefs;save();if(!prefs.music){clearInterval(timer);timer=null}
-startSound();apply();if(key==='fx'&&prefs.fx)hit('tap');labels()}
-function labels(){for(let key of ['fx','music']){let b=$('switch'+key);if(!b)continue;b.textContent=prefs[key]?'Attivi':'Disattivati';if(key==='music')b.textContent=prefs.music?'Attiva':'Disattivata';b.setAttribute?.('aria-pressed',String(prefs[key]))}
-let b=$('audioBtn');b.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h4l5-4v14l-5-4H3Z"/>'+(prefs.music||prefs.fx?'<path d="M15 8q4 4 0 8M18 5q7 7 0 14"/>':'<path d="m15 9 6 6m0-6-6 6"/>')+'</svg>'}
-function volume(k,v){prefs[k]=+v;startSound();state.sound=prefs;save();apply()}
-function settings(){let box=$('audioPanel');if(!box.open)box.showModal();$('mv').value=prefs.mv;$('fv').value=prefs.fv;labels()}
-function pause(){if(ac&&ac.state==='running')ac.suspend().catch(()=>{})}
-if(Context){
-for(let ev of ['pointerdown','touchend','click','keydown'])document.addEventListener(ev,e=>{if(!e.target.closest?.('[data-mute]'))startSound()},{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(ac)startSound()});
-window.addEventListener('pagehide',pause);window.addEventListener('pageshow',()=>{if(ac)startSound()})}
-labels();return {hit,apply,togglePref,volume,settings}
-})();
-state.lessons??=[];
-let lessonOpen=false;
-const firstPrint=()=>lv===0&&!state.stars[0]&&!repeat;
-function handbook(){show('<small>Print Club · Guida</small><h2>Dal garage allo studio</h2><div class="book"><b>01 · Il cliente</b><p>Tocca Gioca o scegli un banco. Rispondi al cliente e guarda il campione prima di iniziare.</p><b>02 · La lavorazione</b><p>Guida ti mostra il gesto senza costi. Aiuto interviene sul lavoro e può costare stelle dopo la prima maglietta.</p><b>03 · La consegna</b><p>Consegna il prodotto per incassare i crediti. I clienti tornano con nuovi ordini e a volte ti lasciano un regalo.</p><b>04 · Il prossimo traguardo</b><p>Nello Shop scegli la prossima macchina. Ogni acquisto apre due lavori e ti avvicina alla nuova sede.</p></div><button class="primary" onclick="pop.close()">Torna al laboratorio</button><button onclick="opening()">Rivedi l’intro</button>')}
-function opening(){
-show('<div class="cover"><div class="brand">PRINT <em>CLUB</em><button data-mute onclick="sound.settings()">Audio</button></div><div class="prologue"><small>Dolomiti · 05:47</small><h1>La prima alba</h1><p>Hai speso tutto per una pressa usata. Sul banco, una sola maglietta bianca.</p><p>Poi bussano alla serranda.</p><button class="primary" onclick="liftDoor()">'+(doneCount()?'Rientra in laboratorio':'Apri il garage ↑')+'</button></div></div>')}
-function liftDoor(){
-sound.hit('lift');state.intro=true;save();pop.close();home();$('shutter').hidden=false;$('shutter').className='rise';$('go').focus?.()}
-function guideKey(){return mode==='print'?(auto?'print':'manual'):mode==='trace'?(type===2?'cut':'sew'):mode==='press'?('press'+type):mode}
-const lessonBook={
-print:['Stampa a strati','Ogni telaio aggiunge un colore.','Parti dallo sfondo e aggiungi i dettagli. L’ultimo colore copre quelli sotto. Tocca il campione per ingrandirlo.','layers'],
-manual:['Usa la racla','La racla spinge il colore attraverso il telaio.','Seleziona un colore, poi trascina il dito dall’alto verso il basso sulla maglietta. In alternativa tocca Stampa.','swipe'],
-cut:['Taglia il primo adesivo','Il plotter è pronto. Ora decidi il contorno.','Parti dal segno arancione e segui il bordo in senso orario. Puoi anche toccare Passo otto volte.','ring'],
-sew:['Ricama la prima patch','La stampa è pronta. Manca il bordo che tiene insieme i fili.','Segui il segno arancione in senso orario oppure tocca Passo per cucire un tratto alla volta.','ring'],
-paint:['Smalta il metallo','Qui ogni zona ha il suo colore.','Scegli uno smalto in basso e tocca la zona corrispondente sul pezzo. Ripeti per ogni colore, poi tocca Verifica.','paint'],
-press3:['Curva la targhetta','Deve aderire al bastone.','Tocca Ferma quando la linea entra nel verde. Puoi lasciarla passare e aspettare il giro successivo.','meter'],
-press6:['Fissa il magnete','Hai finito lo smalto. Ora monta il retro.','Aspetta che la linea sia dentro la fascia verde e tocca Ferma.','meter'],
-press7:['Imprimi la pelle','Il punzone è caldo. Conta il momento in cui premi.','Lascia scorrere la linea e tocca Ferma quando è dentro la zona verde.','meter'],
-press8:['Allinea il disegno','La superficie è curva. Centra la stampa prima di fissarla.','Quando la linea attraversa la fascia verde, tocca Ferma.','meter'],
-line:['Firma una collezione','Il cliente vuole tre prodotti che raccontino la stessa storia.','Osserva il campione e scegli i tre oggetti con lo stesso disegno. Tocca di nuovo per deselezionare, poi premi Conferma.','line']};
-function example(kind){
-let svg={
-meter:'<rect x="26" y="41" width="228" height="22" rx="8" fill="#ccc9bb"/><rect x="111" y="41" width="58" height="22" fill="#31875b"/><rect class="slider" x="137" y="32" width="6" height="40" rx="3"/><text x="140" y="91">FERMA</text>',
-ring:'<circle cx="140" cy="55" r="41" stroke="#cbc7b9" stroke-width="8" fill="none"/><circle class="followRing" cx="140" cy="55" r="41" stroke="#d87916" stroke-width="7" stroke-dasharray="258" transform="rotate(-90 140 55)" fill="none"/><circle class="orbit" cx="140" cy="14" r="8" fill="#f8ac0b"/><path d="M130 53H151M145 46L152 53 145 60" fill="none" stroke="#1d1d1b" stroke-width="3"/>',
-swipe:'<rect x="82" y="13" width="116" height="84" fill="#fff" stroke="#b37a4a" stroke-width="6"/><rect class="inkDown" x="86" y="17" width="108" height="76" fill="#36776c"/><g class="blade"><rect x="76" y="14" width="128" height="12" rx="4" fill="#262b28"/><rect x="88" y="8" width="104" height="8" rx="3" fill="#f8ac0b"/></g>',
-paint:'<circle cx="63" cy="55" r="20" fill="#efaa36"/><circle cx="185" cy="55" r="40" fill="#fff" stroke="#292823" stroke-width="4"/><path class="flood" d="M147 55a38 38 0 0 1 76 0Z" fill="#efaa36"/><path d="M147 55H223L185 87Z" fill="#316156"/><circle class="finger" cx="63" cy="55" r="10" stroke="#121b21" fill="white" stroke-width="3"/>',
-layers:[44,140,236].map((x,n)=>'<g transform="translate('+x+' 48)"><rect x="-36" y="-36" width="72" height="72" rx="6" fill="#fff"/><circle cy="-5" r="23" fill="#efaa36"/>'+(n?'<path d="M-31 16L-6 -21 7 0 16 -11 31 16Z" fill="#3c7774"/>':'')+(n===2?'<path d="M-32 21L-22 4 -14 15 0 0 13 14 23 4 32 21Z" fill="#143f3c"/>':'')+'<text y="51">'+(n+1)+'</text></g>').join(''),
-line:[0,1,2,3].map(n=>'<g transform="translate('+(43+65*n)+' 52)"><rect x="-28" y="-32" width="56" height="64" rx="7" fill="#fff" stroke="'+(n===2?'#bbb':'#328161')+'" stroke-width="3"/>'+(n===2?'<circle r="14" fill="#e67640"/>':'<path d="M-20 13L0 -16 20 13Z" fill="#28665b"/>')+'</g>').join('')};
-return '<svg class="demo" viewBox="0 0 280 110" aria-hidden="true">'+svg[kind]+'</svg>'}
-function lesson(manual=false){
-if(studio||busy||pop.open||needsReply()||paid||state.story!==null)return;
-let key=guideKey(),l=lessonBook[key];if(!l||(!manual&&(state.lessons.includes(key)||(firstPrint()&&key==='print'))))return;
-lessonOpen=true;show('<div class="lesson"><small>'+types[type]+' · '+(manual?'Guida':'Prima volta')+'</small><h2>'+l[0]+'</h2>'+example(l[3])+'<b>'+l[1]+'</b><p>'+l[2]+'</p><button class="primary" onclick="backToWork()">Prova tu</button></div>')}
-function backToWork(){lessonOpen=false;let k=guideKey();if(!state.lessons.includes(k)){state.lessons.push(k);save()}pop.close();if(mode==='press')meter()}
-function coach(){
-let first=firstPrint(),on=first&&!studio&&mode==='print';
-$('how').hidden=!studio&&mode==='done';$('go').className='primary'+((studio&&!doneCount())||(!studio&&mode==='done'&&!paid&&first)?' beacon':'');
-if(studio&&!doneCount()){$('go').textContent='Apri ad Ada';say('Qualcuno bussa. Tocca «Apri ad Ada» per il primo ordine.')}
-if(studio&&doneCount()===1&&count()===0&&!available().length)say('Consegna ordini e spendi i crediti nello Shop per ampliare il garage.');
-if(on&&auto&&!sel){say(['1/3 · Tocca Sole. Lo sfondo si stampa per primo.','2/3 · Ora Roccia. Le cime coprono parte del sole.','3/3 · Tocca Bosco per aggiungere gli alberi in primo piano.'][seq.length]||'Confronta la stampa con il campione.')}
-if(!studio&&mode==='done'&&first&&!paid){say('Ci sei! Tocca Consegna per mostrare ad Ada la tua prima stampa.');$('tray').textContent='La tua prima maglietta'}
-if(!studio&&!pop.open&&!needsReply()&&!busy)lesson()}
-
-function controls(){
-let t=$('tray');t.innerHTML='';
-if(studio){let n=steps[stage()+1]-count();t.innerHTML='<button class="goal" onclick="shop()"><small>'+(n?(n===1?'1 macchina':n+' macchine')+' per la prossima sede':'Polo creativo · Sede completa')+'</small>'+aim()+'<div class="rail"><div style="width:'+(goal()?Math.min(100,100*state.cash/item(goal())[1]):100)+'%"></div></div></button>';return}
-if(mode==='press'){t.innerHTML='<div class="meter"><div id="zone"></div><i id="needle"></i></div>';let r=radius();$('zone').style.left=((center()-r)*100)+'%';$('zone').style.width=200*r+'%';$('needle').style.left=(100*phase)+'%';return}
-if(mode==='line'){
-for(let [n,i] of options().entries()){let t1=[...jobs[i]];t1[3]=[0,1,2,4,4,1][n];if((lv===26?[0,14,19]:[7,13,27]).includes(i)){t1[1]=j[1];t1[0]=j[0]}else if(lv===26&&i===23){t1[1]='beqt'}let b=document.createElement('button');b.innerHTML=pic('p'+n)+types[t1[3]];b.className=choice.includes(i)?'sel':'';b.onclick=()=>{sound.hit('tap');if(choice.includes(i))choice=choice.filter(k=>k!==i);else if(choice.length<3)choice.push(i);refresh()};t.appendChild(b);sample('p'+n,t1)}return}
-if(mode!=='print'&&mode!=='paint'){t.textContent=mode==='done'?'Pronto per la consegna':mode==='trace'?'Segui il segno arancione':'Abbina i colori al campione';return}
-for(let id of j[2]){let b=document.createElement('button'),v=inks[id];b.className=sel===id?'sel':'';
-if(mode==='paint')b.innerHTML='<div class="swatch" style="background:'+v.v+'"></div>'+v.name;
-else{b.innerHTML=(seq.includes(id)?'<i>'+(seq.indexOf(id)+1)+'</i>':'')+'<canvas width="340" height="340"></canvas>'+v.name;b.disabled=seq.includes(id);let g=b.querySelector('canvas').getContext('2d');box(g,4,4,332,332,16,'#c38b52');box(g,20,20,300,300,5,'#ece8d8');g.drawImage(v.a,20,20)}
-if(firstPrint()&&mode==="print"&&!sel&&id===j[1][seq.length])b.className+=" beacon";b.onclick=()=>select(id);t.appendChild(b)}
-}
-function refresh(){sound.apply();$('newBuild').hidden=!studio||!window.updatePending;$('who').innerHTML=portrait(studio?(pending()[0]??owner(lv)):owner(lv))+(studio?'<small>Clienti</small>':'');$('auto').hidden=studio||mode!=='print';$('auto').textContent=auto?'Racla manuale':'Un tocco';
-$('cash').textContent=state.cash+' G · Shop';let waiting=available().length;$('joy').hidden=!waiting&&!state.opened.length;$('joy').innerHTML=giftIcon+'<span>Regali</span>'+(waiting?'<b>'+waiting+'</b>':'');$('joy').title='Regali · '+waiting+' da aprire';
-$('sub').textContent=studio?'Stage 0'+(stage()+1)+' / 05 · '+(count()+1)+' '+(count()?'macchine':'macchina'):cast[owner(lv)][0]+' · '+types[type];$('name').textContent=studio?stages[stage()]:(repeat?'↻ ':state.stars[lv]?'Prova · ':'')+j[0];$('room').textContent=studio?'Tutte le sedi':'Sede';
-$('sample').hidden=studio;$('tip').textContent=studio?'Tocca un banco per giocare':state.stars[lv]?'★'.repeat(state.stars[lv])+' · '+types[type]:'Premio '+pay()+' G';
-let label={print:seq.length===j[1].length?'Verifica':'Stampa',trace:'Passo',paint:'Verifica',press:'Ferma',line:'Conferma',done:'Consegna'};
-$('go').textContent=studio?(nextJob()<0?'Riordino':'Gioca'):mode==='done'&&paid?'Continua':auto&&mode==='print'&&seq.length<j[1].length?'Campione':label[mode];$('go').disabled=!studio&&((mode==='print'&&!auto&&!sel&&seq.length!==j[1].length)||(mode==='line'&&choice.length!==3));
-$('undo').textContent=studio?'Creazioni':mode==='done'?'Rifai':'Annulla';$('help').textContent=studio?'Squadra':has(10)&&sel&&mode==='print'?'Prova':'Aiuto';
-let msg={print:seq.length===j[1].length?'Controlla il risultato e verifica la stampa.':sel?'Trascina la racla verso il basso o tocca Stampa.':'Tocca i colori in ordine. L’ultimo copre quello sotto.',paint:sel?'Tocca sul metallo la zona da riempire con '+inks[sel].name.toLowerCase()+'.':'Scegli uno smalto e tocca la zona da colorare.',trace:(type===2?'Taglia':'Cuci')+' il bordo in senso orario o usa Passo.',press:({3:'Curva la targhetta',6:'Fissa il magnete',7:'Imprimi la pelle',8:'Allinea il transfer'})[type]+' fermando il cursore sul verde.',line:'Scegli i tre oggetti con il disegno del campione.',done:'Creazione completata. Consegnala per ricevere il premio.'};
-say(studio?places[stage()]+' · '+(available().length?'Apri i regali in alto':j[0]):msg[mode]);controls();draw();coach();if(mode==='press'&&!studio&&!lessonOpen)meter()}
-function select(id){if(needsReply())return present(true);if(busy||studio||mode==='print'&&seq.includes(id))return;if(firstPrint()&&mode==='print'&&id!==j[1][seq.length])return say('Prima tocca '+inks[j[1][seq.length]].name+' per sovrapporre i colori nel verso giusto.');sel=id;guide=false;pct=0;drag=null;if(mode==='paint')return refresh();lift=1;refresh();anim(160,p=>lift=1-p,()=>auto?pass():refresh())}
-function pass(){if(!sel||busy)return;let from=pct;if(!drag?.inked)sound.hit('ink');drag=null;guide=false;anim(Math.max(100,355*(1-from)),p=>pct=from+p*(1-from),()=>anim(190,p=>lift=p,()=>{seq+=sel;sel='';pct=0;if(seq.length===j[1].length&&matches(seq,j[1])){mode=[2,4].includes(type)?'trace':[3,8].includes(type)?'press':'done'}refresh()}))}
-let meterId=0;const center=()=>.44+(lv%4)*.1,radius=()=>has(11)?.20:.115;
-function meter(){let id=++meterId;function update(t){if(lessonOpen||id!==meterId||mode!=='press'||studio||busy||!$('needle'))return;phase=.5-.49*Math.cos(t*.0028);$('needle').style.left=phase*99+'%';requestAnimationFrame(update)}requestAnimationFrame(update)}
-function options(){return lv===26?[0,11,14,12,19,23]:[7,10,20,13,16,27]}
-function go(){if(busy)return;if(needsReply())return present(true);if(studio){if(repeat&&!paid)return toggle();if(state.stars[lv])return resumeJob();return enter(type)}
-if(mode==='print'&&auto&&!sel&&seq.length<j[1].length){zoom();return}if(mode==='print'&&sel)return pass();
-if(mode==='done')return paid?resumeJob():win();
-if(mode==='trace'){sound.hit(type===4?'sew':'cut');progress=cl(progress+.125);if(progress>=.999)mode='done';return refresh()}
-if(mode==='press'){if(Math.abs(phase-center())>radius()){errors++;say('Quasi! Tocca Ferma quando la linea entra nel verde.');return}sound.hit('press');return anim(650,p=>stamp=Math.sin(p*pi),()=>{if(type===7)seq=j[1];mode='done';refresh()})}
-if(mode==='line'){if(choice.length!==3||!choice.every(i=>(lv===26?[0,14,19]:[7,13,27]).includes(i))){errors++;return say('Controlla il soggetto dei tre prodotti e riprova.')}mode='done';return refresh()}
-if(mode==='paint'){if(![...j[1]].every(id=>painted[id]===id)){errors++;return say('Ci sono zone diverse dal campione. Usa Aiuto per il prossimo colore.')}seq=j[1];mode=type===6?'press':'done';return refresh()}
-if(!matches(seq,j[1])){show('<h2>Controlla i colori</h2>La tua stampa a sinistra, il campione a destra.<br>'+pic('mine')+pic('ideal')+'<button class="primary" onclick="pop.close();undo()">Correggi</button>');sample('ideal');product($('mine').getContext('2d'),type,seq,j[0]);return}
-mode=[2,4].includes(type)?'trace':[3,8].includes(type)?'press':'done';refresh()}
-function undo(){if(busy)return;if(studio)return menu();if(mode==='done')return start(lv,repeat&&!paid);if(mode==='paint'){if(past.length){painted=past.pop();errors++}}else if(mode==='line')choice.pop();else if(mode==='press'||mode==='trace'){if(type===7)return;mode=type===6?'paint':'print';progress=0}else if(sel){sel='';lift=1;pct=0}else if(seq){errors++;seq=seq.slice(0,-1)}refresh()}
-function help(){if(busy)return;if(studio)return team();
-if(mode==='print'&&sel&&has(10)){guide=!guide;draw();return say(guide?'Anteprima accesa. Tocca Prova per spegnerla.':'Anteprima spenta.')}
-if(mode==='print'){if(seq.length===j[1].length&&matches(seq,j[1]))return say('È giusta! Tocca Verifica.');aids++;if(!j[1].startsWith(seq))return say('Annulla la passata e chiedi un nuovo suggerimento.');select(j[1][seq.length])}
-if(mode==='paint'){let id=[...j[1]].find(k=>painted[k]!==k);if(id){aids++;sel=id;past.push({...painted});painted[id]=id;refresh();say('Ho riempito la zona '+inks[id].name+'.')}else say('È pronta per la verifica.')}
-if(mode==='line'){aids++;choice=lv===26?[0,14,19]:[7,13,27];refresh()}
-if(mode==='trace')say('Tocca Passo per avanzare di un tratto.');if(mode==='press')say('Aspetta il passaggio al centro della fascia verde.');if(mode==='done')zoom()}
-
-
-function coords(e){let r=P.getBoundingClientRect();return invert((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height)}
-function follow(x,y){let a=(Math.atan2(x-210,210-y)+2*pi)/(2*pi)%1;if(progress>.9&&a<.08)a=1;
-if(Math.abs(Math.hypot(x-210,y-210)-145)<(has(11)?78:48)&&a>=progress&&a-progress<.17){if(a>progress)sound.hit(type===4?'sew':'cut');progress=a;if(progress>.976){mode='done';drag=null;refresh()}else draw()}}
-P.onpointerdown=e=>{if(busy||!e.isPrimary)return;P.setPointerCapture(e.pointerId);if(studio){let r=P.getBoundingClientRect();hit((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height);return}let [x,y]=coords(e);drag={x:e.clientX,y,rot};
-if(mode==='trace')follow(x,y);
-if(mode==='paint'&&sel){let i=Math.floor((x-115)*300/190),k=Math.floor((y-115)*300/190);if(i<0||i>299||k<0||k>299)return;let key=[...j[1]].reverse().find(id=>inks[id].mask[(k*300+i)*4+3]>100);if(key){sound.hit('drop');past.push({...painted});painted[key]=sel;refresh()}else say('Tocca più vicino al centro del disegno.')}}
-P.onpointermove=e=>{if(!drag||busy||!e.isPrimary)return;if(studio)return;let [x,y]=coords(e);if(mode==='print'&&sel){pct=cl((y-drag.y)/190);if(pct>.04&&pct>(drag.inked||0)+.07){sound.hit('ink');drag.inked=pct}draw()}if(mode==='trace')follow(x,y)}
-P.onpointerup=e=>{if(!e.isPrimary||!drag)return;if(!studio&&mode==='print'&&sel&&!busy){if(pct>.6)pass();else{pct=0;draw()}}drag=null};P.onpointercancel=()=>{drag=null;if(!busy){pct=0;draw()}}
-const pay=()=>60+Math.max(0,j[1].length-3)*10+(type>1?15:0)+(staff(1)?25:0)+(state.models[type]===2?35:0);
-const doneCount=()=>state.stars.filter(Boolean).length,staff=i=>state.team.includes(i);
-const people=[['Mia','Grafica',175,'Puoi usare un Aiuto per lavoro senza perdere stelle.'],['Teo','Commerciale',260,'Guadagni 25 G in più per ogni nuova creazione.']];
-const gifts=[
-['Ada · Rifugio Sole','Il primo grazie','Ho appeso la tua prima creazione accanto al bancone. Questo è per te!','Buono materiali · 45 G','cash',45],
-['Nina · Club alpino','Tre stelle','Hai centrato ogni dettaglio. Ti presto la mia lente per i lavori difficili.','Lente · un aiuto gratuito su un lavoro','shield',1],
-['Leo · Bottega 8','Passaparola','I miei clienti chiedono chi ha fatto la grafica. Ho già un ordine per te.','Ordine speciale · +90 G alla prossima novità','bonus',90],
-['Marta · Chalet Verde','Natale al rifugio','Qui è iniziato il mercatino di Natale. Ti mando un abete in miniatura!','Abete per la sede e 60 G','pine',60],
-['Ada · Rifugio Sole','Il nostro anniversario','Ti ricordi il primo ordine? Festeggiamo insieme con un colore tutto tuo.','Poster esclusivo Tramonto viola','violet',0],
-['Teo e Lia · Bike Club','Festa di primavera','Abbiamo fatto il pieno di iscrizioni. Ti abbiamo lasciato due pass per il backstage.','Due lavori con un aiuto gratuito ciascuno','shield',2],
-['Nina · Club alpino','La vetta','Hai vestito tutti i nostri volontari. Ti mando la bandiera della spedizione.','Bandiera sul tetto del laboratorio','flag',0],
-['Tutti i clienti','Collezione completa','Le tue 28 creazioni sono in mostra. Abbiamo fatto incidere una targa per il tuo studio.','Targa d’oro sulla parete','plaque',0]];
-function available(){let n=doneCount();return [n>0,state.stars.includes(3),n>=4,n>=7,n>=10,n>=14,n>=20,n>=28].map((v,i)=>v?i:-1).filter(i=>i>=0&&!state.opened.includes(i))}
-const namesOfGifts=['Buono materiali','Lente','Ordine speciale','Abete di Natale','Tramonto viola','Pass per il backstage','Bandiera della vetta','Targa d’oro'];
-function presentArt(i){return i===7?'<svg class="tile" viewBox="0 0 120 120" aria-label="Targa dorata"><rect width="120" height="120" fill="#fbedd1"/><rect x="8" y="21" width="104" height="80" rx="6" fill="#a57426"/><rect x="10" y="19" width="100" height="78" rx="5" fill="#ffcc57" stroke="#996719"/><path d="M21 57L42 33 55 48 69 29 99 57Z" fill="#185351"/><text x="60" y="82" text-anchor="middle" fill="#44340b" font-size="17" font-weight="bold">28 / 28</text></svg>':artwork([3,4,5,6,2,7,8][i])}
-function prize(){
-if(busy)return;let wait=available(),received=state.opened.slice().reverse();if(!wait.length&&!received.length)return;
-show('<div class="giftHead"><h2>Regali</h2><button onclick="pop.close()">Chiudi</button></div><small>'+received.length+' ricevuti · '+hearts()+' ♥</small>'+
-(wait.length?'<h3>Da scartare</h3>'+wait.map(i=>'<button class="parcelRow" onclick="claim('+i+')">'+giftIcon+'<span>Da '+gifts[i][0]+'</span><b>Scarta</b></button>').join(''):'')+
-(received.length?'<h3>La tua collezione</h3><div class="collection">'+received.map(i=>'<button onclick="giftDetail('+i+')">'+presentArt(i)+'<b>'+namesOfGifts[i]+'</b><span>Da '+gifts[i][0]+'</span></button>').join('')+'</div>':'')+'<p>'+buffs()+'</p>')}
-function giftDetail(i,fresh=false){if(!state.opened.includes(i))return;let [from,title,note,desc]=gifts[i];show('<small>'+title+'</small><div class="keepsake">'+presentArt(i)+'</div><h2>'+namesOfGifts[i]+'</h2><b>Da '+from+'</b><p>«'+note+'»</p><div class="bond">'+desc+'</div>'+(fresh&&available().length?'<button class="primary" onclick="claim()">Scarta il prossimo</button>':'')+'<button onclick="prize()">Tutti i regali</button> <button onclick="pop.close()">Chiudi</button>')}
-function claim(i=available()[0]){if(!available().includes(i))return;let [from,title,_,desc,key,n]=gifts[i];sound.hit('gift');state.opened.push(i);if(key==='shield'||key==='bonus')state[key]+=n;else{state.cash+=n;state.keeps.push(key)}if(key==='violet')state.poster=3;save();refresh();giftDetail(i,true)}
-function buffs(){return [state.shield?state.shield+' pass Aiuto disponibili':'',state.bonus?'Prossima novità +'+state.bonus+' G':'',state.tips?'Bonus 3 stelle +'+state.tips+' G':''].filter(Boolean).join(' · ')}
-function home(){pop.close();studio=true;sceneDirty=true;refresh()}
-function nextJob(){let next=jobs.findIndex((a,k)=>!state.stars[k]&&has(a[3]));if(lv%2===0&&lv>=10&&!state.stars[lv+1])next=lv+1;return next}
-function resumeJob(){let k=nextJob();if(k<0)return invitation(pending()[0]??owner(repeatIndex()));studio=false;start(k)}
-function menu(){if(busy)return;let ids=jobs.map((a,i)=>i).filter(i=>state.stars[i]);show('<small>'+ids.length+' di 28</small><h2>Creazioni</h2>'+(ids.length?'<p>Tocca una creazione per rifarla. La prova non dà crediti.</p><div id="grid">'+ids.map(i=>'<button onclick="studio=false;start('+i+')">'+pic('j'+i)+jobs[i][0]+'<br>'+'★'.repeat(state.stars[i])+'</button>').join('')+'</div>':'<p>Consegna il primo ordine. Qui ritroverai tutti i lavori completati.</p>')+'<button onclick="pop.close()">Chiudi</button> <button onclick="'+(ids.length===28?'home()':'resumeJob()')+'">'+(ids.length===28?'Rivedi la sede':'Nuovo ordine')+'</button>');for(let i of ids){edge(jobs[i]);sample('j'+i,jobs[i])}edge()}
-const events=[
-['Ada · Rifugio Sole','Una parete vuota','«Ho trovato due poster in soffitta. Quale vuoi per il garage?»',['Cime alpine','Poster verde e crema','mount'],['Onde al sole','Poster arancio e nero','wave']],
-['Lia · Bike Club','Ti presento un amico','«Al negozio accanto è piaciuto il tuo lavoro. Vuoi la loro piccola tiratura o tenti la gara di design?»',['Piccola tiratura','+55 G sulla prossima novità','bonus'],['Gara di design','+125 G alla prossima novità da tre stelle','tips']],
-['Bruno · Camping','Una consegna in ritardo','«La scatola è arrivata dopo la festa. Come rimediamo?»',['Consegna di persona','Il cliente torna con un ordine da +55 G','bonus'],['Offri una prova colore','Un pass per usare Aiuto senza perdere stelle','shield']],
-['Officina · Imprevisto','È finito il nero','La tipografia vicina ti propone uno scambio.',['Presta un telaio','Ricevi subito 35 G','cash'],['Collabora con loro','+125 G sulla prossima novità da tre stelle','tips']],
-['Marta · Chalet Verde','Una seconda vetrina','«Facciamo un’edizione limitata insieme? Oppure preferisci il mio corso di grafica?»',['Edizione limitata','+55 G sulla prossima novità','bonus'],['Corso di grafica','Un pass per usare Aiuto senza perdere stelle','shield']],
-['Leo · Bottega 8','Un pacco ammaccato','«Il prodotto è perfetto, la confezione meno. Hai un’idea?»',['Crea una scatola illustrata','+125 G alla prossima novità da tre stelle','tips'],['Ricicla il cartone','Recuperi 35 G in materiali','cash']]];
-function roll(n){if(n===1)return null;if(n===2||n>=27||n<state.due)return null;state.due=n+2+Math.floor(Math.random()*3);if(!state.deck.length)state.deck=[1,2,3,4,5];return state.deck.splice(Math.floor(Math.random()*state.deck.length),1)[0]}
-function branch(){if(state.story>=10)return meeting(state.story-10);let a=events[state.story],idx=[0,1,2,-1,3,4][state.story];show((idx>=0?'<center>'+portrait(idx)+'</center>':'')+'<small>'+a[0]+'</small><h2>'+a[1]+'</h2><p>'+a[2]+'</p>'+a.slice(3).map(([name,result],i)=>'<button class="store" onclick="decide('+i+')">'+name+'<div>'+result+'</div></button>').join(''))}
-function decide(i){if(state.story===null)return;if(state.story>=10)return remember(state.story-10,i);let [name,result,key]=events[state.story][i+3];if(key==='mount'||key==='wave')state.poster=i+1;else state[key]+=({bonus:55,tips:125,shield:1,cash:35})[key];state.story=null;save();home();receipt(name,result)}
-function farewell(i){
-let f=state.friends[i];if(f?.visits===1)return [
-['Le guide passano a ritirare tutto prima della salita.','Porto il pacco giù al lago. I ragazzi ti aspettano alla finale.'],
-['Con queste siamo davvero una squadra.','La consegno io sul podio. Proprio davanti al lago.'],
-['Hai visto? Alla fine è servito anche il cartone.','Grazie del viaggio. Il caffè al campeggio lo offro io.'],
-['Avevi ragione sulla prova. Il colore sta bene nella stanza.','Il numero uno è pronto. Lo porto di sopra.'],
-['Il vicino vuole già sapere quando riapri.','La gallerista ha liberato un posto vicino all’ingresso.'],
-['In cordata si arriva lontano.','Sei arrivato fino in fondo. Come promesso, ti aspetto in cima.']][i][f.choice];
-return ['Ti aspetto al rifugio!','Si parte!','Ci vediamo al campeggio.','Sta benissimo nella hall.','È già in vetrina!','Siamo in cima!'][i]}
-function finale(){show('<small>28 creazioni · 5 sedi</small><h2>Ti ricordi quella mattina?</h2>'+person(0,'La maglietta che mi hai stampato è ancora appesa al rifugio. Quando chiedono chi l’ha fatta, racconto di un garage e di una serranda mezza chiusa.')+'<div class="crowd">'+cast.map((_,i)=>portrait(i)).join('')+'</div><p>Hai aperto la porta a sei persone. Oggi sono tutte qui per te.</p><button class="primary" onclick="menu()">Rivedi le 28 creazioni</button><button onclick="home()">Torna al laboratorio</button>')}
-function nextAction(){if(doneCount()===jobs.length&&mode==='done'&&!repeat)return '<button class="primary" onclick="finale()">Festeggia con i clienti</button>';let n=nextJob();return n>=0?'<button class="primary" onclick="resumeJob()">Inizia '+jobs[n][0]+' · '+cast[owner(n)][0]+'</button>':'<button class="primary" onclick="customerList()">Scegli un riordino</button>'}
-function finishLinks(){let n=available().length;return '<div class="links">'+(n?'<button onclick="prize()">Apri '+(n===1?'il regalo':'i regali ('+n+')')+'</button>':'')+'<button onclick="home()">Torna al laboratorio</button></div>'}
-function receipt(title,desc){let display=title.startsWith('★'),i=goal(),gap=i?item(i)[1]-state.cash:0;
-show('<div class="result"><small>'+(display?'Ordine completato':'Scelta confermata')+' · Saldo '+state.cash+' G</small>'+(display?person(owner(lv),repeat?farewell(owner(lv)):scripts[lv][3]):'')+'<div class="summary">'+(display?pic('finalWork'):'')+'<div><b>'+title+'</b><div>'+desc+'</div></div></div>'+(i?'<div class="hint">'+(gap>0?'Ancora '+gap+' G per '+item(i)[0]:'Ora puoi '+(i>12?'assumere ':'acquistare ')+item(i)[0])+'.</div>':'')+nextAction()+finishLinks()+'</div>');if(display)sample('finalWork')}
-function win(){if(firstPrint()){errors=0;aids=0;if(!state.lessons.includes("print"))state.lessons.push("print")}if(needsReply())return present(true);if(paid)return;sound.hit('win');paid=true;let who=owner(lv),contract=repeat?deal(who):null,perk=contract?.[2];if(repeat){state.runs++;if(state.friends[who])state.friends[who].visits++}let old=state.stars[lv],free=Number(repeat&&bond(who)===0)+Number(perk==="guide")+Number(staff(0))+Number(state.models[type]===1),use=aids>free&&state.shield>0&&!old,score=aids>free+Number(use)?1:errors>Number(has(12))?2:3,gain=old?(repeat?(bond(who)===1?20:0)+(perk==='bulk'?100:perk==='guide'?90:perk==='bet'&&score===3?140:75):0):pay()+score*10+state.bonus+(score===3?state.tips:0),love=Math.max(0,score-old);
-state.stars[lv]=Math.max(old,score);state.cash+=gain;if(!old){if(state.replies[lv]!=null)state.bonds[who]={kind:state.replies[lv],job:lv};if(use)state.shield--;state.bonus=0;if(score===3)state.tips=0;state.story=!state.friends[who]?10+who:roll(doneCount())}save();sceneDirty=true;refresh();
-let title='★'.repeat(score)+'☆'.repeat(3-score),desc=j[0]+' · '+(gain?'+'+gain+' G':'Già in Creazioni')+(love?' · +'+love+' ♥':'')+(use?' · Pass usato':'')+(repeat&&bond(who)===1?' · inclusi 20 G di fiducia':'');
-if(state.story>=10){state.delivery=title+' · '+desc;save();return branch()}if(state.story!==null)show(person(who,scripts[lv][3])+'<small>'+desc+'</small><h2>'+title+'</h2>'+pic('won')+'<button class="primary" onclick="branch()">'+events[state.story][0]+' ti scrive →</button>');else receipt(title,desc);
-if(state.story!==null)sample('won');if(navigator.vibrate)navigator.vibrate([22,32,28])}
-pop.oncancel=e=>{if(lessonOpen){e.preventDefault();return backToWork()}if(pop.innerHTML.includes('class="cover"')){e.preventDefault();return liftDoor()}if(state.story!==null||needsReply())e.preventDefault();else if(pop.innerHTML.includes('briefArt'))acceptBrief()};
-function employ(i){if(staff(i)||state.cash<people[i][2])return;sound.hit('buy');state.team.push(i);state.cash-=people[i][2];save();home();say(people[i][0]+' è in squadra! '+people[i][3])}
-function decorate(i){state.poster=i;save();home()}
-function team(){show('<small>Squadra · Hai '+state.cash+' G</small><h2>'+(state.team.length===2?'La tua squadra':'Chi vuoi assumere?')+'</h2><p>Paghi una sola volta. Il bonus resta attivo in ogni sede.</p>'+people.map(([name,job,cost,desc],i)=>'<div class="hire"><small>'+job+'</small><b>'+name+'</b><p>'+desc+'</p>'+(staff(i)?'<div class="bond">In squadra · Bonus attivo</div>':'<button '+(state.cash<cost?'disabled':'onclick="employ('+i+')"')+'>Assumi '+name+' · '+cost+' G</button>'+(state.cash<cost?'<small>Ti mancano '+(cost-state.cash)+' G</small>':''))+'</div>').join('')+(state.poster?'<h3>Scegli il poster da appendere</h3>'+posters(false):'')+'<p><button onclick="home()">Torna al laboratorio</button></p>')}
-function tour(t=stage(),award=false){
-let n=steps[t]-count(),locked=n>0,info=['Una pressa e il primo ordine.','Più spazio per le lavorazioni.','Una parete di vetro separa i progetti dalla produzione.','Le tue collezioni entrano in vetrina.','Un tavolo per comporre le linee dedicate.'];
-let tabs=stages.map((a,i)=>'<button aria-label="'+(i>stage()?'Sede bloccata '+(i+1):a)+'" class="'+(i===t?'on ':'')+(i>stage()?'future':'')+'" onclick="tour('+i+')">0'+(i+1)+'</button>').join('');
-show('<small>'+(locked?'Da sbloccare':award?'Nuova sede sbloccata':t===stage()?'La tua sede':'Sede precedente')+' · 0'+(t+1)+' / 05</small><h2>'+(locked?'Sede misteriosa':stages[t])+'</h2>'+(locked?'':'<small>'+places[t]+'</small>')+'<div class="view '+(locked?'secret':'')+'"><canvas id="tourpic" width="840" height="700"></canvas>'+(locked?'<div class="lock"><svg width="32" height="36" viewBox="0 0 32 36"><path d="M7 17V12a9 9 0 0 1 18 0v5" fill="none" stroke="#f8ac0b" stroke-width="4"/><rect x="2" y="15" width="28" height="20" rx="4" fill="#f8ac0b"/><circle cx="16" cy="24" r="3" fill="#191919"/></svg></div>':'')+'</div><div class="tabs">'+tabs+'</div><p>'+(locked?'Acquista '+(n===1?'un altro macchinario':'altri '+n+' macchinari')+' per scoprire questa sede.':award?['','Le chiavi del garage sono ancora in tasca. Per la prima volta hai spazio per tutte le tue idee.','Hai una scrivania tutta tua. Sotto il vetro tieni il primo ordine di Ada.','Una persona si ferma davanti alla vetrina. Indossa una delle tue magliette.','Dalle finestre illuminate vedi tutta la città. Ti ricordi quando bastava una pressa?'][t]:info[t])+'</p>'+(locked?'<button class="primary" onclick="shop()">Vedi i macchinari</button>':'')+'<button class="'+(locked?'plain':'primary')+'" onclick="pop.close()">'+(award?'Entra nella nuova sede':'Torna al laboratorio')+'</button>');
-let plan=state.owns.filter(i=>i<10);if(t!==stage())plan=[...new Set([...plan,...order])].slice(0,steps[t]+1);
-let canvas=$('tourpic');if(locked){canvas.width=24;canvas.height=20}
-diorama(canvas.getContext('2d'),canvas.width,canvas.height,t,plan)}
-function shop(){if(busy)return;show('<button style="float:right" onclick="pop.close()">Chiudi</button><small>'+state.cash+' G · '+state.stars.filter(Boolean).length+' creazioni</small><h2>Il tuo laboratorio</h2>'+(goal()?'<button onclick="targetList()">★ '+aim()+' · Cambia</button> ':'')+repeatOffer()+'<button onclick="team()">Assunzioni e poster</button> '+(available().length||state.opened.length?'<button onclick="prize()">Regali</button>':'')+'<p>Acquista un macchinario per sbloccare due ordini. I potenziamenti ti aiutano a lavorare.</p>'+order.map(i=>{let [name,price,desc]=gear[i];return i?'<button class="store" '+(has(i)?(i<10?'onclick="pop.close();studio=true;enter('+i+')" ':'disabled'):price>state.cash?'disabled':'onclick="compare('+i+')"')+'><span>'+(has(i)?i<10?'Apri':'Attivo':price+' G')+'</span>'+name+(state.models[i]===1?' · Precisione':state.models[i]===2?' · Serie':'')+'<div>'+desc+'</div></button>':''}).join('')+'<button onclick="pop.close()">Chiudi</button>')}
-function compare(i){if(i>9)return buy(i);show('<small>'+gear[i][1]+' G · Acquisto definitivo</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p><button class="store" style="border-left:7px solid #45c7c0" onclick="buy('+i+',1)">Precisione<div>Puoi chiedere un Aiuto extra per lavoro su questa macchina senza perdere stelle.</div></button><button class="store" style="border-left:7px solid #ff962e" onclick="buy('+i+',2)">Serie<div>Ogni nuova consegna su questa macchina vale 35 G in più.</div></button><button onclick="shop()">Indietro</button>')}
-function buy(i,model=1){if(has(i)||state.cash<gear[i][1])return;sound.hit('buy');let before=stage();if(i<10)state.models[i]=model;state.owns.push(i);state.cash-=gear[i][1];save();sceneDirty=true;pop.close();studio=true;zoomT=0;fresh=i;popScale=.12;if(i<10)start(8+i*2);else refresh();anim(450,p=>popScale=.12+.88*p+.18*Math.sin(pi*p),()=>{fresh=-1;refresh();if(stage()>before)tour(stage(),true);else say(gear[i][0]+' · '+gear[i][2])})}
-const sourceArt='prints.jpg';if(document.documentElement){document.documentElement.style.setProperty('--art','url('+sourceArt+')');$('atlas').onload=()=>{sceneDirty=true;draw()};$('atlas').src=sourceArt}
-new ResizeObserver(resize).observe(P);start(state.last||0);resize();if(state.story!==null)branch();else if(!state.intro&&!doneCount())opening()
-const revision='20261231.1';
-async function checkBuild(){if(document.hidden)return;try{const r=await fetch('./version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();window.updatePending=!!v.version&&v.version!==revision;$('newBuild').hidden=!studio||!window.updatePending}catch{}}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
-window.addEventListener('pageshow',checkBuild);document.addEventListener('visibilitychange',checkBuild);setInterval(checkBuild,180000);
-</script></html>
-
-
-
-
+</style>
+<main><header><strong>PRINT <span>CLUB</span><em>2.0</em></strong><button id="cash" onclick="shop()"></button><button id="audioBtn" data-mute onclick="sound.settings()" aria-label="Musica ed effetti"></button><button onclick="full()" aria-label="Schermo intero">⛶</button><button id="joy" hidden onclick="prize()" aria-label="Regali"></button></header>
+<nav><button id="who" aria-label="Clienti" onclick="if(!busy){if(project&&!studio)zoom();else if(repeat&&!paid&&!studio)hello(owner(lv));else if(!studio&&!paid)present(true);else customerList()}"></button><div><small id="sub"></small><b id="name"></b></div><button id="auto" onclick="switchControl()">Auto</button><button id="room" onclick="studio?tour():toggle()">Sede</button></nav>
+<section><button id="newBuild" hidden onclick="location.replace('./?v='+Date.now())">Aggiorna Print Club</button><canvas id="scene"></canvas><div id="labActions"></div><div id="rank" hidden></div><div id="flash" hidden></div><div id="arrival" hidden></div><button id="how" hidden onclick="studio?customize():lesson(true)">Guida</button><aside onclick="zoom()" id="sample">CAMPIONE<canvas id="target" width="420" height="420"></canvas>Ingrandisci</aside><div id="tip"></div></section>
+<div id="precision" hidden></div><div id="msg" aria-live="polite"></div><div id="tray"></div><footer><button id="undo" onclick="undo()">Annulla</button><button class="primary" id="go" onclick="go()"></button><button id="help" onclick="help()">Aiuto</button></footer><div id="shutter" hidden></div></main><img hidden id="atlas" alt=""><dialog id="audioPanel" data-mute><small>Print Club</small><h2>Audio</h2><div><label for="mv">Musica</label><button id="switchmusic" onclick="sound.togglePref('music')"></button></div><input id="mv" type="range" min="0" max="100" oninput="sound.volume('mv',value)"><div><label for="fv">Effetti sonori</label><button id="switchfx" onclick="sound.togglePref('fx')"></button></div><input id="fv" type="range" min="0" max="100" oninput="sound.volume('fv',value)" onchange="sound.hit('ink')"><button class="primary" onclick="$('audioPanel').close()">Fatto</button></dialog><dialog id="pop"></dialog>
+<script src="./workshop.js?v=20261231.21"></script>
+<script src="./clients.js?v=20261231.21"></script>
+<script src="./drawing.js?v=20261231.21"></script>
+<script src="./audio.js?v=20261231.21"></script>
+<script src="./play.js?v=20261231.21"></script>
+<script src="./career.js?v=20261231.21"></script>
+<script src="./design.js?v=20261231.21"></script>
+<script src="./boot.js?v=20261231.21"></script>
+</html>
