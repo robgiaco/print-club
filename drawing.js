@@ -174,10 +174,11 @@ let u=1,ang=0,pitch=1.42;U=Math.sin(pitch);V=Math.cos(pitch);B=Math.sin(ang);C=M
 S=Math.min(W/(730-310*u),H/(665-270*u));ox=W*.5;oy=H*.53;
 c.setTransform(1,0,0,1,0,0);
 if(sceneDirty){roomDraw();world.width=W;world.height=H;world.getContext('2d').drawImage(P,0,0);sceneDirty=false}else c.drawImage(world,0,0)
+if(mode==='stack')return stackPreview();
 pv.setTransform(2,0,0,2,0,0);pv.clearRect(0,0,420,420);product(pv,type,seq,j[0],true,project?.fabric)
 if(guide&&sel){pv.globalAlpha=.64;pv.drawImage(inks[sel].a,115,115,190,190);pv.globalAlpha=1}
 if(mode==='done'&&type===2){pv.beginPath();pv.arc(210,210,149,0,2*pi);pv.strokeStyle='#b2b4a2';pv.lineWidth=2;pv.stroke()}
-if(mode==='trace')drawTrace();drawFixture()
+if(mode==='pull')guidePath();if(mode==='trace')drawTrace();drawFixture()
 if(mode==='done'&&type===3){
 for(let i=0;i<100;i++){let a=(i/100-.5)*2.12,b=a+.0212,x=134*Math.sin(a),z=5+134*(Math.cos(a)-Math.cos(1.06)),dx=134*(Math.sin(b)-Math.sin(a));surface(x,-168,z,.4);c.drawImage(plane,i*8.4,0,8.5,840,0,0,dx/.4+1,840);c.restore()}}
 else{surface(-168,-168,4,.4);c.drawImage(plane,0,0);c.restore()}

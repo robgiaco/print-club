@@ -75,7 +75,7 @@ if(t===0||t===1||t===4||t===7||t===9){g.globalAlpha=t===7?.28:.03;g.fillStyle=g.
 if(t===4&&(!live||mode==='done')){g.restore();g.save();for(let i=0;i<130;i++){g.save();g.translate(210,210);g.rotate(i*2*pi/130);box(g,138,0,14,3,1,'#fbab53');g.restore()}}
 if(t===4){for(let i=0;i<420;i+=3)stroke(g,'M0 '+i+'l420 -25','#ffffff36',1)}
 if(t===3||t===5||t===6||t===8){g.fillStyle=grad(g,80,0,338,85,'#fff0','#ffffff55','#fff0','#0001','#ffffff55');g.fillRect(0,0,420,420)}
-if(name&&(!live||!['print','align','press','transfer','mount'].includes(mode)||seq.length===j[1].length))txt(g,name.toUpperCase(),210,300,14,t===7?'#552611':'#183839',170)
+if(name&&(!live||mode!=='pull'&&!['print','align','press','transfer','mount'].includes(mode)||seq.length===j[1].length))txt(g,name.toUpperCase(),210,300,14,t===7?'#552611':'#183839',170)
 g.restore();g.restore()}
 const outline=tex(300);
 function edge(j=jobs[lv]){let g=outline.getContext('2d'),d=g.createImageData(300,300),a=ac;compose(j[1]);let src=a.getImageData(0,0,300,300).data;for(let i=4;i<src.length-1200;i+=4)if(Math.abs(src[i]-src[i+4])+Math.abs(src[i]-src[i+1200])+Math.abs(src[i+3]-src[i+7])+Math.abs(src[i+3]-src[i+1203])>16)for(let k of [0,4,1200,1204])d.data.set([99,65,28,255],i+k);g.putImageData(d,0,0)}

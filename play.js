@@ -3,7 +3,7 @@ let lessonOpen=false;
 const firstPrint=()=>!project&&lv===0&&!state.stars[0]&&!repeat;
 function handbook(){show('<small>Print Club · Guida</small><h2>Dal garage allo studio</h2><div class="book"><b>01 · Il cliente</b><p>Tocca Gioca o scegli un banco. Rispondi al cliente e guarda il campione prima di iniziare.</p><b>02 · La lavorazione</b><p>Guida ti mostra il gesto senza costi. Aiuto interviene sul lavoro e può costare stelle dopo la prima maglietta.</p><b>03 · La consegna</b><p>Consegna il prodotto per incassare i crediti. I clienti tornano con nuovi ordini e a volte ti lasciano un regalo.</p><b>04 · Il prossimo traguardo</b><p>Nello Shop scegli la prossima macchina. Ogni acquisto apre due lavori e ti avvicina alla nuova sede.</p><b>05 · Stelle e Bacheca</b><p>Inizi con 3 stelle. Ogni imprecisione ne costa una, fino a un minimo di una. Con 3 consegne perfette di fila ottieni 45 G. La reputazione apre le commissioni a 5 stelle e i contratti a 8.</p></div><button class="primary" onclick="pop.close()">Torna al laboratorio</button><button onclick="opening()">Rivedi l’intro</button>')}
 function opening(){
-show('<div class="cover"><div class="brand">PRINT <em>CLUB</em><button data-mute onclick="sound.settings()">Audio</button></div><div class="prologue"><small>Print Club 2.0 · Dolomiti · 05:47</small><h1>La prima alba</h1><p>Hai speso tutto per una pressa usata. Sul banco, una sola maglietta bianca.</p><p>Sogni un laboratorio pieno di persone. Intanto qualcuno bussa.</p><button class="primary" onclick="liftDoor()">'+(doneCount()?'Rientra in laboratorio':'Apri il garage ↑')+'</button></div></div>')}
+show('<div class="cover"><div class="brand">PRINT <em>CLUB</em><button data-mute onclick="sound.settings()">Audio</button></div><div class="prologue"><small>Print Club 2.1 · Dolomiti · 05:47</small><h1>La prima alba</h1><p>Hai speso tutto per una pressa usata. Sul banco, una sola maglietta bianca.</p><p>Sogni un laboratorio pieno di persone. Intanto qualcuno bussa.</p><button class="primary" onclick="liftDoor()">'+(doneCount()?'Rientra in laboratorio':'Apri il garage ↑')+'</button></div></div>')}
 function liftDoor(){
 sound.hit('lift');state.intro=true;save();pop.close();home();$('shutter').hidden=false;$('shutter').className='rise';$('go').focus?.()}
 function guideKey(){return mode==='print'&&!firstPrint()?'register2':mode==='print'?(auto?'print':'manual'):mode==='trace'?(type===2?'plotter2':'needle2'):mode==='press'?('timing'+type):mode}
@@ -38,6 +38,8 @@ dress();if(!studio&&!pop.open&&!needsReply()&&!busy)lesson()}
 function controls(){
 let t=$('tray');t.innerHTML='';
 if(studio){let n=steps[stage()+1]-count();t.innerHTML='<button class="goal" onclick="focusGoal()"><small>'+(n?(n===1?'1 macchina':n+' macchine')+' per la prossima sede':'Polo creativo · Sede completa')+'</small>'+aim()+'<div class="rail"><div style="width:'+(goal()?Math.min(100,100*state.cash/item(goal())[1]):100)+'%"></div></div></button>';return}
+if(mode==='stack')return buildStack(t);
+if(mode==='pull')return;
 if(hasMeter()){t.innerHTML='<div class="meter"><div id="zone"></div><i id="needle"></i></div>';let r=radius();$('zone').style.left=((center()-r)*100)+'%';$('zone').style.width=200*r+'%';$('needle').style.left=(100*phase)+'%';return}
 if(mode==='line'){
 for(let [n,i] of options().entries()){let t1=[...jobs[i]];t1[3]=[0,1,2,4,4,1][n];if((lv===26?[0,14,19]:[7,13,27]).includes(i)){t1[1]=j[1];t1[0]=j[0]}else if(lv===26&&i===23){t1[1]='beqt'}let b=document.createElement('button');b.innerHTML=pic('p'+n)+types[t1[3]];b.className=choice.includes(i)?'sel':'';b.onclick=()=>{sound.hit('tap');if(choice.includes(i))choice=choice.filter(k=>k!==i);else if(choice.length<3)choice.push(i);refresh()};t.appendChild(b);sample('p'+n,t1)}return}
@@ -66,15 +68,17 @@ function start(i,reorder=false,custom=null){
  if(!has(jobs[i][3])&&!custom)return shop();
  project=custom;repeat=reorder;paid=false;pop.close();frameId++;meterId++;lv=i;
  j=project?[project.title,project.layers,project.tray,0,project.fabric]:jobs[i];type=j[3];
- if(!project){state.last=i;save()}
+ gate=exact=0;gates=[];if(!project){state.last=i;save()}
  sel='';errors=aids=pct=progress=stamp=round=worn=0;lift=1;busy=guide=eased=false;
  rhythm=auto=!!state.tapOnly;choice=[];painted={};past=[];drag=null;mode=firstMode();
  seq=mode==='paint'||mode==='trace'||type===3?j[1]:'';
+ if(mode==='print'&&!firstPrint())mode='stack';
+ if(mode==='stack'||mode==='align')resetRack();
  edge(j);sample('target');sceneDirty=true;refresh();if(!studio)present()
 }
 function switchControl(){
  if(busy||drag)return;
- if(mode==='trace')rhythm=!rhythm;else auto=!auto;
+ if(mode==='pull')resetPull();if(mode==='trace')rhythm=!rhythm;else auto=!auto;
  state.tapOnly=mode==='trace'?rhythm:auto;save();if(firstPrint()&&sel&&auto)return pass();refresh()
 }
 function flash(s,bad=false){
@@ -146,7 +150,7 @@ function strike(){
  if(mode==='trace'){
    progress=cl(progress+.25);if(progress>=1)completePath();else{refresh();flash('Tratto preciso')}return
  }
- if(mode==='align'){mode='print';refresh();flash('Tela centrata');return}
+ if(mode==='align'){mode='stack';refresh();flash('Tela centrata');return}
  if(mode==='transfer'){seq=j[1];mode='press';refresh();flash('Transfer centrato');return}
  anim(480,p=>stamp=Math.sin(p*pi),()=>{
   if(type===3&&round===0){round++;refresh();flash('Prima curva riuscita');return}
@@ -162,7 +166,7 @@ function peel(){
  drag=null;let from=progress;sound.hit('cut');anim(320,p=>progress=from+(1-from)*p,()=>{mode='done';progress=1;refresh();buzz(12)})
 }
 function undo(){
- if(busy)return;if(studio)return menu();
+ if(busy)return;if(studio)return menu();if(isStack())return puzzleUndo();
  if(mode==='done'||!['paint','line','print'].includes(mode))return start(lv,repeat&&!paid,project);
  if(mode==='paint'){if(past.length){painted=past.pop();errors++}}
  else if(mode==='line')choice.pop();
@@ -192,6 +196,12 @@ function finishPull(){
 function releaseDrag(e){
  if(!e.isPrimary||!drag)return;
  if(!studio&&!busy){
+   if(mode==='pull'&&!auto){
+     pullAt(...coords(e));
+     if(!drag||studio||mode!=='pull')return;
+     if(gate===gates.length-1&&gates[gate].near!=null){clearGate(gates[gate].near);return}
+     if(gate>0)flash('Tieni il dito sullo schermo');resetPull();refresh();return
+   }
    if(mode==='print'&&sel&&!auto)finishPull();
    if(mode==='peel'){if(progress>=.65)peel();else{progress=0;draw()}}
  }
@@ -201,28 +211,38 @@ function releaseDrag(e){
 function options(){return lv===26?[0,11,14,12,19,23]:[7,10,20,13,16,27]}
 function go(){if(busy)return;if(needsReply())return present(true);if(studio){if(project&&!paid)return toggle();if(repeat&&!paid)return toggle();if(state.stars[lv])return resumeJob();return enter(type)}
 
+ if(mode==='stack')return verifyStack();
+ if(mode==='pull'){if(!auto){resetPull();return refresh()}return clearGate(Math.abs(lineX-gates[gate].x))}
  if(hasMeter())return strike();
  if(mode==='peel')return peel();
  if(mode==='trace')return switchControl();if(mode==='print'&&sel)return zoom();
  if(mode==='print')return zoom();
-if(mode==='done')return project?finishDesign():paid?resumeJob():win();
+if(mode==='done'&&runJobNow())return bankRun();if(mode==='done')return project?finishDesign():paid?resumeJob():win();
 if(mode==='line'){if(choice.length!==3||!choice.every(i=>(lv===26?[0,14,19]:[7,13,27]).includes(i))){errors++;refresh();return say('Controlla il soggetto dei tre prodotti e riprova.')}seq=j[1];mode='done';return refresh()}
 if(mode==='paint'){if(![...j[1]].every(id=>painted[id]===id)){errors++;refresh();return say('Ci sono zone diverse dal campione. Usa Aiuto per il prossimo colore.')}seq=j[1];mode=type===6?'mount':'done';return refresh()}
 }
-function help(approved=false){if(busy)return;if(studio)return team();if(mode==='done')return shareJob();if(mode==='peel')return lesson(true);if(!firstPrint()&&aids>=freeHints()+Number(!project&&!state.stars[lv]&&state.shield>0)&&rating()>1&&!(mode==='print'&&sel&&has(10))&&!eased&&approved!==true)return show('<h2>Vuoi un aiuto?</h2><p>Hai esaurito gli aiuti gratuiti. Con questo aiuto puoi ottenere una stella. La guida è sempre gratuita.</p><button class="primary" onclick="pop.close();help(true)">Usa aiuto · 1 stella</button><button onclick="pop.close();lesson(true)">Guida gratuita</button> <button onclick="pop.close()">Annulla</button>');if(hasMeter()||mode==='trace'||mode==='print'&&sel&&!has(10))return assist();
+function help(approved=false){if(busy)return;if(studio)return team();if(isStack())return puzzleHelp();if(mode==='done')return shareJob();if(mode==='peel')return lesson(true);if(!firstPrint()&&aids>=freeHints()+Number(!project&&!state.stars[lv]&&state.shield>0)&&rating()>1&&!(mode==='print'&&sel&&has(10))&&!eased&&approved!==true)return show('<h2>Vuoi un aiuto?</h2><p>Hai esaurito gli aiuti gratuiti. Con questo aiuto puoi ottenere una stella. La guida è sempre gratuita.</p><button class="primary" onclick="pop.close();help(true)">Usa aiuto · 1 stella</button><button onclick="pop.close();lesson(true)">Guida gratuita</button> <button onclick="pop.close()">Annulla</button>');if(hasMeter()||mode==='trace'||mode==='print'&&sel&&!has(10))return assist();
 if(mode==='print'&&sel&&has(10)){guide=!guide;draw();return say(guide?'Anteprima accesa. Tocca Prova per spegnerla.':'Anteprima spenta.')}
 if(mode==='print'){if(seq.length===j[1].length&&matches(seq,j[1]))return say('È giusta! Tocca Verifica.');if(!j[1].startsWith(seq))return say('Annulla la passata e chiedi un nuovo suggerimento.');aids++;select(j[1][seq.length])}
 if(mode==='paint'){let id=[...j[1]].find(k=>painted[k]!==k);if(id){aids++;sel=id;past.push({...painted});painted[id]=id;refresh();say('Ho riempito la zona '+inks[id].name+'.')}else say('È pronta per la verifica.')}
 if(mode==='line'){aids++;choice=lv===26?[0,14,19]:[7,13,27];refresh()}
 }
 function coords(e){let r=P.getBoundingClientRect();return invert((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height)}
-P.onpointerdown=e=>{if(pop.open||busy||!e.isPrimary)return;P.setPointerCapture(e.pointerId);if(studio){let r=P.getBoundingClientRect();hit((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height);return}let [x,y]=coords(e);drag={x:e.clientX,left:x,y,rot};
+P.onpointerdown=e=>{if(pop.open||busy||!e.isPrimary)return;P.setPointerCapture(e.pointerId);if(studio){let r=P.getBoundingClientRect();hit((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height);return}let [x,y]=coords(e);
+if(mode==='stack')return;
+if(mode==='pull'){
+ if(auto)return;
+ if(Math.hypot(x-210,y-76)>66)return flash('Parti dal mirino in alto',true);
+ drag={dx:cl(210-x,-8,8),dy:cl(76-y,-8,8)};draw();return
+}
+drag={x:e.clientX,left:x,y,rot};
 if(mode==='trace'&&!rhythm)follow(x,y);
 if(mode==='paint'&&sel){let i=Math.floor((x-115)*300/190),k=Math.floor((y-115)*300/190);if(i<0||i>299||k<0||k>299)return;let key=[...j[1]].reverse().find(id=>inks[id].mask[(k*300+i)*4+3]>100);if(key){sound.hit('drop');past.push({...painted});if(sel!==key)flash('Colore diverso dal campione',true);painted[key]=sel;refresh()}else say('Tocca più vicino al centro del disegno.')}}
 
 P.onpointermove=e=>{
  if(!drag||busy||!e.isPrimary||studio)return;
  let [x,y]=coords(e);
+ if(mode==='pull')return pullAt(x,y);
  if(mode==='print'&&sel&&!auto){
   pct=cl((y-drag.y)/190);
   if(pct>.04&&pct>(drag.inked||0)+.07){sound.hit('ink');drag.inked=pct}
@@ -234,7 +254,7 @@ P.onpointermove=e=>{
  if(drag&&mode==='peel'){progress=cl((x-drag.left)/280);draw()}
 };
 P.onpointerup=releaseDrag;
-P.onpointercancel=()=>{drag=null;if(!busy){pct=0;if(mode==='peel')progress=0;draw()}};
+P.onpointercancel=()=>{drag=null;if(!busy){if(mode==='pull')resetPull();pct=0;if(mode==='peel')progress=0;draw()}};
 
 function drawTrace(){
  const a=-pi/2+progress*2*pi;
@@ -291,6 +311,8 @@ function roomDraw(){
 }
 function dress(){
  const trace=mode==='trace', swipe=mode==='print',touch=trace?rhythm:auto;
+ $('undo').disabled=false;
+ $('cash').disabled=$('who').disabled=$('joy').disabled=runJobNow();
  $('labActions').hidden=!studio;$('rank').hidden=studio;$('precision').hidden=true;
  $('how').textContent=studio?'Personalizza':'Guida';
  $('auto').hidden=studio||(!swipe&&!trace)||(trace&&!rhythm);
@@ -303,8 +325,8 @@ function dress(){
  $('rank').title='Stelle previste alla consegna';
  $('undo').textContent=['paint','line','print'].includes(mode)?'Annulla':'Rifai';
  $('help').textContent=mode==='done'?'Condividi':has(10)&&sel&&swipe?'Prova':'Aiuto';
- if(mode==='done'){
-   $('tray').textContent=project?'Salva la tua edizione':rating()===3?'Lavoro impeccabile':mistakeText();
+ if(isStack())return puzzleUI();if(mode==='done'){
+   $('tray').textContent=!paid&&gate&&gates.length===gate&&exact===gate&&(type===0||type===1)&&!project&&(repeat||!state.stars[lv])?'Tutti i centri perfetti · +20 G':project?'Salva la tua edizione':rating()===3?'Lavoro impeccabile':mistakeText();
    if(project)$('go').textContent=project.event&&rating()<2?'Riprova':project.kind||project.event?'Consegna':'Salva';
    return
  }
