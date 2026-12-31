@@ -95,7 +95,17 @@ function surface(x,y,z,s,back=false){c.save();c.transform(S*C*s,S*B*U*s,back?0:-
 const stages=['Garage','Capannone','Ufficio e produzione','Showroom','Polo creativo'],steps=[0,2,4,7,9],order=[4,1,2,3,5,6,7,8,9,10,11,12],count=()=>state.owns.filter(i=>i>0&&i<10).length,stage=()=>steps.filter(n=>count()>=n).length-1;
 let fresh=-1,popScale=1,auto=false,hits=[],preview=-1;
 function goal(){let i=state.target;return i&&!(i>12?staff(i-13):has(i))?i:order.find(k=>!has(k))}
-function item(i){return i>12?[people[i-13][0],people[i-13][2]]:gear[i]}
+function item(i){
+ if(i>12)return [people[i-13][0],people[i-13][2]];
+ let [title,price,desc]=gear[i],credit=i>0&&i<10?(state.valley?.voucher||0):0;
+ return [title,Math.max(0,price-credit),desc]
+}
+function purchaseTool(i,model){
+ if(!Number.isInteger(i)||i<1||i>12||has(i)||![1,2].includes(model))return false;
+ let cost=item(i)[1];if(state.cash<cost)return false;
+ if(i<10){state.models[i]=model;if(state.valley)state.valley.voucher=0}
+ state.owns.push(i);state.cash-=cost;return true
+}
 function aim(){let i=goal();if(!i)return 'Laboratorio completo';let [name,cost]=item(i);return cost<=state.cash?(i>12?'Assumi ':'Sblocca ')+name:name+' · mancano '+(cost-state.cash)+' G'}
 function track(i){state.target=i;save();refresh();shop()}
 function focusGoal(){let i=goal();if(busy)return;if(!i||state.cash<item(i)[1])return shop();if(i>12)return team();if(i>9)return show('<small>Potenziamento permanente</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p><button class="primary" onclick="buy('+i+')">Acquista · '+gear[i][1]+' G</button><button onclick="shop()">Indietro</button>');compare(i)}

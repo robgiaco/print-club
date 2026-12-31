@@ -320,3 +320,72 @@ body,.pc button,.pc{font-family:"Avenir Next","Trebuchet MS",system-ui,sans-seri
 @media(max-width:354px){.pcBrand:before,#mainGame header strong em{display:none}.pc .pcStory>small:before,.pc .pcStory>small:after{width:21px}.pc .pcStory>small{gap:5px}.pc .pcStory{padding-inline:13px}.pc .pcHead{padding-inline:12px}.pcLine{font-size:11px}}
 @media(max-height:630px){.pcProof>div{width:min(43%,30cqh)}.pcFrame canvas{height:10cqh}.pc .pcFrame{padding:3px 0 5px}.pc .pcTicket{padding:16px;gap:6px}.pc .pcTicket>p{font-size:13px}.pc .pcStory .person{font-size:13px}.pc .pcStory h1{font-size:25px}.pcLine{padding-top:7px}.pc .pcTable{margin:6px 7px 8px}.pcTable:before{inset:-7px -8px -9px}.pcSlots span{width:7cqh}.pc .pcWork{padding-inline:10px}.pc .pcScore{height:27px;font-size:18px}.pcProof small{font-size:9px}.pc .pcActions{padding-bottom:9px}.pcStory .person .portrait{width:55px;height:55px}}
 @media(prefers-reduced-motion:reduce){.pc *,.pc *:before,.pc *:after,#mainGame *,#pop *{animation:none!important;transition:none!important}.pc .pcPass{display:none}.pc .pcReveal{clip-path:none}.pc .pcFadeAway{opacity:1}#mainGame .rise{display:none}}
+
+/* Pocket progress strip. It never covers a playable tile. */
+.pcResult{gap:9px;min-height:51px;padding:1px 15px 7px}
+.pcResult .pcScore{font-size:17px;letter-spacing:0;min-width:49px;flex:none}
+.pcResult .pcRun{font-size:10px;font-weight:800;white-space:nowrap;letter-spacing:-.25px}
+.pc .pcGrowth{min-width:0;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:stretch;color:#fff4db;min-height:42px;padding:6px 9px;border-radius:10px;gap:6px;background:#102e27ad;border:1px solid #fff4d629;box-shadow:inset 0 1px #04190942}
+.pc .pcGrowth .goalLabels{display:flex;align-items:center;justify-content:space-between;gap:4px;line-height:1.04;font-size:11px;text-align:left;color:inherit;opacity:1}
+.pc .pcGrowth .goalLabels b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px}
+.pc .pcGrowth .goalLabels>span{font-size:10px;opacity:1;color:#ffda8b;font-weight:840;white-space:nowrap}
+.pcGrowth>i{display:block;position:relative;height:5px;border-radius:6px;background:#fff3ce38;overflow:hidden}
+.pcGrowth>i em{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#e58d47,#ffc454)}
+.pc .pcGrowth.pcReady{background:#ffdf9a;border-color:#ffde9e;color:#303921;box-shadow:0 2px #9f6828}
+.pc .pcGrowth.pcReady .goalLabels>span{color:#633c12}
+.pcReady>i em{background:#32765a}
+.pc .pcGrowth.pcWideGoal,.benchGoal,.pcEquipped{width:100%;flex:none;padding:11px 12px;min-height:49px;background:#20463c;color:#fff6e3;border-radius:11px}
+.pc .pcGrowth.pcWideGoal.pcReady{border:1px solid #20664f;background-color:#e1edd6;color:#1c523a;box-shadow:0 2px #a0b79a}
+.pc .pcWideGoal .goalLabels,.pc .pcWideGoal .goalLabels>span,.pc .pcEquipped{font-size:13px;font-weight:820}
+.pc .pcWideGoal.pcReady .goalLabels>span{color:#22573e}
+.pcWideGoal>i em{animation:cashRise .91s .23s var(--pcEase) backwards}
+@keyframes cashRise{from{width:var(--was)}}
+.pcTicket .pcEquipped{min-height:0}
+.pcGoods,.pcEcho,.pcToolNote,.benchNote{font-size:13px;color:#245445;font-weight:720;line-height:1.35}
+.benchNote,.pcToolNote,.benchGoal{margin:12px auto}
+.benchGoal{font-size:13px;text-align:left}
+.benchGoal .rail{margin-inline:0}
+.pc .pcDecision{padding:21px 17px;gap:12px}
+.pc .pcDecision .person{font-size:14px;line-height:1.32}
+.pc .pcDecision .person .portrait{width:62px;height:62px}
+.pc .pcDecision .pcOffers{align-items:stretch}
+.pc .pcDecision .pcOffers button{display:grid;grid-template-rows:auto minmax(2.4em,auto) auto 1fr;justify-items:center;align-items:center;align-content:stretch;min-width:0;line-height:1.18}
+.pc .pcDecision .pcOffers button b{font-size:14px;line-height:1.2;margin:auto;overflow-wrap:anywhere;letter-spacing:-.24px}
+.pc .pcDecision .pcOffers strong{font:900 19px/1.1 system-ui;margin:0;color:#204e3b;letter-spacing:-.5px}
+.pc .pcDecision .pcOffers span{font-size:12px;line-height:1.28;font-weight:650;align-self:start;color:#324032}
+.pcDecision .pcOffers canvas{max-height:min(15.7dvh,148px)}
+.pc .pcDecision .pcEcho{background:#e2ebd8;border-radius:10px;padding:8px 10px}
+.pc .pcDecision>p{font-size:12px}
+.pc .pcBox.pcEight{gap:3px}
+.pc .pcBox.pcEight span{width:11.5%}
+.pc .pcBox.pcEight span:last-child{outline:2px solid #ffdf97}
+.pc .pcFullShop{color:#ffdc95;font-size:11px}
+.pcTicket #pcsouvenir{display:block;width:min(42vw,21dvh,163px);filter:drop-shadow(0 6px 6px #513e2130)}
+.toolTicket h2{margin:7px 0}
+.toolTicket p{margin:8px 0;font-size:14px;line-height:1.32}
+.toolTicket .pcBuy{padding:14px;width:100%;font-size:15px;text-align:left}
+.toolTicket .pcBuy div{font-weight:650}
+.toolTicket .pcBuy span{font-weight:900;color:#205848}
+.toolTicket #pcNewShop{display:block;width:100%;max-height:37dvh;margin:10px auto;object-fit:contain;border-radius:12px}
+@media(max-height:700px){
+ .pcResult{min-height:45px;padding-bottom:4px}
+ .pc .pcDecision{padding:14px;gap:7px}
+ .pc .pcDecision .person,.pc .pcDecision .pcEcho{font-size:12px}
+ .pc .pcDecision .person .portrait{width:50px;height:50px}
+ .pc .pcDecision .pcOffers button{padding:5px 6px 9px;gap:4px}
+ .pc .pcDecision .pcOffers button b{font-size:13px}
+ .pc .pcDecision h1{font-size:24px}
+ .pc .pcDecision .pcOffers span,.pc .pcDecision>p{font-size:11px}
+ .pcTicket .pcDelivered #pcdone{width:12dvh}
+ .pcTicket .pcStars{font-size:27px}
+ .pc .pcTicket:has(.pcGrowth){gap:7px}
+}
+@media(max-width:365px){
+ .pcResult{gap:6px;padding-inline:12px}
+ .pc .pcGrowth:not(.pcWideGoal){padding:4px 5px}
+ .pc .pcGrowth:not(.pcWideGoal) .goalLabels{font-size:10px}
+ .pcResult .pcRun{max-width:38px;text-align:center;white-space:normal;line-height:1.18}
+ .pcResult .pcScore{font-size:15px;min-width:42px}
+ .pc .pcDecision{padding-inline:13px}
+ .pc .pcDecision .pcOffers button{padding-inline:5px}
+}

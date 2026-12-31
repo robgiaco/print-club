@@ -66,7 +66,7 @@ function previewTee(){
  $('submitArt').textContent=validDesign()?'Porta al banco →':'Abbina i due elementi richiesti'
 }
 function printDraft(){if(validDesign()){studio=false;start(0,false,asDesign())}}
-function asJob(a){return [a.title,a.layers,a.tray,0,a.fabric]}
+function asJob(a){return [a.title,a.layers,a.tray,a.productType||0,a.fabric]}
 function archive(a,score){
  let n=state.portfolio.findIndex(d=>d.title===a.title&&d.fabric===a.fabric&&d.layers===a.layers);
  if(n>=0)score=Math.max(state.portfolio.splice(n,1)[0].score,score);
@@ -98,7 +98,7 @@ function menu(page=0){
  (mine.length?'<small>Le mie edizioni · '+state.portfolio.length+'</small><div class="personal">'+mine.map((a,i)=>'<button onclick="detail('+(i+page*9)+',true)">'+pic('own'+i)+a.title+'<br>'+stars(a.score)+'</button>').join('')+'</div>'+(page?'<button onclick="menu('+(page-1)+')">Indietro</button> ':'')+(state.portfolio.length>(page+1)*9?'<button onclick="menu('+(page+1)+')">Altre edizioni</button>':''):'')+
  (ids.length?'<small>Ordini · '+ids.length+' / 28</small><div id="grid">'+ids.map(i=>'<button onclick="detail('+i+',false)">'+pic('j'+i)+jobs[i][0]+'<br>'+stars(state.stars[i])+'</button>').join('')+'</div>':(mine.length?'':'<p>Completa la prima stampa per aprire il tuo archivio.</p>'))+'<button onclick="home()">Laboratorio</button>');
  for(let i of ids){edge(jobs[i]);sample('j'+i,jobs[i])}edge(j);
- mine.forEach((a,i)=>sample('own'+i,asJob(a)))
+ mine.forEach((a,i)=>{let item=asJob(a);if(item[3])edge(item);sample('own'+i,item)});edge(j)
 }
 function detail(i,mine){
  let a=mine?asJob(state.portfolio[i]):jobs[i];

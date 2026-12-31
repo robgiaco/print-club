@@ -145,7 +145,13 @@ function artwork(n){return '<i aria-hidden="true" class="tile tile'+n+'" style="
 function posters(choice){let labels=['Cime alpine','Onde al sole','Tramonto viola'];return '<div class="posters">'+labels.slice(0,!choice&&state.keeps.includes('violet')?3:2).map((a,i)=>'<button onclick="'+(choice?'decide('+i+')':'decorate('+(i+1)+')')+'" class="'+(!choice&&state.poster===i+1?'hung':'')+'">'+artwork(i)+'<b>'+a+'</b><span>'+(choice?perks[cast[0][i+4][2]]:state.poster===i+1?'✓ Appeso':'Appendi')+'</span></button>').join('')+'</div>'}
 function meeting(i){let a=cast[i];show((doneCount()===1?'<div class="milestone">Prima consegna!</div>':'')+'<small>'+state.delivery+'</small>'+exchange(i,scripts[lv][3],firstChat[i][0],firstChat[i][1])+(i===0?posters(true):a.slice(4).map(([answer,_,perk],q)=>'<button class="store" onclick="decide('+q+')">'+answer+'<div>Al ritorno · '+perks[perk]+'</div></button>').join('')))}
 function repeatPay(i){let extra=bond(i)===1?20:0,p=deal(i)?.[2];return p==='bet'?(75+extra)+' G oppure '+(140+extra)+' G con 3 stelle':((p==='bulk'?100:p==='guide'?90:75)+extra)+' G garantiti'}
-function remember(i,q){if(state.friends[i])return;state.friends[i]={choice:q,visits:0,original:lv};if(i===0)state.poster=q+1;state.story=null;save();home();let n=nextJob();show('<small>Hai scelto · '+cast[i][4+q][0]+'</small>'+person(i,firstChat[i][q+2])+(doneCount()===1?'<p>Hai '+state.cash+' G. La ricamatrice costa 220 G. Ora scegli i telai e guida la racla.</p>':'')+'<div class="summary"><small>Riordino di '+cast[i][0]+' · '+j[0]+'</small><b>'+repeatPay(i)+'</b><div>Puoi accettarlo anche più tardi da Clienti.</div></div>'+scoreNote()+rewardLink()+'<button class="'+(canBuy()?'wide':'primary')+'" onclick="repeatOrder('+i+')">Inizia il riordino di '+cast[i][0]+'</button>'+(n>=0?'<button class="wide" onclick="resumeJob()">Nuovo ordine · '+jobs[n][0]+'</button>':'')+(doneCount()===1?sprintButton():'')+'<button class="plain" onclick="home()">Torna al laboratorio</button>')}
+function remember(i,q){
+ if(state.friends[i])return;
+ state.friends[i]={choice:q,visits:0,original:lv};if(i===0)state.poster=q+1;
+ state.story=null;save();home();
+ show('<small>'+cast[i][4+q][0]+'</small>'+person(i,firstChat[i][q+2])+
+ '<div class="benchNote">Riordino salvato in <b>Clienti</b> · '+repeatPay(i)+(deal(i)?.[2]==='guide'?' e un aiuto':'')+'</div>'+benchProgress()+onward())
+}
 let repeat=false,paid=false;
 state.runs??=0;
 
