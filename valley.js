@@ -162,7 +162,8 @@ const badgePaths=[
  '<path stroke="#213643" stroke-width="4" d="M4 20L60 5M32 12V23"/><rect x="13" y="21" width="38" height="32" rx="8" fill="#fff3ca"/><path fill="#e24f2e" d="M17 29H30V42H17ZM34 29H47V42H34Z"/>'
 ];
 function badge(i,patch=true){
- return '<svg viewBox="0 0 72 72" aria-hidden="true">'+(patch?'<circle cx="36" cy="36" r="35" fill="#163238"/><circle cx="36" cy="36" r="31.5" fill="'+stampColors[i]+'" stroke="#ffedc8" stroke-dasharray="2 2" stroke-width="3"/>':'')+'<g transform="translate(4 4)">'+badgePaths[i]+'</g></svg>'
+ let rim=patch?'<circle cx="36" cy="36" r="35.6" fill="#192f28"/><circle cx="36" cy="36" r="32" fill="'+stampColors[i]+'" stroke="#eec280" stroke-width="4"/><circle cx="36" cy="36" r="32.4" fill="none" stroke="#674727" stroke-opacity=".72" stroke-dasharray=".84 1.56" stroke-width="4.4"/><circle cx="36" cy="36" r="32.65" fill="none" stroke="#fff1cd" stroke-dasharray="1.25 1.15" stroke-dashoffset="1.34" stroke-width="3"/><circle cx="36" cy="36" r="29" fill="none" stroke="#613917" stroke-opacity=".35" stroke-width="1"/>':'';
+ return '<svg viewBox="0 0 72 72" aria-hidden="true">'+rim+'<g transform="translate(4 4)">'+badgePaths[i]+'</g></svg>'
 }
 const chip=c=>badge(c.charCodeAt(0)-97);
 const canvasTag=(id,size=360)=>'<canvas width="'+size+'" height="'+size+'" id="pc'+id+'"></canvas>';
@@ -174,9 +175,12 @@ function plot(id,sequence,shirt=false,color=null){
 }
 function pieceIcon(i,r){
  let p=shape(sheet.parts[i],r),w=(Math.max(...p.map(c=>c[0]))+1)*32,h=(Math.max(...p.map(c=>c[1]))+1)*32;
- let boxes=(color,stroke)=>p.map(([x,y])=>'<rect x="'+(x*32+2)+'" y="'+(y*32+2)+'" width="28" height="28" rx="5" fill="'+color+'" stroke="'+color+'" stroke-width="'+stroke+'"/>').join('');
+ // Join adjacent cells into a single die-cut silhouette.
+ let seam=p.flatMap(([x,y])=>[[1,0],[0,1]].filter(([u,v])=>p.some(([a,b])=>a===x+u&&b===y+v)).map(([u,v])=>'M'+(x*32+16)+' '+(y*32+16)+'l'+u*32+' '+v*32)).join(' ');
+ let squares=p.filter(([x,y])=>[[1,0],[1,1],[0,1]].every(([u,v])=>p.some(([a,b])=>a===x+u&&b===y+v)));
+ let boxes=(color,stroke)=>p.map(([x,y])=>'<rect x="'+(x*32+2.6)+'" y="'+(y*32+2.6)+'" width="26.8" height="26.8" rx="5" fill="'+color+'" stroke="'+color+'" stroke-width="'+stroke+'"/>').join('')+'<path d="'+seam+'" stroke="'+color+'" stroke-width="'+(26.8+stroke)+'"/>'+squares.map(([x,y])=>'<rect x="'+(x*32+27)+'" y="'+(y*32+27)+'" width="10" height="10" fill="'+color+'"/>').join('');
  let medoid=p.slice().sort((a,b)=>Math.hypot(a[0]*32+16-w/2,a[1]*32+16-h/2)-Math.hypot(b[0]*32+16-w/2,b[1]*32+16-h/2))[0];
- return '<svg viewBox="0 0 '+w+' '+h+'" style="aspect-ratio:'+w+'/'+h+'" aria-hidden="true">'+boxes('#fffbed',5)+boxes(stampColors[i],1)+'<g transform="translate('+medoid[0]*32+' '+medoid[1]*32+') scale(.5)">'+badgePaths[i]+'</g></svg>'
+ return '<svg viewBox="0 0 '+w+' '+h+'" style="aspect-ratio:'+w+'/'+h+'" aria-hidden="true">'+boxes('#fffbed',5)+boxes(stampColors[i],1)+p.map(([x,y])=>'<circle cx="'+(x*32+16)+'" cy="'+(y*32+16)+'" r="2" fill="#fff5dd" fill-opacity=".29"/>').join('')+'<g transform="translate('+medoid[0]*32+' '+medoid[1]*32+') scale(.5)">'+badgePaths[i]+'</g></svg>'
 }
 const C=state.valley??={scores:[],picks:[],chain:0,run:null};
 const root=$('valley');
@@ -192,7 +196,7 @@ function btn(label,action,cl='',attrs=''){
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
  return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>3.0</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>3.1</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
 }
 function showPanel(){
@@ -221,7 +225,7 @@ function setGarage(){
  say(canBuy()?aim()+' · Tocca la barra qui sotto.':n===30?'Sei collezioni consegnate · Rigioca per le stelle':n?'Ordine di '+cast[i][0]+' · consegna fra '+(5-n%5)+(n%5===4?' livello':' livelli'):'Il primo ordine di Ada · 5 livelli di fila')
 }
 function guide(){
- show('<small>Print Club 3.0</small><h2>Una valle, sei clienti</h2><p>Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>La terza vittoria consecutiva senza aiuti raddoppia la paga base. Gli obiettivi a tre stelle sono facoltativi.</p><p>Il laboratorio ti presta le macchine che ti mancano. Acquistale per ottenere un bonus nei livelli e aprire i lavori al banco.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
+ show('<small>Print Club 3.1</small><h2>Una valle, sei clienti</h2><p>Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>La terza vittoria consecutiva senza aiuti raddoppia la paga base. Gli obiettivi a tre stelle sono facoltativi.</p><p>Il laboratorio ti presta le macchine che ti mancano. Acquistale per ottenere un bonus nei livelli e aprire i lavori al banco.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
 }
 function more(){
  show('<small>Print Club · Laboratorio</small><h2>Altri giochi</h2><p>Qui trovi i lavori al banco e le sfide della versione 2.1. I guadagni valgono anche per il nuovo capitolo.</p><button class="primary" onclick="pop.close();go()">Banco libero · '+doneCount()+'/28</button>'+(doneCount()||total()?sprintButton()+'<button onclick="editor(0)">Crea una maglietta</button><button onclick="board()">Bacheca</button>':'')+'<button onclick="pop.close()">Chiudi</button>')
@@ -252,7 +256,7 @@ function openLevel(i){
  }
  sheet=L.t===2?makeSheet(sheetLayouts[L.b],L.b>=2):null;
  R=i===total()&&C.run?.index===i?C.run:createRun();
- rememberRun();render()
+ rememberRun();render();root.querySelector('.pcWork')?.classList.add('pcUnfold')
 }
 function createRun(){
  let initial=[()=>'',()=>sortLayouts[L.b].slice(),()=>sheet.parts.map(()=>null),()=>({piles:patchLayouts[L.b].slice(),bar:''})][L.t]();
@@ -309,21 +313,80 @@ function finish(){
  save();sound.hit('win');buzz(15);
  let bank=root.querySelector('.pcCash');if(bank)bank.textContent=state.cash+' G';
  let memo={n,fresh,points,reward,delivery,doubled};
- postTimer=setTimeout(()=>celebrate(memo),380)
+ postTimer=setTimeout(()=>celebrate(memo),restful()?210:[850,740,750,850][L.t])
 }
+function restful(){return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
 function celebrate(m){
  if(!L||L.index!==m.n||!active||!won)return;
  let last=L.k===4,end=m.n===29,i=L.b;
  let sub=m.fresh?('+'+m.reward+' G'+(m.doubled?' · Paga base ×2':'')+(m.delivery?' · di cui '+m.delivery+' per la consegna':'') ):'Miglior risultato · '+stars(C.scores[m.n]);
  let label=L.t===0?'Stampa riuscita!':L.t===1?'Colori pronti!':L.t===2?'Taglio perfetto!':'Set completi!';
- let result='<div class="pcWin" role="status"><div class="pcTicket">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(i)+canvasTag('done',420)+'</div><small>'+cast[i][0]+' · '+cast[i][1]+'</small>':L.t===0?canvasTag('done',420):'')+'<div class="pcStars">'+stars(m.points)+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':'Ordine consegnato!'):label)+'</h2>'+
+ let result='<div class="pcWin" role="status"><div class="pcTicket">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(i)+canvasTag('done',420)+'</div><small>'+cast[i][0]+' · '+cast[i][1]+'</small>':L.t===0?canvasTag('done',420):'')+'<div class="pcStars" aria-label="'+m.points+' stelle">'+[1,2,3].map(n=>'<i class="'+(n<=m.points?'goldStar':'')+'">'+(n<=m.points?'★':'☆')+'</i>').join('')+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':'Ordine consegnato!'):label)+'</h2>'+
  (last&&m.fresh?'<p>«'+chapters[i][4]+'»</p>':'')+
  '<b>'+sub+'</b>'+(last&&m.fresh?'<p>'+(end?'30/30 livelli · '+medals()+' stelle su 90':aim())+(m.n%10===9?' · Hai un regalo da aprire!':'')+'</p>':'')+
- (last||!m.fresh?btn(!m.fresh||end?'Mappa dei livelli':'Prossimo cliente →',!m.fresh||end?'map':'next','pcMain')+btn('Laboratorio · '+state.cash+' G','exit','pcPlain'):'')+'</div></div>';
+ (last||!m.fresh?btn(!m.fresh||end?'Mappa dei livelli':'Prossimo cliente →',!m.fresh||end?'map':'next','pcMain')+btn('Laboratorio · '+state.cash+' G','exit','pcPlain'):btn('Tocca per continuare','continue','pcForward'))+'</div></div>';
  root.insertAdjacentHTML('beforeend',result);if(L.t===0)plot('done',L.layers,true);
- if(!last&&m.fresh)postTimer=setTimeout(next,1120)
+ if(!last&&m.fresh){
+  let curtain=root.querySelector('.pcWin');
+  if(curtain?.dataset)curtain.dataset.act='continue';
+  postTimer=setTimeout(()=>{if(!L||!won||!active)return;
+   if(!restful())curtain?.classList.add('pcFadeAway');
+   turnTimer=setTimeout(next,restful()?0:320)
+  },L.t===0?2590:2160)
+ }
 }
 
+// Animate just the affected item. Input and the saved board are never held up by an effect.
+function moveArt(el,frames,duration,delay=0){
+ if(restful()||!el?.animate)return;
+ return el.animate(frames,{duration,delay,easing:'cubic-bezier(.22,.69,.25,1)',fill:'backwards'})
+}
+function landPiece(i){
+ let el=root.querySelector('[data-glue="'+i+'"]');
+ moveArt(el,[{opacity:.55,transform:'translateY(-7px) scale(1.05) rotate(-2deg)',filter:'drop-shadow(0 6px 6px #633f215a)'},{opacity:1,transform:'scale(.985)',offset:.74},{transform:'scale(1)'}],460)
+}
+function inkFlow(from,to,n,c){
+ if(restful())return;
+ let jars=root.querySelectorAll('.pcGlass'),src=jars[from],dst=jars[to];
+ if(!src?.animate||!dst)return;
+ let a=src.getBoundingClientRect(),b=dst.getBoundingClientRect(),dx=a.x-b.x,dy=a.y-b.y;
+ let srcSide=dx<0?1:-1,level=R.s[to].length;
+ let originX=a.left+a.width*(srcSide===1?.7:.3),originY=a.top+2;
+ let landingX=b.left+b.width*.5,landingY=b.top+b.height*(1-level*.25)+9;
+ let lift=Math.min(46,Math.abs(dx)*.17+24),distX=originX-landingX,distY=originY-landingY;
+ let color=jarColors[c];
+ moveArt(src,[{transform:'translateY(-9px) rotate(0)'},{transform:'translateY(-13px) rotate('+srcSide*9+'deg)',offset:.34},{transform:'none'}],465);
+ let drop=document.createElement('span');drop.className='pcDrip';drop.style.cssText='left:'+landingX+'px;top:'+landingY+'px;background:'+color;root.appendChild(drop);
+ let frames=Array.from({length:13},(_,i)=>{
+  let t=i/12,fall=1-t,sz=(i===0||i===12)?.32:1;
+  return {transform:'translate('+distX*fall+'px,'+(distY*fall-4*lift*t*fall)+'px) scale('+sz+')',opacity:i===12?0:1}
+ });
+ let anim=moveArt(drop,frames,460);
+ if(anim)anim.onfinish=()=>drop.remove();else drop.remove();
+ for(let i=0;i<n;i++)moveArt(dst.children[level-n+i],[{transform:'scaleY(.04)',opacity:.15},{transform:'scaleY(1.04)',opacity:1,offset:.78},{transform:'scaleY(1)'}],360,175+i*48);
+ moveArt(dst,[{transform:'scaleY(1)'},{transform:'scaleY(.974)',offset:.62},{transform:'scaleY(1)'}],450,160)
+}
+function stitchToTray(i,old,letter){
+ let pile=root.querySelectorAll('.pcPile')[i],slots=root.querySelectorAll('.pcBox span');
+ if(restful()||!pile?.animate||!slots.length)return;
+ let match=R.s.bar.length<old.length,idx=match?old.indexOf(letter):R.s.bar.lastIndexOf(letter);
+ let dest=slots[idx],a=pile.getBoundingClientRect(),b=dest.getBoundingClientRect();
+ let dx=a.left+a.width/2-b.left-b.width/2,dy=a.top+a.height/2-b.top-b.height/2;
+ let swatch=document.createElement('div');swatch.className='pcFlying';swatch.innerHTML=chip(letter);
+ swatch.style.cssText='left:'+b.left+'px;top:'+b.top+'px;width:'+b.width+'px';root.appendChild(swatch);
+ let anim=moveArt(swatch,[{transform:'translate('+dx+'px,'+dy+'px) scale('+a.width/b.width*.9+') rotate(-8deg)'},{transform:'translate('+(dx*.58)+'px,'+(dy*.69-16)+'px) scale(1.6) rotate(7deg)',offset:.35},{transform:'translate(0,0) scale(1)'}],445);
+ if(anim)anim.onfinish=()=>swatch.remove();
+ if(!match)moveArt(dest.querySelector('svg'),[{opacity:0},{opacity:1}],85,380);
+ else{
+  for(let x=0;x<3;x++){
+   let f=document.createElement('div');f.className='pcFlying';f.innerHTML=chip(letter);
+   f.style.cssText='left:'+(b.left+(x-1)*11)+'px;top:'+b.top+'px;width:'+b.width+'px';root.appendChild(f);
+   let fade=moveArt(f,[{transform:'scale(.25)',opacity:0},{transform:'translateY(-10px) scale(1.15)',opacity:1,offset:.35},{transform:'translate('+(x-1)*23+'px,-48px) rotate('+(x-1)*18+'deg) scale(.8)',opacity:0}],440,320);
+   if(fade)fade.onfinish=()=>f.remove()
+  }
+ }
+ moveArt(pile.querySelector('.pcTop'),[{transform:'translateY(-13%) scale(.94)'},{transform:'translateY(8%) scale(1)'}],390)
+}
 const jarColors={a:'#e55435',b:'#1e708a',c:'#f9ba32',d:'#459b61',e:'#915c9c',f:'#2c3457'};
 const jarGlyph={a:'●',b:'≈',c:'✦',d:'▲',e:'◆',f:'☾'};
 const jarName={a:'Rosso',b:'Blu',c:'Giallo',d:'Verde',e:'Viola',f:'Notte'};
@@ -339,7 +402,7 @@ function promptText(){
 function meterLine(){
  let t=L.t,s=R.s,bar='';
  if(!t)bar=s.length+' / '+L.layers.length+' telai';
- if(t===1)bar=R.hist.length+' travasi · minimo '+R.par;
+ if(t===1)bar=R.hist.length+(R.hist.length===1?' travaso':' travasi')+' · minimo '+R.par;
  if(t===2)bar=s.filter(Boolean).length+' / '+s.length+' adesivi';
  if(t===3)bar=(patchLayouts[L.b].join('').length-s.piles.join('').length-s.bar.length)/3+' / '+(patchLayouts[L.b].join('').length/3)+' terne';
  return bar
@@ -351,7 +414,7 @@ function rackView(){
   return btn(canvasTag('ink'+i,200)+'<span>'+inks[id].name+'</span>'+(at<0?'':'<b>'+(at+1)+'</b>'),'ink:'+id,'pcFrame'+('iurow'.includes(id)?' pcPale':'')+(at>=0?' printed':'')+flagged(id),at>=0||R.s.length===L.layers.length?'disabled':'')
  }).join('');
  let slots=Array.from(L.layers,(_,i)=>'<span class="'+(R.s[i]?('iurow'.includes(R.s[i])?'pcFull pcPale':'pcFull'):'')+'">'+(R.s[i]?canvasTag('slot'+i,100):i+1)+'</span>').join('');
- return '<div class="pcProof"><div><small>Campione</small>'+canvasTag('goal')+'</div><div class="pcActual"><small>La tua stampa</small><div class="pcPrintArea">'+canvasTag('proof')+(stamp?'<div class="pcPass"></div>':'')+'</div></div></div><div class="pcSlots">'+slots+'</div><div class="pcFrames" style="--cols:'+Math.ceil(L.rack.length/2)+'">'+items+'</div>'
+ return '<div class="pcProof"><div><small>Campione</small><div class="pcSample">'+canvasTag('goal')+'</div></div><div class="pcActual"><small>La tua stampa</small><div class="pcPrintArea">'+canvasTag('proof')+(stamp?'<div class="pcReveal">'+canvasTag('newInk')+'</div><div class="pcPass" style="--pcInk:'+inks[stamp].v+'"></div>':'')+'</div></div></div><div class="pcSlots">'+slots+'</div><div class="pcFrames" style="--cols:'+Math.ceil(L.rack.length/2)+'">'+items+'</div>'
 }
 function jarView(){
  return '<div class="pcJars" style="--per:'+Math.ceil(R.s.length/2)+'">'+R.s.map((s,i)=>{
@@ -372,7 +435,7 @@ function sheetView(){
  let laid=R.s.map((q,i)=>{
   if(!q)return '';
   let p=shape(sheet.parts[i],q.r),w=Math.max(...p.map(c=>c[0]))+1,h=Math.max(...p.map(c=>c[1]))+1;
-  return '<div class="pcGlued" style="top:'+100*q.y/sheet.h+'%;left:'+100*q.x/sheet.w+'%;width:'+100*w/sheet.w+'%;height:'+100*h/sheet.h+'%">'+pieceIcon(i,q.r)+'</div>'
+  return '<div class="pcGlued" data-glue="'+i+'" style="top:'+100*q.y/sheet.h+'%;left:'+100*q.x/sheet.w+'%;width:'+100*w/sheet.w+'%;height:'+100*h/sheet.h+'%">'+pieceIcon(i,q.r)+'</div>'
  }).join('');
  let bench=R.s.map((q,i)=>btn(q?'✓':pieceIcon(i,R.twists[i]),'piece:'+i,'pcPiece'+(sel3===i?' pcSelect':'')+flagged(i),'aria-label="Adesivo '+badgeName[i]+'" '+(q?'disabled':''))).join('');
  return '<div class="pcBoard" id="pcBoard" style="--w:'+sheet.w+';--h:'+sheet.h+'">'+grid+laid+'</div><div class="pcPieces '+(sheet.parts.length>5?'pcDouble':'')+'" style="--per:'+(sheet.parts.length>5?Math.ceil(sheet.parts.length/2):sheet.parts.length)+'">'+bench+'</div>'
@@ -387,7 +450,7 @@ function render(){
  '<div class="pcActions">'+btn(icon('undo')+'Annulla','back','',''+(!R.hist.length?'disabled':''))+btn(icon('restart')+'Riprova','reset')+btn(icon('hint')+'Indizio'+(R.help<freeClues()?' gratis':score()>1?' −1★':''),'hint','pcYellow')+'</div>'+
  (R.failed?'<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato i sette posti. Riprova o annulla l’ultima mossa.</p>'+btn('Riprova subito','reset','pcMain')+btn('Annulla la mossa','back','pcPlain')+btn('Mappa','map','pcPlain')+'</div></div>':''),'pcLevel');
  if(L.t===0){
-  plot('goal',L.layers);plot('proof',R.s);
+  plot('goal',L.layers);plot('proof',stamp?R.s.slice(0,-1):R.s);if(stamp){plot('newInk',stamp);$('pcslot'+(R.s.length-1))?.classList.add('justSet')}
   [...L.rack].forEach((id,i)=>plot('ink'+i,id));[...R.s].forEach((id,i)=>plot('slot'+i,id));
   stamp=null
  }
@@ -401,15 +464,17 @@ function jar(i){
  if(sel3===i){sel3=-1;return render()}
  if(sel3<0){
   if(!R.s[i])return status('Prima scegli il barattolo da versare.');
-  sel3=i;return render()
+  sel3=i;render();moveArt(root.querySelector('.pcPour'),[{transform:'translateY(0)'},{transform:'translateY(-9px)'}],285);return
  }
  let a=pour(R.s,sel3,i);
  if(!a){sel3=R.s[i]?i:-1;note='Puoi versare solo nel vuoto o sullo stesso colore.';return render()}
- commit(a,'drop')
+ let src=sel3,n=a[i].length-R.s[i].length;
+ commit(a,'drop');inkFlow(src,i,n,a[i].slice(-1))
 }
 function take(i){
  let s=patchPick(R.s,i);if(!s)return;
- commit(s,s.bar.length<R.s.bar.length?'gift':'sew')
+ let old=R.s.bar,letter=R.s.piles[i].slice(-1);
+ commit(s,s.bar.length<old.length?'gift':'sew');stitchToTray(i,old,letter)
 }
 function selectPiece(i){
  if(R.s[i])return;
@@ -418,7 +483,7 @@ function selectPiece(i){
  sel3=i;rememberRun();render()
 }
 function place(i,z){
- let s=R.s.slice();s[i]=z;commit(s,'cut')
+ let s=R.s.slice();s[i]=z;commit(s,'cut');landPiece(i)
 }
 function cell(k){
  let old=R.s.findIndex(p=>p?.cells.includes(k));
@@ -474,6 +539,7 @@ function rules(){
  show('<small>Livello '+(L.index+1)+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p><p>Per tre stelle hai '+n+' correzioni gratuite.'+(L.t===1?' Ogni travaso oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella.</p><p>Tre vittorie di fila senza indizi raddoppiano la paga base della terza.</p><button class="primary" onclick="pop.close()">Continua</button>')
 }
 function act(action){
+ if(action==='continue'&&won&&L&&R&&L.index===total()-1&&L.k!==4){clearTimers();return next()}
  let [key,idx]=action.split(':'),i=Number(idx);
  if(key==='exit')return exit();
  if(key==='map')return map();
@@ -493,7 +559,7 @@ function act(action){
  else if(key==='rules')rules()
 }
 root.addEventListener('click',e=>{
- let button=e.target.closest('button[data-act]');
+ let button=e.target.closest('[data-act]');
  if(!button||button.disabled)return;
  act(button.dataset.act)
 });

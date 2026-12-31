@@ -144,9 +144,9 @@ function finishRoom(){state.labName=cleanName($('labTitle').value);save();home()
 // Low-frequency animation stops behind dialogs and when the page is hidden.
 function idleLab(){
  if(studio&&!Route.active()&&!pop.open&&!busy&&!document.hidden&&!$('audioPanel').open){
-  clock=performance.now()/1000;draw()
+  clock=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:performance.now()/1500;draw()
  }
- setTimeout(idleLab,112)
+ setTimeout(idleLab,96)
 }
 function animateShop({g,nx,ny,cube,pot,bar,shadow,pt,gold,dark,paper}){
  let x=nx*.5+Math.sin(clock*.51)*nx*.24,y=ny-3,dir=Math.cos(clock*.51)>0?1:-1;
