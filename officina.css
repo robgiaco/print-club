@@ -86,3 +86,6 @@ dialog.tour50{border:none;background:none;position:fixed;inset:0;width:100vw;hei
 @media(max-height:700px){.pc.pcLevel #pcTip.pcAdvice{font-size:14px;min-height:42px;padding:6px 9px;margin:3px 6px}.game50{gap:7px}.game50 .plate50 svg{height:13dvh}.pc .pcTicket{gap:6px}.pc .pcTicket .result50{width:20dvh}}
 @media(max-width:395px){#mainGame.bnLab header strong,.pc .pcBar .pcBrand{font-size:14px}#mainGame.bnLab #tray button.unit50{flex-basis:52%;font-size:12px}#mainGame.bnLab #tray .unit50 svg{width:28px}.pc .pcBar .pcCash{font-size:11px}#mainGame.bnLab header strong em{display:none}}
 @media(max-width:350px){.pc .pcBrand:before,#mainGame.bnLab header strong:before{display:none}#mainGame.bnLab #tray button.unit50{flex-basis:64%}}
+
+.game50 .plate50 svg{display:block;margin:auto}.game50 #status50{text-align:center}.game50 #trigger50{user-select:none;-webkit-user-select:none}.pc.timing50 .game50{padding-block:10px}.pc.timing50 .game50 .plate50{margin-inline:auto}.pc.timing50 .game50:has(.dial50) .plate50 svg{height:min(14dvh,108px)}
+@media (max-height:640px){.pc.timing50 .game50{gap:5px}.pc.timing50 .game50:has(.dial50) .plate50 svg{height:9dvh}.pc.timing50 .game50 h2{font-size:23px}.pc.timing50 .game50 p{font-size:14px}.pc.timing50 .dial50{width:20dvh;margin:6px auto}.pc.timing50 .game50 button.primary{min-height:48px}}

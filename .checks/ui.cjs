@@ -59,8 +59,8 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
   for(let m=0;m<10;m++){
    let b=bh[m];b.stars=[];b.choices=[];delete b.run;
    for(let n=0;n<100;n++){
-    if(n%5===0)b.choices.push(n%2);
-    Officina.play(m,n);if(!l||l.m!==m||l.n!==n)throw Error('machine '+m+' '+n);
+    if(n%5===0){ Officina.play(m,n);let qs=pop.querySelectorAll('.answer50');if(!pop.open||qs.length!==2||pop.textContent.includes('undefined'))throw Error('choice '+m+' '+n); qs[n%2].click(); }
+    if(n%5!==0)Officina.play(m,n);if(!l||l.m!==m||l.n!==n)throw Error('machine '+m+' '+n);
     while(pop.open&&pop.querySelector('.explain50 button'))pop.querySelector('.explain50 button').click();
     if(l.t>=0&&(!$('pcTip')||!$('pcTip').textContent))throw Error('tip '+n);
     if(l.t<0&&!$('trigger50'))throw Error('timing '+m+' '+n);
