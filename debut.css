@@ -33,3 +33,13 @@ html[lang=en] #mainGame #labActions .bnShortcuts button{padding-inline:3px}
 #firstStyle44{display:flex;gap:7px;align-items:center;justify-content:center;min-height:44px}
 #firstStyle44 svg{height:20px;width:20px}
 .pc #firstStyle44+.pcForward{min-height:44px;margin:5px 0 0;background:#f2bd55;box-shadow:0 3px #ab7136;border-radius:12px;color:#213629;font:850 15px/1.2 system-ui;text-decoration:none}
+
+.makers45{display:flex;align-items:center;gap:14px;background:#1a3b30;color:#fff4d3;border-radius:16px;padding:13px 15px}
+.makers45 img{width:24%;border:3px solid #fff3cc;transform:rotate(-3deg);box-shadow:0 3px 8px #0817198a}
+.makers45 small,.names45 dt{letter-spacing:.1em;text-transform:uppercase;font:800 11px/1.35 system-ui;color:#926226}
+.makers45 small{color:#ffd47d;opacity:1}
+#desk44 .makers45 h3{margin:4px 0;font:700 clamp(19px,5.4vw,25px)/1.08 Georgia,serif}
+.names45{border-block:1px dashed #cbbf9d;padding:12px 0 0;margin:12px 0}
+.names45 dd{margin:1px 0 12px;font-size:16px;font-weight:760}
+#desk44 .sign45{font:italic 600 18px/1.32 Georgia,serif;color:#265241}
+#desk44 .thanks45{font-size:12px}

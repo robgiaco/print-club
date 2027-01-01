@@ -87,8 +87,6 @@ Object.assign(words44,{
 "Anteprima ·":"Preview ·",
 "Dolomiti · 05:47":"Dolomites · 05:47",
 "La prima alba":"First light",
-"Con gli ultimi risparmi hai comprato una pressa usata. Sul banco ci sono due chiavi.":"You spent your last savings on a used press. Two keys lie on the bench.",
-"Una è tua. L’altra è per chi, un giorno, lavorerà con te.":"One is yours. The other is for someone who’ll work with you one day.",
 "Scegli il simbolo":"Choose your emblem",
 "Prova il primo giorno in squadra →":"Try your first day as a team →",
 "Rientra in laboratorio ↑":"Back to work ↑",

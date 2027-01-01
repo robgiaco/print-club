@@ -586,9 +586,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn(tr('Torna al gioco'),'home','exit')+tr('<div class="pcBrand">PRINT <span>CLUB</span><em>4.4</em></div><b class="pcCash">Prova</b>')+svgBtn(tr('Musica ed effetti'),'audio')+'</div>';
+ if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn(tr('Torna al gioco'),'home','exit')+tr('<div class="pcBrand">PRINT <span>CLUB</span><em>4.5</em></div><b class="pcCash">Prova</b>')+svgBtn(tr('Musica ed effetti'),'audio')+'</div>';
  return '<div class="pcBar">'+svgBtn(tr('Laboratorio'),'home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>4.4</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>4.5</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn(tr('Musica ed effetti'),'audio')+(map?'':svgBtn(tr('Mappa dei livelli'),'map'))+'</div>'
 }
 function showPanel(){
@@ -957,7 +957,7 @@ function celebrate(m){
  (last&&m.fresh?'<p>«'+earned+'»</p>':'')+
  '<b>'+sub+'</b>'+(L.t===0&&has(17)&&m.points===3?'<div class="pcGoldNote">'+(gilt()===editions?tr('Collezione d’oro completa!'):tr('Edizione in oro · ')+gilt()+'/'+editions)+'</div>':'')+(piece?'<span class="pcGoods">'+goods.map(a=>types[a.productType]).join(' · ')+tr(' in Creazioni</span>'):'')+
  (end&&m.fresh?tr('<p>90 livelli completati · ')+medals()+'/270 ★</p>':'')+Crew.receipt(m.crewReport)+received+(last&&m.fresh&&i>0?'<div class="mailRow">'+Post.link(i-1,'inTicket')+(end?Post.link(i,'inTicket'):'<div id="storyPrompt">'+Stories.prompt()+'</div>')+'</div>':'')+growth+
- (m.n===0&&m.fresh&&!state.labName&&!Cue.done('style')?btn(Cue.roller+bi('Firma il garage · Gratis','Make it yours · Free'),'firstStyle','pcHang pcCue','id="firstStyle44"'):'')+
+ (m.n===0&&m.fresh&&!state.labName&&!Cue.done('style')?btn(Cue.roller+bi('Personalizza il laboratorio · Gratis','Customise your workshop · Free'),'firstStyle','pcHang pcCue','id="firstStyle44"'):'')+
  (frameIt?btn(Cue.roller+tr('Prova questa stampa sulla parete · Gratis'),'hang','pcHang pcCue','id="hangOrder"'):last&&m.fresh?Room.goalNote():'')+
  (party?btn(tr('Scegli il plotter · ')+item(2)[1]+' G →','equipment:2','pcMain'):last||!m.fresh?btn(!m.fresh||end?tr('Mappa dei livelli'):chapterDone?tr('Parti per ')+(i===5?tr('il Garda'):tr('la neve'))+' →':tr('Continua con ')+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn(tr('Avanti · ')+((m.n+1)%10===9?tr('Grande commessa'):names[codes[m.n+1]])+' →','continue','pcForward'))+'</div></div>';
  root.insertAdjacentHTML('beforeend',result);Post.fill(root);

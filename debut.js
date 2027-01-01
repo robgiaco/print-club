@@ -72,12 +72,15 @@ const Desk=(()=>{
    line('motion',bi('Riduci movimento','Reduce motion'),yesno(Vault.quiet()))+
    line(3,bi('Partita e backup','Game and backups'))+line(1,bi('Guida e assistenza','Help and support'))+
    page('privacy','Privacy')+line(2,bi('Riconoscimenti','Credits'));
-  if(n===1)p='<p>'+bi('Rispondi ad Ada e stampa la sua prima maglietta. Tocca le stelle per vedere le regole del livello.','Reply to Ada and print her first T-shirt. Tap the stars to see the rules for each level.')+'</p><p>'+
+  if(n===1)p='<p>'+bi('Nel garage puoi provare i telai. Quando apri ai clienti, rispondi ad Ada e stampa la sua prima maglietta. Tocca le stelle per vedere le regole del livello.','Practise with the screens in your garage. Once you open for business, reply to Ada and print her first T-shirt. Tap the stars for the rules.')+'</p><p>'+
    bi('I livelli ti fanno guadagnare crediti. Con la ricamatrice puoi realizzare patch. Dal capannone puoi assumere la tua squadra.','Levels earn you credits. Get the embroidery machine to make patches. Hire your team once you reach the warehouse.')+'</p><p>'+
    bi('In Personalizza puoi cambiare gratis nome, simbolo, pareti e pavimento. Cerca l’aquila tra le stampe.','In Customise, change your name, emblem, walls and floor for free. Look for the eagle among the prints.')+'</p>'+
-   page('support',bi('Assistenza','Support'))+line('report',bi('Copia dati tecnici','Copy diagnostics'),'⧉');
-  if(n===2)p='<img class="credit44" src="./eagle.webp" alt=""><p><b>Print Club · 4.4</b></p><p>'+bi('Un piccolo laboratorio tra le Dolomiti. Dedicato a chi ha iniziato con una macchina usata e un banco da lavoro.','A small workshop in the Dolomites. For everyone who started with a second-hand press and a workbench.')+'</p><p>'+
-   bi('Progetto indipendente · Print Club<br>Sviluppo e illustrazioni con il supporto di strumenti di IA.','An independent Print Club project<br>Development and illustrations assisted by AI tools.')+'</p>'+page('support',bi('Assistenza','Support'));
+   '<a class="line44" href="mailto:golden@gldn.it">golden@gldn.it <b>↗</b></a>'+page('support',bi('Assistenza','Support'))+line('report',bi('Copia dati tecnici','Copy diagnostics'),'⧉');
+  if(n===2)p='<div class="makers45"><img src="./eagle.webp" alt=""><div><small>'+bi('Le origini','Our roots')+'</small><h3>Luigino Giacomolli</h3></div></div>'+
+   '<p>'+bi('Nel 1973 Luigino Giacomolli ha dato vita a Golden Screen. In quel laboratorio è cominciata anche la storia che oggi giochi in Print Club.','In 1973, Luigino Giacomolli started Golden Screen. The story you play in Print Club began in that workshop.')+'</p>'+
+   '<dl class="names45"><dt>'+bi('Idea','Concept')+'</dt><dd>Roberto Giacomolli</dd><dt>'+bi('Direzione creativa','Creative direction')+'</dt><dd>Roberto Giacomolli<br>Martina Mittempergher</dd></dl>'+
+   '<p class="thanks45">'+bi('Sviluppo e illustrazioni con il supporto di strumenti di IA.','Development and illustrations assisted by AI tools.')+'</p>'+
+   '<p class="sign45" lang="it">Ideato da Roberto Giacomolli, Born in the Dolomites.</p>'+page('support',bi('Contatti e assistenza','Contact and support'));
   if(n===3){
    let note={offline:bi('Il browser non riesce a salvare. Esporta la partita prima di uscire.','Your browser cannot save. Export your game before leaving.'),stale:bi('La partita è cambiata in un’altra finestra. Riapri il gioco.','Your game changed in another tab. Reopen the game.'),broken:bi('Il salvataggio non è leggibile. Importa una copia oppure azzera la partita.','Cannot read the save. Import a backup or reset your game.'),recovered:bi('Abbiamo recuperato la copia precedente.','Your previous save has been recovered.')}[Vault.status()];
    if(Vault.preview())p='<p>'+bi('Prova separata. I progressi qui sono temporanei. La tua partita è al sicuro.','Separate preview. Progress here is temporary. Your saved game is safe.')+'</p>';
@@ -89,7 +92,7 @@ const Desk=(()=>{
   if(n===4&&pending)p='<p>'+bi('Sostituire la partita attuale con questa copia?','Replace your current game with this backup?')+'</p><h3>'+(cleanName(pending.labName)||'Print Club')+'</h3><p>'+(pending.valley?.scores?.length||0)+bi(' livelli completati',' levels completed')+' · '+pending.cash+' G</p>'+line('restore',bi('Conferma ripristino','Confirm restore'))+line(3,bi('Annulla','Cancel'));
   if(n===5)p='<p>'+bi('Verranno eliminati tutti i progressi e la copia precedente da questo browser. Scrivi RESET per confermare.','This removes all progress and the previous save from this browser. Type RESET to confirm.')+'</p><input type="text" maxlength="5" autocomplete="off" placeholder="RESET" aria-label="RESET" id="erase44">'+line('erase',bi('Elimina partita','Delete game'))+line(3,bi('Annulla','Cancel'));
   if(n===6)p='<p>'+bi('Il gioco si riaprirà nella lingua scelta. I progressi salvati restano.','The game will restart in your chosen language. Saved progress is kept.')+'</p>'+line('it','Italiano',English?'':'✓')+line('en','English',English?'✓':'');
-  d.innerHTML='<div class="top44"><small>PRINT CLUB · 4.4</small><button data-id="'+(n?n===4||n===5?3:0:'close')+'">'+(n?bi('Indietro','Back'):bi('Chiudi','Close'))+'</button></div><h2 id="title44">'+titles[n]+'</h2>'+p+'<div role="status" id="notice44"></div>';
+  d.innerHTML='<div class="top44"><small>PRINT CLUB · 4.5</small><button data-id="'+(n?n===4||n===5?3:0:'close')+'">'+(n?bi('Indietro','Back'):bi('Chiudi','Close'))+'</button></div><h2 id="title44">'+titles[n]+'</h2>'+p+'<div role="status" id="notice44"></div>';
   d.setAttribute('aria-labelledby','title44');d.setAttribute('data-mute','');
   d.oncancel=e=>{e.preventDefault();if(!screen)close();else open(screen===4||screen===5?3:0)};
   d.onclick=async e=>{
@@ -113,7 +116,7 @@ const Desk=(()=>{
     open();d.querySelector('[data-id="'+id+'"]').focus();return
    }
    if(id==='report'){
-    const report=['Print Club 4.4',document.documentElement.lang,innerWidth+' × '+innerHeight,'Level '+Math.min(Route.total()+1,90),'Site '+stage()].join(' · ');
+    const report=['Print Club 4.5',document.documentElement.lang,innerWidth+' × '+innerHeight,'Level '+Math.min(Route.total()+1,90),'Site '+stage()].join(' · ');
     try{await navigator.clipboard.writeText(report);notice(bi('Dati copiati. Nessun invio automatico.','Copied. Nothing was sent.'))}catch{notice(report)}return
    }
    if(Vault.preview())return;

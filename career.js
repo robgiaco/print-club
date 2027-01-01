@@ -81,7 +81,7 @@ state.stars[lv]=Math.max(old,score);let projectPay=!old?Crew.work(score,false,st
 let title='★'.repeat(score)+'☆'.repeat(3-score),desc=j[0]+' · '+(gain?'+'+gain+' G':tr('Già in Creazioni'))+(extras?' · bonus '+extras+tr(' G incluso'):'')+(love?' · +'+love+' ♥':'')+(use?tr(' · Pass usato'):'')+(repeat&&bond(who)===1?tr(' · inclusi 20 G di fiducia'):'')+(!old&&staff(1)?tr(' · 25 G da Teo inclusi'):'');
 if(state.story>=10){state.delivery=title+' · '+desc;save();branch();return Finish.legacy(score)}if(state.story!==null)show(person(who,scripts[lv][3])+'<small>'+desc+'</small><h2>'+title+'</h2>'+pic('won')+'<button class="primary" onclick="branch()">'+events[state.story][0]+tr(' ti scrive →</button>'));else receipt(title,desc);
 if(state.story!==null)sample('won');Finish.legacy(score);buzz([22,32,28])}
-pop.oncancel=e=>{if(teamDemo&&!Route.active()){e.preventDefault();return Crew.exitDemo()}if(runCash){e.preventDefault();return bankRun()}if(lessonOpen){e.preventDefault();return backToWork()}if(pop.innerHTML.includes('class="cover"')){e.preventDefault();return liftDoor()}if(state.story!==null||needsReply())e.preventDefault();else if(pop.innerHTML.includes('briefArt'))acceptBrief()};
+pop.oncancel=e=>{if(teamDemo&&!Route.active()){e.preventDefault();return Crew.exitDemo()}if(runCash){e.preventDefault();return bankRun()}if(lessonOpen){e.preventDefault();return backToWork()}if(pop.innerHTML.includes('class="cover"')){e.preventDefault();if($('keyOptions'))Imprint.chapter(false);else if(state.intro){Imprint.applyLogo();home()}return}if(state.story!==null||needsReply())e.preventDefault();else if(pop.innerHTML.includes('briefArt'))acceptBrief()};
 function employ(i){if(!Route.active()&&Crew.hire(i)){home();Crew.welcome(i)}}
 function decorate(i){state.poster=i;save();home()}
 function team(fromShop=false){Crew.panel(fromShop?'shop':'lab')}
@@ -180,7 +180,7 @@ function cleanName(s){return String(s||'').replace(/[^a-zA-Z0-9 À-ÖØ-öø-ÿ.
 function customize(){if(!busy)Room.open()}
 // Low-frequency animation stops behind dialogs and when the page is hidden.
 function idleLab(){
- if(studio&&!Route.active()&&!pop.open&&!$('premiere').open&&!$('roomEditor').open&&!$('pressRoom').open&&!busy&&!document.hidden&&!$('audioPanel').open){
+ if(studio&&!Route.active()&&!$('day45').open&&!pop.open&&!$('premiere').open&&!$('roomEditor').open&&!$('pressRoom').open&&!busy&&!document.hidden&&!$('audioPanel').open){
   clock=Vault.quiet()?0:performance.now()/1500;draw()
  }
  setTimeout(idleLab,96)

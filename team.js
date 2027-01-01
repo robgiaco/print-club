@@ -87,10 +87,10 @@ const Crew=(()=>{
  function welcome(i){
   const name=people[i][0],inLevel=Route.active();
   const first=state.team.length===1;
-  const words=i?(first?tr('«Una chiave tutta mia? Allora domattina apro io. Tu prepara i campioni, ho già un cliente in mente.»'):tr('«Ho già un contatto. Mia prepara i bozzetti e io porto il caffè. Tre tazze, finalmente!»')):
-    (first?tr('«È per me? Allora domani arrivo prima. Voglio provare un colore che ho visto all’alba.»'):tr('«Ho portato una scatola di colori. Teo dice che ci manca solo lo spazio per tenerli!»'));
+  const words=i?(first?tr('«Una chiave tutta mia? Allora domattina apro io. Tu prepara i campioni, ho già un cliente in mente.»'):bi('«La terza chiave! Mia porta i bozzetti, io porto il caffè. Tre tazze, finalmente!»','“The third key! Mia brings the sketches, I’ll bring coffee. Three cups at last!”')):
+    (first?tr('«È per me? Allora domani arrivo prima. Voglio provare un colore che ho visto all’alba.»'):bi('«Con la mia fanno tre chiavi. Teo mi ha già fatto spazio sul banco per i colori!»','“That makes three keys. Teo’s already made room for my inks on the bench!”'));
   sound.hit('ring');
-  show('<section class="crewHello crewMember'+i+'"><small>'+(first?tr('La seconda chiave'):tr('La squadra al completo'))+' · '+people[i][1]+'</small><div class="keyPortrait">'+face(i)+Imprint.keys(Imprint.index())+'</div>'+
+  show('<section class="crewHello crewMember'+i+'"><small>'+(first?tr('La seconda chiave'):bi('Una nuova copia della chiave','Another key for the team'))+' · '+people[i][1]+'</small><div class="keyPortrait">'+face(i)+Imprint.keys(Imprint.index())+'</div>'+
    tr('<h2>Una chiave per ')+name+'</h2><p>'+words+'</p>'+
    '<div class="crewPromise">'+(teamDemo?(i?tr('Parti da 2/3. Fai tre stelle per vedere il bonus.'):tr('Prova “Indizio” e annulla una mossa.')): (i?tr('Tre nuovi livelli da tre stelle valgono 60 G in più.'):tr('Tocca il ritratto di Mia per un indizio gratuito.'))+tr('<br>Fra 5 lavori ti aspetta un regalo.'))+'</div>'+
    '<button class="primary" onclick="'+(teamDemo?'Route.next()':'pop.close()')+'">'+(teamDemo?tr('Prova con ')+name:inLevel?tr('Continua'):tr('Torna al laboratorio'))+'</button></section>')

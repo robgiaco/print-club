@@ -68,3 +68,72 @@
  #pop .prologue h1{font-size:24px}
 }
 @media(prefers-reduced-motion:reduce){#pop .prologue{animation:none}#mainGame .rise{display:none;animation:none}.myMarks button{transition:none!important}}
+
+/* Daybreak and the first proof */
+#pop .prologue:focus,#dayTitle45:focus{outline:none}
+#pop .prologue blockquote{margin:13px 0 15px;padding-left:13px;border-left:3px solid #edb84f;color:#ffdd91;font:italic 700 clamp(18px,2.7dvh,25px)/1.16 Georgia,serif}
+#pop #keyOptions{display:block}
+#pop #keyOptions .myMarks{gap:6px}
+#pop #keyOptions .myMarks button{padding:7px 2px;gap:6px;font-size:clamp(11px,3.2vw,14px)}
+#pop #keyOptions .myMarks svg{width:clamp(32px,5.5dvh,53px)}
+#markMeaning45{margin:14px 0 4px;min-height:1.35em;font:720 clamp(13px,3.4vw,16px)/1.3 system-ui;color:#ffdc8c}
+.markChange45{font:500 13px/1.35 system-ui;color:#e5e3d6}
+#day45{border-radius:0;padding:0;max-height:100dvh;height:100dvh;max-width:100vw;width:min(100vw,620px);background:#173932;color:#fff4da;overscroll-behavior:contain}
+#day45::backdrop{background:#0e2725}
+#day45 .rise{animation:workDoor 1.28s cubic-bezier(.39,.01,.28,.99) both}
+.dayInner45{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:100%;isolation:isolate;background:radial-gradient(ellipse at 50% 33%,#336256,#14372e 74%);padding:calc(10px + env(safe-area-inset-top)) 0 0}
+.dayInner45:before,#daySheet45:before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--pcFiber);opacity:.2;pointer-events:none}
+.dayHeader45{display:flex;align-items:center;gap:7px;min-height:42px;width:90%;font:950 clamp(19px,5vw,25px)/1 system-ui;letter-spacing:-.055em}
+.dayHeader45 b{color:#f4bf53}
+.dayHeader45 svg{width:31px;height:31px}
+#day45 .dayHeader45 button{color:#ffefcd;border:1px solid #ffecbb88;margin:0 0 0 auto;background:#0d2f29;font-size:12px;min-height:38px;border-radius:20px;padding:7px 14px}
+#dayScene45{width:min(94%,53dvh);aspect-ratio:9/8;margin:auto;position:relative;flex:none;display:grid;place-items:center}
+#dayScene45.dayLabMode45{width:min(92%,51dvh);background:#ebd7b4;border:5px solid #fff4d8;box-shadow:0 8px 26px #091f197d;transform:rotate(-1.1deg);border-radius:3px}
+#dayScene45.dayLabMode45:before{content:"";position:absolute;top:-11px;left:36%;width:28%;height:20px;background:#ffe4a9cc;transform:rotate(-2.2deg);box-shadow:0 1px 3px #24160112;z-index:1}
+#day45 #dayLab45{display:block;width:100%;height:auto;max-height:none}
+#day45 .pressSpot45{color:#ffe6a1;position:absolute;left:50%;top:55%;margin:0;font-size:13px;overflow:visible;padding:8px 12px;border:1px solid #ffdc7f;background:#14372e;min-height:36px;border-radius:16px;box-shadow:0 3px 10px #0e2d2a55;transform:translate(-50%,calc(-100% - 6.5dvh));white-space:nowrap;isolation:isolate}
+#day45 .pressSpot45:before{content:"";position:absolute;height:6.5dvh;top:100%;width:2px;left:50%;background:#ffdf80;z-index:-1}
+.pressSpot45 i{position:absolute;background:#ffd764;width:18px;height:18px;left:50%;top:calc(100% + 6.5dvh);border:3px solid white;transform:translate(-50%,-50%);border-radius:100%;box-shadow:0 0 0 5px #f4bc4c88;animation:dayPing45 1.5s ease-in-out infinite}
+.dayProof45{position:absolute;height:98%;aspect-ratio:1;top:0;filter:drop-shadow(0 11px 9px #0020187a)}
+#day45 .dayProof45 canvas{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.dayPass45{animation:dayReveal45 .59s ease-in-out both}
+.rolling45:after{content:"";position:absolute;left:24%;width:52%;height:6%;border-radius:6px;background:linear-gradient(#ffce86,#b77239 52%,#965027 56% 68%,#535452 69% 86%,#eeaf40 87%);box-shadow:0 3px 6px #0006;animation:dayRoll45 .59s ease-in-out both}
+#daySheet45{isolation:isolate;position:relative;margin:14px auto 0;background:#fff7e2;border-radius:24px 24px 0 0;width:100%;padding:clamp(15px,3dvh,28px) 6% calc(10px + env(safe-area-inset-bottom));text-align:left;color:#1a3b32;box-shadow:0 -5px 24px #09272030}
+#daySheet45 small{color:#946024;letter-spacing:.13em;opacity:1;font-size:11px}
+#daySheet45 h2{font:800 clamp(25px,4.4dvh,38px)/1.06 Georgia,serif;margin:8px 0 10px;letter-spacing:-.04em}
+#daySheet45 p{font:550 clamp(14px,1.95dvh,18px)/1.4 system-ui;margin:0 0 16px}
+#day45 #daySheet45 .primary{display:block;width:100%;font-size:16px;background:linear-gradient(#ffcf73,#f5b444);box-shadow:0 4px #b57a39;color:#243127;min-height:49px;margin:6px 0}
+#day45 #daySheet45 .daySkip45{display:block;margin:4px auto 0;min-height:38px;text-decoration:underline;text-underline-offset:3px;background:transparent;box-shadow:none;font-size:13px;color:#3d504a}
+.dayGoal45{display:grid;font-size:13px;gap:3px;background:#20473c;padding:12px 15px;border-radius:13px;color:#fff1cf;margin:0 0 15px}
+.dayGoal45 b{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#ffce6f}
+.dayGoal45 span{font-size:16px;font-weight:840}
+.dayInks45{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:15px}
+#day45 .dayInks45 button{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:76px;font-size:15px;line-height:1.1;margin:2px 0;background:#fffef6;border:2px solid #c8c0aa;padding:5px}
+#day45 .dayInks45 .dayPulse45{border-color:#ca8021;box-shadow:0 3px #b67320;animation:inkPulse45 1.6s ease infinite}
+#day45 .dayInks45 canvas{width:clamp(43px,8dvh,68px);height:auto}
+@keyframes dayPing45{50%{box-shadow:0 0 0 10px #f7c74d88}}
+@keyframes inkPulse45{50%{box-shadow:0 3px #ba7623,0 0 0 5px #f7c45273}}
+@keyframes dayReveal45{from{clip-path:inset(0 0 79%)}to{clip-path:inset(0 0 14%)}}
+@keyframes dayRoll45{from{opacity:0;top:18%}15%,80%{opacity:1}to{opacity:0;top:83%}}
+@media(max-height:700px){
+ #pop .prologue blockquote{font-size:17px;margin:9px 0;padding-left:8px}
+ #pop #keyOptions .myMarks button{font-size:11px;gap:3px;padding:4px 1px}
+ #markMeaning45{margin-top:8px;font-size:12px}
+ .markChange45{font-size:12px}
+ #dayScene45,#dayScene45.dayLabMode45{width:min(88%,44dvh)}
+ #daySheet45{padding:13px 5% calc(6px + env(safe-area-inset-bottom));margin:10px auto 0}
+ #daySheet45 h2{margin:4px 0 6px;font-size:24px}
+ #daySheet45 p{font-size:13px;line-height:1.34;margin-bottom:10px}
+ #day45 #daySheet45 .primary{font-size:14px;min-height:43px}
+ .dayGoal45{padding:8px 12px;font-size:12px;margin:0 0 11px}
+ .dayGoal45 span{font-size:14px}
+}
+@media(max-height:515px) and (orientation:landscape){
+ .dayInner45{display:grid;grid-template-columns:43% 57%;grid-template-rows:48px 1fr;padding:0 6px;gap:0}
+ .dayHeader45{grid-column:1;grid-row:1;font-size:16px}
+ #dayScene45,#dayScene45.dayLabMode45{width:min(95%,69dvh);grid-row:2;grid-column:1}
+ #daySheet45{grid-column:2;grid-row:1/3;border-radius:18px;margin-block:7px}
+ #pop .prologue blockquote{font-size:15px;margin-block:5px}
+ #pop #keyOptions .myMarks button{font-size:10px}
+ #pop #keyOptions .myMarks svg{width:23px}
+}

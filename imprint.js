@@ -46,12 +46,11 @@ const Imprint=(()=>{
   }
   g.drawImage(canvases[i],-size/2,-size/2,size,size)
  }
- function keys(i,pair=false){
+ function keys(i){
   const metal='<path d="M-6 9H6V65H-5L-9 60-4 55-9 51-5 46-10 42-6 38Z" fill="#82512b" stroke="#53351d" stroke-width="2"/><path d="M-6 9H5V63H-5L-8 60-3 55-8 51-4 46-9 42-6 38Z" fill="#e1a245"/><path d="M3 16V62" stroke="#ffe293" stroke-width="3"/><path d="M-3 19V41" stroke="#b37a33" stroke-width="2"/><rect x="-9" y="12" width="18" height="6" rx="2" fill="#fbcc72" stroke="#845722"/><circle r="16" stroke="#63391d" stroke-width="2" fill="#d29543"/><circle r="14" stroke="#ffe098" stroke-width="2" fill="#f5bc59"/><circle cy="-7" r="4.3" fill="#4a331e"/><circle r="9" stroke="#ab702b" stroke-width="1" fill="none"/>';
   return '<svg class="brassKeys" viewBox="0 0 144 166" aria-hidden="true">'+
    '<path d="M54 31a25 25 0 1 1 42 17" stroke="#573e2e" fill="none" stroke-width="7"/><path d="M54 30a25 25 0 1 1 42 17" stroke="#f8d68d" fill="none" stroke-width="4"/>'+
-   (pair?'<g transform="translate(71 59) rotate(4) scale(1.48)">'+metal+'</g>':'')+
-   '<g transform="'+(pair?'translate(58 58) rotate(29) scale(1.36)':'translate(63 59) rotate(23) scale(1.33)')+'">'+metal+'</g>'+
+   '<g transform="translate(63 59) rotate(23) scale(1.33)">'+metal+'</g>'+
    '<path d="M49 24Q47 42 67 51" stroke="#8a5628" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M49 23Q47 42 67 50" stroke="#ffe397" stroke-width="4" stroke-linecap="round" fill="none"/>'+
    '<g class="enamelDrop"><path d="M91 39Q106 35 108 58L105 78H85L82 57Q81 42 91 39Z" fill="#a5532a" stroke="#603419" stroke-width="2"/><path d="M88 61V53Q88 39 99 45" stroke="#ebaa66" stroke-width="2" stroke-dasharray="4 2" fill="none"/><circle cx="95" cy="50" r="4" fill="#552f20"/><path d="M102 32Q102 43 95 50" stroke="#ffdc8a" stroke-width="5" stroke-linecap="round" fill="none"/><g transform="translate(95 98) scale(1.23)">'+enamel(i)+'</g></g></svg>'
  }
@@ -62,18 +61,36 @@ const Imprint=(()=>{
  function choose(i){
   if(draft==null||i!==clean(i)||draft===i)return;
   draft=i;applyLogo(i);sound.hit('ring');buzz(5);
-  $('keyPendant').innerHTML=keys(i,true);
+  $('keyPendant').innerHTML=keys(i);
+  if($('markMeaning45'))$('markMeaning45').textContent=meaning(i);
   $('keyOptions').querySelectorAll('button').forEach((el,k)=>el.setAttribute('aria-pressed',String(i===k)))
  }
- function cover(){
-  draft=index();
+ function meaning(i){
+  return [
+   bi('Vetta · Per chi sogna la prossima cima.','Peak · For those who dream of the next summit.'),
+   bi('Onda · Per chi ama cambiare rotta.','Wave · For those who like to change course.'),
+   bi('Volpe · Per chi trova sempre un’altra strada.','Fox · For those who find another way.'),
+   bi('Abete · Per chi cresce senza dimenticare le radici.','Fir · For those who remember their roots.'),
+   bi('Aquila · Per chi guarda oltre le cime.','Eagle · For those who look beyond the peaks.')
+  ][clean(i)]
+ }
+ function cover(){draft=index();chapter(!!keyDemo)}
+ function chapter(mark){
   const back=state.intro&&!keyDemo;
+  let story='<small>'+bi('Dolomiti · 05:47','Dolomites · 05:47')+'</small><h1>'+bi('La prima alba','First light')+'</h1>'+
+   '<p>'+bi('A fine turno, al rifugio, disegnavi le cime di casa sulle tovagliette. Una sera una ragazza ha indicato una delle tue montagne.','After your shift at the mountain hut, you’d sketch the peaks you grew up with on paper placemats. One evening a hiker pointed to one of them.')+'</p>'+
+   '<blockquote>'+bi('«È la mia prima cima! Me la stampi su una maglietta?»','“That’s my first summit! Could you put it on a T-shirt for me?”')+'</blockquote>'+
+   '<p>'+bi('Con le mance hai comprato una pressa usata. Oggi apri il garage di casa. Per la prima volta decidi tu cosa stampare, come farlo e per chi.','You bought a second-hand press with your tips. Today you open the garage at home. For the first time, you decide what to print, how to make it and who it’s for.')+'</p>'+
+   '<button class="primary" onclick="Imprint.chapter(true)">'+bi('Scegli il tuo simbolo →','Choose your emblem →')+'</button>';
+  if(mark)story='<small>'+(keyDemo?tr('Anteprima · '):'')+bi('Dolomiti · 05:48','Dolomites · 05:48')+'</small><h1>'+ (keyDemo?bi('La prima alba','First light'):bi('La tua firma','Your signature'))+'</h1>'+
+   '<p>'+bi('Il simbolo che scegli oggi sarà sulla chiave del garage, sulla parete di ogni laboratorio e sul sigillo dei tuoi ordini.','Your emblem will be on your garage key, on the wall of every workshop and on the seal of your orders.')+'</p>'+
+   '<div id="keyOptions">'+choices(draft,'Imprint.choose')+'</div>'+
+   '<div id="markMeaning45" aria-live="polite">'+meaning(draft)+'</div><div class="markChange45">'+bi('Puoi cambiarlo gratis in Personalizza.','Change it for free in Customise.')+'</div>'+
+   '<button class="primary" onclick="liftDoor()">'+(keyDemo?tr('Prova il primo giorno in squadra →'):back?tr('Rientra in laboratorio ↑'):tr('Apri il garage ↑'))+'</button>';
   show('<div class="cover"><div class="brand">PRINT <em>CLUB</em><button data-mute onclick="Desk.open()">'+bi('Opzioni','Options')+'</button></div>'+
-   '<div class="keyScene" aria-hidden="true"><div id="keyPendant">'+keys(draft,true)+'</div></div>'+
-   '<div class="prologue"><small>'+(keyDemo?tr('Anteprima · '):'')+tr('Dolomiti · 05:47</small><h1>La prima alba</h1>')+
-   tr('<p>Con gli ultimi risparmi hai comprato una pressa usata. Sul banco ci sono due chiavi.</p><p>Una è tua. L’altra è per chi, un giorno, lavorerà con te.</p>')+
-   tr('<div id="keyOptions"><small>Scegli il simbolo</small>')+choices(draft,'Imprint.choose')+'</div>'+
-   '<button class="primary" onclick="liftDoor()">'+(keyDemo?tr('Prova il primo giorno in squadra →'):back?tr('Rientra in laboratorio ↑'):tr('Apri il garage ↑'))+'</button></div></div>')
+   (mark?'<div class="keyScene" aria-hidden="true"><div id="keyPendant">'+keys(draft)+'</div></div>':'')+
+   '<div class="prologue" tabindex="-1">'+story+'</div></div>');
+  if(document.documentElement)pop.querySelector('.prologue')?.focus({preventScroll:true})
  }
  function commit(){
   if(draft!==null){
@@ -89,5 +106,5 @@ const Imprint=(()=>{
  function delivery(){
   return tr('<div class="paperSeal" aria-label="Sigillo · ')+badges[index()][0]+'">'+icon(index())+'</div>'
  }
- return {index,clean,icon,keys,choices,applyLogo,wall,choose,cover,commit,delivery}
+ return {index,clean,icon,keys,choices,applyLogo,wall,choose,cover,chapter,commit,delivery}
 })();

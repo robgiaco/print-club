@@ -212,7 +212,7 @@ for(let x of [361,425]){cube(x,413,3,6,6,17,dark);cube(x-9,405,20,23,20,6,gold)}
 let layout=plan.map((id,k)=>[id,...loc[k]]);if(live)hits=[];
 function unit([id,x,y]){
 let s=look.closeup?1:tight?.84:spread?.94:t===0&&id===0?1.19:t===2?.90:1;
-let [u,v]=pt(x,y,19),pos=g.getTransform();if(live)hits.push([id,u*pos.a+pos.e,v*pos.d+pos.f,scale*s*49]);
+let [u,v]=pt(x,y,19),pos=g.getTransform();if(id===0&&typeof look.guidePin==='function')look.guidePin(u*pos.a+pos.e,(v-20)*pos.d+pos.f);if(live)hits.push([id,u*pos.a+pos.e,v*pos.d+pos.f,scale*s*49]);
 g.save();g.translate(u,v);if(fresh===id&&live)s*=popScale;g.scale(s,s);g.translate(-u,-v)
 function q(dx,dy,z,l,d,h,col){cube(x+dx,y+dy,z,l,d,h,col)}
 let accent=(look.models||state.models)[id]===1?"#45c7c0":(look.models||state.models)[id]===2?"#ff962e":[gold,'#96a89b','#ce7250','#415450',gold,'#49746c','#72878a','#b46138','#719486',gold][id]

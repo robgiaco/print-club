@@ -5,14 +5,13 @@ function handbook(){show(tr('<small>Print Club · Guida</small><h2>Dal garage al
 function opening(){Imprint.cover()}
 function liftDoor(){
  const first=!state.intro&&!Route.total()&&!doneCount()&&!keyDemo&&!!document.documentElement;
- sound.hit('lift');state.intro=true;Imprint.commit();save();pop.close();home();
+ sound.hit('lift');if(first)state.lesson45=1;state.intro=true;Imprint.commit();save();pop.close();home();
  if(keyDemo){
   const reduced=Vault.quiet();
   $('mainGame').inert=true;
   setTimeout(()=>{$('mainGame').inert=false;Crew.panel('demo')},reduced?0:1350)
  }else if(first){
-  const game=$('mainGame');game.inert=true;
-  setTimeout(()=>{game.inert=false;if(!Route.active()&&!pop.open&&studio)Route.next()},Vault.quiet()?0:1340)
+  FirstDay.open(true)
  }else $('go').focus?.()
 }
 function guideKey(){return mode==='print'&&!firstPrint()?'register2':mode==='print'?(auto?'print':'manual'):mode==='trace'?(type===2?'plotter2':'needle2'):mode==='press'?('timing'+type):mode}

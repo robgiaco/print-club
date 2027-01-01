@@ -74,6 +74,7 @@ const Vault=(()=>{
   if(s.sound)for(let k of ['fv','mv'])check(int(s.sound[k]??0,100));
   if(s.target!=null)check(int(s.target,17));
   if(s.pressMarks)for(let marks of Object.values(s.pressMarks))check(list(marks,3,z=>z===-1||int(z)));
+  if(s.lesson45!=null)check(int(s.lesson45,4));
   if(s.story==null)s.story=null;
   if(s.models==null)s.models={};
   if(s.labName)check(s.labName===cleanName(s.labName));
