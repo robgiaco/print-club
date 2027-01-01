@@ -1,0 +1,75 @@
+/* A blade in the playing area, a full print bench for repeat editions. */
+.pc .pcPrintArea canvas.wetPass{position:absolute;width:114%;height:133.333%;inset:-18.667% auto auto -7%;pointer-events:none;aspect-ratio:auto;z-index:3;max-height:none;max-width:none}
+.pc .pcPrintArea .pressLid canvas{position:absolute;inset:0;opacity:.22;width:100%;height:100%;mix-blend-mode:multiply}
+.pc .pcPrintArea .pressLid{z-index:4}
+.prGlint{pointer-events:none;position:absolute;inset:0;z-index:5;overflow:hidden;background:linear-gradient(112deg,transparent 35%,#fff5cd73 49%,transparent 62%) 145% 0/340% 100% no-repeat;opacity:0;animation:prSwipe .39s ease-out}
+@keyframes prSwipe{0%{background-position:110% 0;opacity:0}50%{opacity:1}100%{background-position:0 0;opacity:0}}
+.pc .pcTicket button.reprintTicket{display:flex;align-items:center;flex-direction:column;position:relative;padding:0;background:none;box-shadow:none;border:0;margin:0}
+.pc .reprintTicket>span{display:inline-block;position:relative;white-space:nowrap;transform:rotate(-3deg);border-radius:8px;margin-top:-7px;background:#1a493e;color:#ffe1a1;box-shadow:0 2px #0e2e28;padding:6px 10px;font:800 12px/1 system-ui}
+.pcDelivered:has(.reprintTicket) .paperSeal{pointer-events:none;bottom:20%;right:-8%}
+#pop .reprintBtn{display:block;width:100%;font-size:14px;padding:12px 5px;background:#205248;color:#ffefc0;border:1px solid #153f36;box-shadow:0 3px #153d34;margin:10px 0}
+#pressRoom{border:0;position:fixed;inset:0;overflow:hidden;overscroll-behavior:contain;color:#fff4d8;background:#16332d;width:100%;height:100%;height:100dvh;max-height:none;max-width:none;margin:auto;padding:0;border-radius:0;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#pressRoom::backdrop{background:#10241f}
+#pressRoom .prDesk{height:100%;margin:auto;width:min(100%,575px);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:0;isolation:isolate;text-align:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:var(--pcFiber),radial-gradient(ellipse at 42% 34%,#487062,#264f46 50%,#132f2a);box-shadow:0 0 42px #08232180}
+#pressRoom button{min-height:44px;background:#ffffff11;color:inherit;box-shadow:none;margin:0;border-radius:12px;line-height:1.15;padding:6px;display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:0;border:0}
+#pressRoom button:focus-visible{outline:3px solid #ffbd51;outline-offset:1px}
+#pressRoom .prTop{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px;padding:clamp(7px,2.1dvh,22px) 16px 6px}
+#pressRoom .prTop button{border:1px solid #fbf3d529;background:#1a332e66}
+#pressRoom .prTop small{display:block;letter-spacing:.18em;font:850 10px/1.3 system-ui;color:#ffcb71;opacity:1}
+#pressRoom .prTop h2{color:#fff3d4;font:800 clamp(21px,3.8dvh,30px)/1.14 Georgia,serif;margin:3px 0 0;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prBench{display:grid;place-items:center;min-height:0;container-type:size;position:relative;overflow:hidden}
+.prStage{width:min(100%,93.33cqh);aspect-ratio:420/450;position:relative;perspective:980px;isolation:isolate;-webkit-tap-highlight-color:transparent}
+#pressRoom canvas{display:block;position:absolute;inset:0;margin:0;width:100%;height:100%;max-height:none;max-width:none;box-shadow:none;border:none;background:none;pointer-events:none;border-radius:0}
+#prCotton{position:absolute;inset:3.3333% 0;transform:scale(1.578947);transition:transform .61s cubic-bezier(.15,.83,.27,1) .18s}
+#pressRoom #prDesign{width:45.238095%;height:45.238095%;inset:27.38095% auto auto 27.38095%}
+#prLid{position:absolute;inset:0;pointer-events:none;transform-origin:50% 4%;transform-style:preserve-3d}
+#prMesh{filter:drop-shadow(1px 5px 3px #32150755)}
+#pressRoom #prTouch{display:block;cursor:grab;position:absolute;inset:0;width:100%;height:100%;background:transparent;box-shadow:none;padding:0;transform:none;touch-action:none;border-radius:4px;-webkit-touch-callout:none}
+#pressRoom #prTouch:active{cursor:grabbing}
+.prArrow{display:none;position:absolute;top:24%;left:calc(50% - 19px);border:1px solid #f7ddb7ba;width:38px;height:44px;align-items:center;justify-content:center;background:#1e463ee8;color:#ffc15a;border-radius:28px;box-shadow:0 3px 8px #2b1d0f44}
+.prGuide .prArrow{display:flex;animation:prPoint 1.65s ease infinite}
+@keyframes prPoint{0%,100%{transform:translateY(-3px)}60%{transform:translateY(17px)}}
+.prOn #prMesh{filter:drop-shadow(0 0 8px #ffcf5bb0)}
+.prLift #prLid{animation:prLift .635s cubic-bezier(.43,.02,.22,.98) forwards}
+@keyframes prLift{0%{transform:rotateX(0)}40%{opacity:1;transform:rotateX(34deg) translateZ(8px)}90%,100%{opacity:0;transform:rotateX(86deg) translateZ(18px)}}
+.prLift #prCotton{transform:none}
+.prLift:has(#prLid[hidden]) #prCotton{transition:transform .12s ease-out}
+.prInfo{min-height:0;padding:4px 10px clamp(9px,2.6dvh,28px)}
+#pressRoom #prText{display:block;margin:8px 0 4px;font:800 clamp(18px,2.9dvh,25px)/1.18 system-ui;letter-spacing:-.02em;color:#ffefc4}
+#pressRoom #prHint{font:550 clamp(12px,3.5vw,15px)/1.24 system-ui;margin:0;color:#fffae5;min-height:1.3em}
+#prMarks{display:flex;align-items:center;justify-content:center;gap:10px;height:28px}
+#prMarks span{width:22px;height:22px;background:var(--dye);box-shadow:inset 0 0 0 2px #fff3,0 2px #09292088;display:grid;place-items:center;border-radius:100%;color:white;text-shadow:0 1px 3px #201204cf,1px 0 1px #32181285;font:900 15px/1 system-ui;transition:transform .28s}
+#prMarks .current{outline:2px solid #ffce75;outline-offset:2px;transform:scale(1.08)}
+#prMarks .applied{animation:prMark .3s ease-out}
+@keyframes prMark{50%{transform:scale(1.24)}}
+.prBase{background:var(--pcFiber),#f8f0db;color:#183c34;box-shadow:0 -4px 14px #021d1829;position:relative;border-radius:23px 23px 0 0;padding:12px clamp(10px,3.8vw,22px) clamp(13px,2.4dvh,24px)}
+#prChoice,#prRow{display:flex;gap:8px}
+#pressRoom #prChoice button{flex:1;background:#e6dec7;min-width:0;font:800 clamp(12px,3.4vw,15px)/1 system-ui;padding:4px 2px;gap:6px}
+#pressRoom #prChoice button[aria-pressed=true]{background:#fffaf0;box-shadow:inset 0 0 0 2px #2e5e51}
+#pressRoom #prChoice button:disabled{opacity:.57}
+#pressRoom #prChoice button[aria-pressed=true]:disabled{opacity:1}
+#prChoice i{display:block;background:linear-gradient(120deg,#ffbb44 38%,#ea653d 39% 63%,#225a50 64%);width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #42210c30}
+#prChoice button:nth-child(2) i{background:linear-gradient(125deg,#5b2723,#c17843,#ffde93,#b3632e,#844124)}
+#prChoice button:nth-child(3) i{background:linear-gradient(145deg,#161947 10%,#884ea8,#65f7cc,#007a99)}
+#prRow{margin-top:11px}
+#pressRoom #prRow button{background:#e2d7bd;flex:1;box-shadow:0 3px #baad8d;min-height:49px;font-size:15px}
+#pressRoom #prRow .prAction{background:linear-gradient(#ffce6d,#f2ac38);color:#322417;box-shadow:0 4px #a76424,inset 0 2px #ffdf97;font-size:17px}
+@media(max-height:680px){
+ #pressRoom .prTop{padding:5px 10px 0}.prBase{padding:8px 10px 12px}.prInfo{padding:2px 6px 9px}#pressRoom #prText{margin:4px 0 2px;font-size:17px}#prRow{margin-top:7px}#pressRoom #prRow button,#pressRoom #prChoice button{min-height:41px}#prMarks{height:23px}#prMarks span{height:18px;width:18px;font-size:13px}
+}
+@media(min-aspect-ratio:5/4) and (max-height:610px){
+ #pressRoom .prDesk{grid-template-columns:54% 46%;grid-template-rows:auto 1fr auto;width:100%;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}.prBench{grid-row:1/4;grid-column:1}.prInfo{align-self:center}.prBase{border-radius:17px;margin-bottom:8px}#pressRoom #prChoice button{flex-direction:column;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#pressRoom *,#pressRoom .prArrow{transition:none!important;animation:none!important}.prGlint{display:none}}
+
+#prChoice button{position:relative}
+#prChoice button.prSigned:after{content:'✦';position:absolute;right:-3px;top:-7px;color:#664010;background:#ffcd63;box-shadow:0 1px 3px #50271440;border:1px solid #c28523;width:19px;height:19px;line-height:18px;border-radius:100%}
+#pop .prAward{color:#235344;display:block;margin:4px auto;font:800 11px/1.2 system-ui}
+#pressRoom #prTouch:focus:not(:focus-visible){outline:0}
+.pc .pcProof small{white-space:nowrap}
+@media(max-height:630px){.pc .pcProof small{font-size:8px;letter-spacing:.08em}}
+@media(min-height:755px) and (max-width:440px){.prBench{mask-image:linear-gradient(transparent,#000 3%,#000 97%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 3%,#000 97%,transparent)}}
+
+#pressRoom #prKeep{position:absolute;bottom:0;right:4%;border:1px solid #ffc787aa;background:#173c35;color:#ffdc91;box-shadow:0 3px 4px #07181345;padding:8px 11px;font-size:13px;border-radius:20px;min-height:40px}
+#pressRoom .prTop button:focus-visible:not(:hover){outline:1px solid #ffbc5070}
+@media(min-aspect-ratio:5/4) and (max-height:610px){#pressRoom #prKeep{right:1%;font-size:12px;padding:4px 8px}}

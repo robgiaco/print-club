@@ -581,9 +581,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>4.0</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
+ if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>4.1</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
  return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>4.0</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>4.1</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
 }
 function showPanel(){
@@ -732,7 +732,7 @@ function setGarage(){
  if(tour40)$('sub').innerHTML='<button class="leaveTour" onclick="location.replace(\'./\')">Esci dalla demo</button>'
 }
 function guide(){
- show('<small>Print Club 4.0</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi cambiare gratis il simbolo che compare sulla parete, sulle chiavi e sulle consegne. Puoi anche provare gli arredi e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Dal secondo laboratorio puoi assumere Mia o Teo. Con l’ufficio puoi averli entrambi. Dopo cinque lavori insieme ricevi un regalo. Mia ha un progetto dopo 8 lavori, Teo dopo 12. Tocca chi lavora con te per parlarne.</p><p>Ogni 10 livelli c’è una grande commessa. Le stelle valgono per tutte le prove. Le cartoline che arrivano dopo le consegne si trovano in Regali.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
+ show('<small>Print Club 4.1</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi cambiare gratis il simbolo che compare sulla parete, sulle chiavi e sulle consegne. Puoi anche provare gli arredi e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Dal secondo laboratorio puoi assumere Mia o Teo. Con l’ufficio puoi averli entrambi. Dopo cinque lavori insieme ricevi un regalo. Mia ha un progetto dopo 8 lavori, Teo dopo 12. Tocca chi lavora con te per parlarne.</p><p>Ogni 10 livelli c’è una grande commessa. Le stelle valgono per tutte le prove. Le cartoline che arrivano dopo le consegne si trovano in Regali.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
 }
 function more(){
  show('<small>Print Club · Laboratorio</small><h2>Altri giochi</h2><p>Qui trovi i lavori al banco e le sfide di stampa. I guadagni valgono anche per il nuovo capitolo.</p><button class="primary" onclick="pop.close();go()">Banco libero · '+doneCount()+'/28</button>'+(doneCount()||total()?sprintButton()+'<button onclick="editor(0)">Crea una maglietta</button><button onclick="board()">Bacheca</button>':'')+'<button onclick="pop.close()">Chiudi</button>')
@@ -930,7 +930,8 @@ function celebrate(m){
  let growth=m.fresh?ribbon(true,last,m.previous):'';
  let received=m.fresh&&m.n%10===9?'<small class="awardLine">Premio in Regali</small>':'';
  const frameIt=i===0&&last&&m.fresh&&!state.picture&&!state.roomWish&&!Cue.done('hang')&&L.t===0&&Room.printable(L.layers);
- let result='<div class="pcWin" role="status"><div class="pcTicket">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(face(i))+canvasTag('done',420)+Imprint.delivery()+'</div><small>'+client(i)[0]+' · '+client(i)[1]+'</small>':L.t===0?canvasTag('done',420):itemArt)+'<div class="pcStars" aria-label="'+m.points+' stelle">'+[1,2,3].map(n=>'<i class="'+(n<=m.points?'goldStar':'')+'">'+(n<=m.points?'★':'☆')+'</i>').join('')+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':chapterDone?'Capitolo completato!':'Ordine consegnato!'):label)+'</h2>'+
+ const doneArt=L.t===0&&(last||!m.fresh)?btn(canvasTag('done',420)+'<span>↻ Ristampa</span>','reprint','reprintTicket'):canvasTag('done',420);
+ let result='<div class="pcWin" role="status"><div class="pcTicket">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(face(i))+doneArt+Imprint.delivery()+'</div><small>'+client(i)[0]+' · '+client(i)[1]+'</small>':L.t===0?doneArt:itemArt)+'<div class="pcStars" aria-label="'+m.points+' stelle">'+[1,2,3].map(n=>'<i class="'+(n<=m.points?'goldStar':'')+'">'+(n<=m.points?'★':'☆')+'</i>').join('')+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':chapterDone?'Capitolo completato!':'Ordine consegnato!'):label)+'</h2>'+
  (last&&m.fresh?'<p>«'+earned+'»</p>':'')+
  '<b>'+sub+'</b>'+(L.t===0&&has(17)&&m.points===3?'<div class="pcGoldNote">'+(gilt()===editions?'Collezione d’oro completa!':'Edizione in oro · '+gilt()+'/'+editions)+'</div>':'')+(piece?'<span class="pcGoods">'+goods.map(a=>types[a.productType]).join(' · ')+' in Creazioni</span>':'')+
  (end&&m.fresh?'<p>90 livelli completati · '+medals()+'/270 ★</p>':'')+Crew.receipt(m.crewReport)+received+(last&&m.fresh&&i>0?'<div class="mailRow">'+Post.link(i-1,'inTicket')+(end?Post.link(i,'inTicket'):'<div id="storyPrompt">'+Stories.prompt()+'</div>')+'</div>':'')+growth+
@@ -1013,7 +1014,7 @@ function promptText(){
  if(L.t===4)return 'Dal rosso alla stella. Tocca o trascina su ogni foro una volta, senza diagonali.';
  if(L.t===5)return 'Parti dalla stella. Usa i colori qui sotto per unire tutta la spilla.';
  if(L.t===0&&!L.daily&&has(17)&&L.index<total()&&R.s.length!==L.layers.length)return 'Ricrea il campione con tre stelle per la versione in oro.';
- if(L.t===0)return R.s.length===L.layers.length?'Annulla uno strato e confronta le immagini.':L.index<3?'Tocca un telaio o scorri in basso sul colore. Parti dallo sfondo.':'Tocca i telai dal fondo ai dettagli. Copia il campione.';
+ if(L.t===0)return R.s.length===L.layers.length?'Annulla uno strato e confronta le immagini.':L.index<3?'Tocca un telaio o scorri in basso sul colore. Parti dallo sfondo.':'Tocca un telaio o trascinalo in giù. Parti dallo sfondo.';
  if(L.t===1)return sel3<0?'Un colore per barattolo. Tocca prima quello da versare.':'Scegli un barattolo vuoto o con lo stesso colore in cima.';
  if(L.t===2)return sel3<0?'Trascina tutti gli adesivi sul foglio.'+(sheet.rotation?' Due tocchi per ruotarli.':' Oppure tocca un pezzo e poi il foglio.'):'Tocca una casella per posarlo.'+(sheet.rotation?' Ritocca l’adesivo per ruotarlo.':'');
  return 'Forma terne di patch uguali.'+(slots()===8?' La ricamatrice ti dà un ottavo posto.':' Hai solo sette posti sul vassoio.')
@@ -1035,7 +1036,7 @@ function rackView(){
   return btn(canvasTag('ink'+i,200)+'<span>'+inks[id].name+'</span>'+(at<0?'':'<b>'+(at+1)+'</b>'),'ink:'+id,'pcFrame'+('iurowFYJD'.includes(id)?' pcPale':'')+(at>=0?' printed':'')+flagged(id),R.fixed||at>=0||R.s.length===L.layers.length?'disabled':'')
  }).join('');
  let slots=Array.from(L.layers,(_,i)=>R.fixed&&R.s[i]?btn(canvasTag('slot'+i,100)+'<b>'+(i+1)+'</b>','strip:'+i,'stripPick'+flagged('strip'+i),'aria-label="Togli strato '+(i+1)+' · '+inks[R.s[i]].name+'"'):'<span class="'+(R.s[i]?('iurowFYJD'.includes(R.s[i])?'pcFull pcPale':'pcFull'):'')+'">'+(R.s[i]?canvasTag('slot'+i,100):i+1)+'</span>').join('');
- return '<div class="pcProof"><div><small>Campione</small><div class="pcSample">'+canvasTag('goal')+'</div></div><div class="pcActual"><small>La tua stampa</small><div class="pcPrintArea">'+canvasTag('proof')+(stamp?'<div class="pcReveal">'+canvasTag('newInk')+'</div><div class="pcPass" style="--pcInk:'+inks[stamp].v+'"></div>':'')+'</div></div></div><div class="pcSlots">'+slots+'</div><div class="pcFrames" style="--cols:'+Math.ceil(L.rack.length/2)+'">'+items+'</div>'
+ return '<div class="pcProof"><div><small>Campione</small><div class="pcSample">'+canvasTag('goal')+'</div></div><div class="pcActual"><small>La tua stampa</small><div class="pcPrintArea">'+canvasTag('proof')+(stamp?Press.sheet:'')+'</div></div></div><div class="pcSlots">'+slots+'</div><div class="pcFrames" style="--cols:'+Math.ceil(L.rack.length/2)+'">'+items+'</div>'
 }
 function jarView(){
  return '<div class="pcJars" style="--per:'+Math.ceil(R.s.length/2)+'">'+R.s.map((s,i)=>{
@@ -1092,7 +1093,7 @@ function render(){
  if(R.fixed)root.querySelector('.pcSlots')?.classList.add('findSpoil');
  if(!R.failed&&!L.repair)Cue.suggest(L.t,root,R.hist,sel3,highlight);
  if(L.t===0){
-  plot('goal',L.layers);plot('proof',stamp?R.s.slice(0,-1):R.s);if(stamp){plot('newInk',stamp);$('pcslot'+(R.s.length-1))?.classList.add('justSet')}
+  plot('goal',L.layers);plot('proof',stamp?R.s.slice(0,-1):R.s);if(stamp){Press.auto(root.querySelector('.wetPass'),stamp,manualStroke);$('pcslot'+(R.s.length-1))?.classList.add('justSet')}
   [...L.rack].forEach((id,i)=>plot('ink'+i,id));[...R.s].forEach((id,i)=>plot('slot'+i,id));
   stamp=null
  }
@@ -1110,7 +1111,7 @@ function removeSpoil(i){
 function selectFrame(id){
  if(R.fixed)return;
  if(!L.rack.includes(id)||R.s.includes(id)||R.s.length>=L.layers.length)return;
- stamp=manualStroke?null:id;commit(R.s+id,manualStroke?'tap':'ink')
+ stamp=id;commit(R.s+id,manualStroke?'tap':'ink')
 }
 function jar(i){
  highlight=[];note='';
@@ -1190,7 +1191,7 @@ function hint(){
 }
 function rules(){
  let n=allowance(),msg=[
- 'Tocca i telai nell’ordine che ricrea il campione. Una stampa copre quella precedente.',
+ 'Trascina un telaio verso il basso per stendere il colore, oppure toccalo. Ogni strato copre il precedente.',
  'Tocca il barattolo di partenza e poi quello di arrivo. Si sposta tutto il colore che ci sta. Ogni colore deve finire in un solo barattolo.',
  'Trascina un adesivo sul foglio o tocca un pezzo e poi una casella. Tocca un pezzo già posato per staccarlo.'+(sheet?.rotation?' Tocca due volte un pezzo libero per girarlo.':''),
  'Completa le terne prima di esaurire i posti. Sotto ogni patch puoi intravedere la successiva.',
@@ -1212,6 +1213,7 @@ function act(action){
  if(key==='map'&&L?.daily)return daily();
  if(key==='map')return map(L&&!(won&&L.index===total()-1)?chapter(L.b):undefined);
  if(key==='audio')return sound.settings();
+ if(key==='reprint'&&won&&L?.t===0&&!L.daily)return Press.open({title:L.title,layers:L.layers+(has(17)&&score()===3?'G':'')});
  if(key==='hang'&&won&&L?.k===4&&L.t===0&&!isPreview)return Room.open(L.layers+(has(17)&&score()===3?'G':''));
  if(key==='next'){if(won&&L?.k===4&&$('hangOrder'))Cue.mark('hang');return next()}
  if(key==='open')return openLevel(i);
@@ -1240,7 +1242,7 @@ root.addEventListener('click',e=>{
 // Touch, pointer and button input commit the same moves. Visual layers never enter the save.
 let hand=null,manualStroke=false;
 function releaseHand(){
- if(hand){hand.target.style.removeProperty('transform');hand.target.style.removeProperty('filter');hand.skin?.remove();hand=null}
+ if(hand){sound.liftBlade();hand.target.style.removeProperty('transform');hand.target.style.removeProperty('filter');hand.skin?.remove();hand=null}
 }
 root.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0||!active||!R||won||hand||pop.open||R.failed)return;
@@ -1263,17 +1265,14 @@ root.addEventListener('pointermove',e=>{
  if(!h.dragging){
   h.dragging=true;
   if(print){
-   h.target.querySelectorAll('.pcPass,.pressLid').forEach(el=>el.remove());
-   plot('proof',R.s);
-   h.target.querySelector('.pcReveal')?.remove();
-   h.skin=document.createElement('div');h.skin.className='pullStroke';
-   h.skin.innerHTML='<canvas width="300" height="300"></canvas><div class="pcPass" style="--pcInk:'+inks[h.id].v+'"></div>';
-   h.target.appendChild(h.skin);h.skin.querySelector('canvas').getContext('2d').drawImage(inks[h.id].a,0,0)
+   h.target.querySelectorAll('.wetPass,.pressLid').forEach(el=>el.remove());
+   plot('proof',R.s);h.target.insertAdjacentHTML('beforeend',Press.sheet);
+   h.skin=h.target.querySelector('.wetPass');h.rub=Press.hand(h.skin,h.id)
   }
-  buzz(5);sound.hit(print?'ink':'peel')
+  buzz(5);sound.hit(print?'contact':'peel')
  }
  if(print){
-  h.skin.style.setProperty('--sweep',h.p*100+'%')
+  h.rub(h.p,dx)
  }else if(!restful()){
   h.target.style.transform='perspective(450px) translate('+(dx*.2)+'px,'+dy*.25+'px) rotateX('+h.p*42+'deg) rotate('+h.p*-9+'deg)';
   h.target.style.filter='drop-shadow(0 '+(h.p*14+1)+'px 5px #5434126b) brightness('+(1+h.p*.14)+')'
@@ -1285,17 +1284,18 @@ root.addEventListener('pointerup',e=>{
  if(!h.dragging||won)return;
  e.preventDefault();
  if(h.p<.45){render();return}
- if(h.type==='ink'){manualStroke=true;selectFrame(h.id);manualStroke=false}
+ if(h.type==='ink'){manualStroke=h.p;try{selectFrame(h.id)}finally{manualStroke=false}}
  else cell(+h.id)
 });
-root.addEventListener('pointercancel',e=>{if(hand?.pid===e.pointerId){releaseHand();if(active&&!won)render()}});
+function dropHand(e){if(hand&&(!e?.pointerId||hand.pid===e.pointerId)){releaseHand();if(active&&!won)render()}}
+root.addEventListener('pointercancel',dropHand);root.addEventListener('lostpointercapture',dropHand);window.addEventListener('blur',dropHand);
 function handFinish(){
  const b=root.querySelector(['.pcPrintArea','.pcJars','.pcBoard','.pcBox','.pcCloth','.pcEnamel'][L.t]);
  if(!b||!b.insertAdjacentHTML)return;
  if(L.t===0){
   if(restful())return;
   b.insertAdjacentHTML('beforeend','<div aria-hidden="true" class="pressLid '+(manualStroke?'byHand':'')+'"><i></i></div>');
-  sound.hit(manualStroke?'hinge':'liftScreen');buzz(manualStroke?[9,90,12]:[5,410,12])
+  Press.lift(b,manualStroke,inks[R.s.at(-1)].a);sound.hit(manualStroke?'hinge':'liftScreen');buzz(manualStroke?[9,90,12]:[5,410,12])
  }
  if(L.t===1){sound.hit('cork');if(!restful())root.querySelectorAll('.pcSealed .pcGlass').forEach((el,i)=>moveArt(el,[{transform:'translateY(0)'},{transform:'translateY(-5px)'},{transform:'translateY(0)'}],300,280+i*43))}
  if(L.t===2){

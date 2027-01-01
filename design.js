@@ -96,14 +96,15 @@ function menu(page=0,limited=false){
  show('<div class="giftHead"><h2>Creazioni</h2><button onclick="pop.close()">Chiudi</button></div>'+
  (state.portfolio.some(a=>a.issue!=null)?'<button class="dayFilter" onclick="menu(0,'+(!limited)+')">'+(limited?'Tutte le creazioni':'Edizioni stagionali')+'</button>':'')+
  (doneCount()||Route.total()?'<button class="primary" onclick="editor()">Crea una maglietta</button>':'')+
- (mine.length?'<small>'+(limited?'Edizioni stagionali':'Le mie edizioni')+' · '+collection.length+'</small><div class="personal">'+mine.map((a,i)=>'<button onclick="detail('+state.portfolio.indexOf(a)+',true)">'+pic('own'+i)+a.title+(a.edition?'<br><small>'+a.edition+'</small>':'')+'<br>'+stars(a.score)+'</button>').join('')+'</div>'+(page?'<button onclick="menu('+(page-1)+','+limited+')">Indietro</button> ':'')+(collection.length>(page+1)*9?'<button onclick="menu('+(page+1)+','+limited+')">Altre edizioni</button>':''):'')+
- (!limited&&ids.length?'<small>Ordini · '+ids.length+' / 28</small><div id="grid">'+ids.map(i=>'<button onclick="detail('+i+',false)">'+pic('j'+i)+jobs[i][0]+'<br>'+stars(state.stars[i])+'</button>').join('')+'</div>':(mine.length?'':'<p>Completa la prima stampa per aprire il tuo archivio.</p>'))+'<button onclick="home()">Laboratorio</button>');
+ (mine.some(Press.tee)||!limited&&ids.some(i=>jobs[i][3]===0)?'<button class="reprintBtn" onclick="Press.latest('+page+','+limited+')">↻ Ristampa libera · Prova altri colori</button>':'')+
+ (mine.length?'<small>'+(limited?'Edizioni stagionali':'Le mie edizioni')+' · '+collection.length+'</small><div class="personal">'+mine.map((a,i)=>'<button onclick="detail('+state.portfolio.indexOf(a)+',true)">'+pic('own'+i)+a.title+(a.edition?'<br><small>'+a.edition+'</small>':'')+'<br>'+stars(a.score)+Press.label(a)+'</button>').join('')+'</div>'+(page?'<button onclick="menu('+(page-1)+','+limited+')">Indietro</button> ':'')+(collection.length>(page+1)*9?'<button onclick="menu('+(page+1)+','+limited+')">Altre edizioni</button>':''):'')+
+ (!limited&&ids.length?'<small>Ordini · '+ids.length+' / 28</small><div id="grid">'+ids.map(i=>'<button onclick="detail('+i+',false)">'+pic('j'+i)+jobs[i][0]+'<br>'+stars(state.stars[i])+Press.label({layers:jobs[i][1],productType:jobs[i][3]})+'</button>').join('')+'</div>':(mine.length?'':'<p>Completa la prima stampa per aprire il tuo archivio.</p>'))+'<button onclick="home()">Laboratorio</button>');
  if(!limited)for(let i of ids){edge(jobs[i]);sample('j'+i,jobs[i])}edge(j);
  mine.forEach((a,i)=>{let item=asJob(a);if(item[3])edge(item);sample('own'+i,item)});edge(j)
 }
 function detail(i,mine){
  let a=mine?asJob(state.portfolio[i]):jobs[i];
- card(a,mine?state.portfolio[i].score:state.stars[i],'<button onclick="menu()">Creazioni</button> '+(mine?'':'<button onclick="studio=false;start('+i+')">Riprova · senza crediti</button>'),(state.picture===a[1]?'<small>✓ Appesa in laboratorio</small>':'<button class="hangDetail" onclick="Room.frame('+i+','+!!mine+')">'+Cue.roller+'Appendi in laboratorio · Gratis</button>'))
+ card(a,mine?state.portfolio[i].score:state.stars[i],'<button onclick="menu()">Creazioni</button> '+(mine?'':'<button onclick="studio=false;start('+i+')">Riprova · senza crediti</button>'),(!a[3]?'<button class="reprintBtn" onclick="Press.saved('+i+','+!!mine+')">↻ Ristampa a mano</button>':'')+(state.picture===a[1]?'<small>✓ Appesa in laboratorio</small>':'<button class="hangDetail" onclick="Room.frame('+i+','+!!mine+')">'+Cue.roller+'Appendi in laboratorio · Gratis</button>'))
 }
 function shareJob(){card(j,rating(),'<button onclick="pop.close()">Torna al lavoro</button>')}
 function card(a,score,back,frameButton=''){

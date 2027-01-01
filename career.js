@@ -181,7 +181,7 @@ function cleanName(s){return String(s||'').replace(/[^a-zA-Z0-9 À-ÖØ-öø-ÿ.
 function customize(){if(!busy)Room.open()}
 // Low-frequency animation stops behind dialogs and when the page is hidden.
 function idleLab(){
- if(studio&&!Route.active()&&!pop.open&&!$('premiere').open&&!$('roomEditor').open&&!busy&&!document.hidden&&!$('audioPanel').open){
+ if(studio&&!Route.active()&&!pop.open&&!$('premiere').open&&!$('roomEditor').open&&!$('pressRoom').open&&!busy&&!document.hidden&&!$('audioPanel').open){
   clock=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:performance.now()/1500;draw()
  }
  setTimeout(idleLab,96)

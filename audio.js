@@ -40,6 +40,27 @@ function pump(){
 if(!ac||document.hidden||!prefs.music)return;
 if(at<ac.currentTime)at=ac.currentTime+.035;
 while(at<ac.currentTime+.24){beat(tick++,at);at+=.375}}
+// The cloth catches the blade. A stationary finger falls silent even before release.
+let rub=null;
+function liftBlade(){
+ if(!rub)return;
+ const t=ac.currentTime,{src,g}=rub;rub=null;
+ g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.013);src.stop(t+.07)
+}
+function friction(speed){
+ if(!ac||!prefs.fx||document.hidden||speed<.025)return;
+ const t=ac.currentTime,v=cl(speed/3);
+ if(!rub){
+  const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=bus(foley);
+  g.gain.value=0;src.buffer=noise;src.loop=true;bp.type='bandpass';bp.Q.value=1.03;
+  src.connect(bp);bp.connect(g);src.start(t,Math.random());rub={src,bp,g}
+ }
+ const {src,bp,g}=rub;
+ src.playbackRate.setTargetAtTime(.42+v*.93,t,.022);
+ bp.frequency.setTargetAtTime(500+1550*v,t,.024);
+ g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.09+.26*v,t,.012);
+ g.gain.setTargetAtTime(0,t+.042,.028)
+}
 function hit(name){
 if(!prefs.fx||!ac||document.hidden)return;
 const t=ac.currentTime;
@@ -95,6 +116,8 @@ if(name==='drop'){tone(foley,t,430,.12,.19,'sine',890);hiss(foley,t,800,.06,.12)
 if(name==='press'){hiss(foley,t,1100,.31,.43,1,.05,250);tap(t+.28,1.6);tone(foley,t+.28,130,.22,.46,'sine',48);hiss(foley,t+.38,650,.31,.24,.8,.06,1900)}
 if(name==='cut'&&t-lastCut>.09){lastCut=t;hiss(foley,t,3800,.136,.3,1.45,.02,1400);tone(foley,t,633,.115,.049,'triangle',312)}
 if(name==='sew'&&(!stitch||t>stitch+.115)){stitch=t;for(let i=0;i<3;i++){let x=t+i*.048;hiss(foley,x,2400,.037,.39,1.35);tone(foley,x,422,.029,.15,'triangle',178);tone(foley,x+.014,163,.037,.18,'sine',98)}tone(foley,t,112,.18,.1,'triangle',90)}
+if(name==='contact'){tone(foley,t,166,.11,.14,'sine',69);hiss(foley,t,430,.094,.28,.8,.008,930)}
+if(name==='register'){tap(t,.62);tone(foley,t+.015,850,.15,.046,'sine',765);tone(foley,t+.021,1230,.1,.029)}
 if(name==='tap')tap(t,.52);
 if(name==='gift'||name==='win'||name==='buy'){let tones=name==='gift'?[660,880,1100,1320]:name==='buy'?[330,494,660]:[440,554,660];tones.forEach((f,i)=>{tone(foley,t+i*.084,f,.49,.108);tone(foley,t+i*.084,f*2,.24,.027)})}
 }
@@ -102,13 +125,13 @@ function togglePref(key){
 prefs[key]=!prefs[key];state.sound=prefs;save();if(!prefs.music){clearInterval(timer);timer=null}
 startSound();apply();if(key==='fx'&&prefs.fx)hit('tap');labels()}
 function labels(){for(let key of ['fx','music']){let b=$('switch'+key);if(!b)continue;b.textContent=prefs[key]?'Attivi':'Disattivati';if(key==='music')b.textContent=prefs.music?'Attiva':'Disattivata';b.setAttribute?.('aria-pressed',String(prefs[key]))}
-let b=$('audioBtn');b.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h4l5-4v14l-5-4H3Z"/>'+(prefs.music||prefs.fx?'<path d="M15 8q4 4 0 8M18 5q7 7 0 14"/>':'<path d="m15 9 6 6m0-6-6 6"/>')+'</svg>'}
+let b=$('audioBtn');b.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h4l5-4v14l-5-4H3Z"/>'+(prefs.music||prefs.fx?'<path d="M15 8q4 4 0 8M18 5q7 7 0 14"/>':'<path d="m15 9 6 6m0-6-6 6"/>')+'</svg>';const mirror=$('prSound');if(mirror?.isConnected)mirror.innerHTML=b.innerHTML}
 function volume(k,v){prefs[k]=+v;startSound();state.sound=prefs;save();apply()}
 function settings(){let box=$('audioPanel');if(!box.open)box.showModal();$('mv').value=prefs.mv;$('fv').value=prefs.fv;labels()}
-function pause(){if(ac&&ac.state==='running')ac.suspend().catch(()=>{})}
+function pause(){liftBlade();if(ac&&ac.state==='running')ac.suspend().catch(()=>{})}
 if(Context){
 for(let ev of ['pointerdown','touchend','click','keydown'])document.addEventListener(ev,e=>{if(!e.target.closest?.('[data-mute]'))startSound()},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(ac)startSound()});
 window.addEventListener('pagehide',pause);window.addEventListener('pageshow',()=>{if(ac)startSound()})}
-labels();return {hit,apply,togglePref,volume,settings}
+labels();return {hit,friction,liftBlade,apply,togglePref,volume,settings}
 })();
