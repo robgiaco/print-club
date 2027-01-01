@@ -35,7 +35,7 @@ function lab(){
  $('tip').textContent=T('Tocca una macchina o lo spazio +','Tap a machine or the + space');
  $('labActions').innerHTML='<div class="actions bnShortcuts"><button id="studioStyle" onclick="customize()">'+Cue.roller+tr('Personalizza')+Room.tag()+'</button><button id="rank50" onclick="Officina.rank()">'+T('Classifica','Ranking')+'</button><button id="plus50" onclick="Officina.more()">'+Bench.icon('more')+tr('Altro')+'</button></div>';
  $('msg').innerHTML='<button class="bnSlip" onclick="Officina.open('+m+')"><span><small>'+gear[m][0]+' · '+n+'/100</small><b>'+names[m]+'</b></span><strong>'+h+' / 1.000</strong></button>';
- $('tray').innerHTML='<div class="line50">'+state.owns.filter(i=>i<10).map(i=>btn((i?Bench.equipment(i):Bench.icon(0))+'<span>'+gear[i][0]+'<small>'+books[i].stars.length+' / 100</small></span>','Officina.open('+i+')','unit50'+(i===m?' sel50':''))).join('')+'</div>'+(count()<9?btn('<b>＋</b>'+T('Spazio libero','Free space'),'Officina.stock()','bay50'):'');
+ $('tray').innerHTML='<div class="line50">'+state.owns.filter(i=>i<10).map(i=>btn((i?Bench.equipment(i):Bench.icon(0))+'<span>'+gear[i][0]+'<small>'+books[i].stars.length+' / 100</small></span>','Officina.open('+i+')','unit50'+(i===m?' sel50':''))).join('')+'</div>'+(count()<9?btn('<b>+</b>'+T('Spazio libero','Free space'),'Officina.stock()','bay50'):'');
  $('tray').querySelector('.sel50')?.scrollIntoView?.({inline:'nearest',block:'nearest'});
  $('sub').textContent=stages[stage()]+' · '+(count()+1)+' / 10 '+tr('macchine');
  $('name').textContent=state.labName||'Print Club'
@@ -145,7 +145,7 @@ const letters=[
 ];
 function story(m,b){
  let i=(m+b)%6,s=chapters[i];if(b<6&&m===0)return {i,title:T(...s),line:T(...s.slice(2)),choices:[T(...s.slice(4)),T(...s.slice(6))],results:[T(...s.slice(8)),T(...s.slice(10))]};
- let alt=Route.story(i+6*((b+Math.floor(m/2))%3)),z=names[m].toLowerCase();
+ let alt=Route.story(i+6*((m+Math.floor(b/6))%3)),z=names[m].toLowerCase();
  let reasons=[
  [T('La scuola di montagna ha esaurito il budget. Puoi riservarci metà del lotto o fare una serie numerata per raccogliere fondi?','The mountain school ran out of funds. Reserve half the batch or sell a numbered series?'),T('Metà alla scuola','Half for the school'),T('Serie numerata','Numbered edition'),T('Li abbiamo distribuiti ai ragazzi prima della salita.','We shared them with the kids before the climb.'),T('Con il ricavato paghiamo le uscite di ottobre.','We can pay for our October hikes.')],
  [T('La neve ha isolato due frazioni. Aspettiamo che la strada riapra o saliamo a piedi per la festa?','Snow closed two roads. Wait for them to reopen or hike up in time for the festival?'),T('Una sola spedizione','One shipment'),T('Porto tutto in spalla','I’ll carry it'),T('Con un viaggio solo abbiamo risparmiato benzina.','We saved fuel with a single trip.'),T('Sei arrivato giusto in tempo per la foto!','Just in time for the photo!')]];
@@ -330,7 +330,7 @@ const boardBtn=(s,fn,cls='')=>btn(s,'Officina.'+fn,cls);
    const player=p=>'<div class="player50"><b>'+Number(p.position)+'°</b><span>'+String(p.alias).replace(/[^A-Za-z0-9 ]/g,'')+'<small>'+stages[Number(p.place)]+' · '+T('Record ','Best ')+Number(p.best)+'/100</small></span><strong>'+Number(p.levels)+'<small>'+Number(p.stars)+' ★</small></strong></div>';
    let welcome=out.me?'<div class="myRank50">'+T('La tua posizione','Your position')+player(out.me)+'</div>':Vault.preview()?'<p>'+T('Nelle anteprime puoi solo guardare.','Previews are read only.')+'</p>':!total()?'<p>'+T('Finisci il primo livello di una macchina per partecipare.','Finish a machine level to join.')+'</p>':
     '<p>'+T('Se partecipi, pubblichiamo con uno pseudonimo automatico il record di questa partita, le stelle e la sede. Aggiornamento automatico. Puoi ritirarti da questo browser.','Join to share your score, stars and location under a generated alias. Updates are automatic. Leave from this browser.')+' <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a></p>'+boardBtn(T('Partecipa','Join'),'rank(0,1)','primary wide');
-   wrap(h+welcome+'<h3>'+out.total+' '+T('laboratori','workshops')+'</h3>'+out.rows.map(player).join('')+(page?boardBtn(T('Precedenti','Previous'),'rank('+(page-1)+')'):'')+((page+1)*25<out.total?boardBtn(T('Successivi','Next'),'rank('+(page+1)+')'):'')+
+   wrap(h+welcome+'<h3>'+out.total+' '+(out.total===1?T('laboratorio','workshop'):T('laboratori','workshops'))+'</h3>'+out.rows.map(player).join('')+(page?boardBtn(T('Precedenti','Previous'),'rank('+(page-1)+')'):'')+((page+1)*25<out.total?boardBtn(T('Successivi','Next'),'rank('+(page+1)+')'):'')+
    (key()?boardBtn(T('Esci dalla classifica','Withdraw'),'rank(0,3)','plain'):'')+close())
   }catch{if(id===seq&&pop.open&&$('online50'))wrap(h+'<p>'+T('Classifica non raggiungibile. I progressi restano sul dispositivo.','Ranking unavailable. Progress stays on this device.')+'</p>'+boardBtn(T('Riprova','Try again'),'rank()')+close())}
  }

@@ -49,8 +49,29 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  const pieces=await page.evaluate(()=>plates50[0][4][0]);await tap('[data-act="strip:1"]');
  for(let id of pieces.slice(2))await tap('[data-act="ink:'+id+'"]');
  await page.locator('#made50').waitFor();await log('delivery');await tap('.pcTicket .pcMain');await tap('#joy');await log('gift');await tap('.art50 button');await tap('#pop>button:last-child');await tap('#studioStyle');await log('room');
- await page.evaluate(()=>{pop.close();home();Officina.open(0);Officina.play(0,0)});
+ await page.evaluate(()=>{Room.close();pop.close();home();Officina.open(0);Officina.play(0,0)});
  await page.setViewportSize({width:320,height:568});await checkView('short');await pic('short');
+ await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{Route.leaveStation(); pop.close();home()});
+ await page.evaluate(()=>{
+  let bh=Officina.books,sh=state.shop50,prev=Route.station,l;Route.station=entry=>{l=entry;prev(entry)};
+  if(!sh.gift.length||!sh.claimed.length)throw Error('missing gift');
+  if(!Vault.unpack(Vault.pack(state)).shop50.books[0].stars.length)throw Error('backup');
+  for(let m=0;m<10;m++){
+   let b=bh[m];b.stars=[];b.choices=[];delete b.run;
+   for(let n=0;n<100;n++){
+    if(n%5===0)b.choices.push(n%2);
+    Officina.play(m,n);if(!l||l.m!==m||l.n!==n)throw Error('machine '+m+' '+n);
+    while(pop.open&&pop.querySelector('.explain50 button'))pop.querySelector('.explain50 button').click();
+    if(l.t>=0&&(!$('pcTip')||!$('pcTip').textContent))throw Error('tip '+n);
+    if(l.t<0&&!$('trigger50'))throw Error('timing '+m+' '+n);
+    if(n===99||n===4)Officina.finish(l,3);else b.stars.push(2);delete b.run;
+   }
+  }
+  Route.leaveStation();if(Officina.levels()!==1000)throw Error('levels');
+  const copy=Vault.unpack(Vault.pack(state));if(copy.shop50.books.some(x=>x.stars.length!==100))throw Error('bad results');
+  if(copy.labName!=='Cime e colori'||copy.picture!=='srmif')throw Error('move');
+  console.log('TEST 1000')
+ });console.log('TEST 1000 LOADS, SAVES AND TEN ENDINGS');
  await page.goto('http://localhost/?lang=en&debutto=1');await page.locator('#pop .cover button.primary').waitFor();await log('english');await checkView('english');
  assert.deepEqual(errors,[]);console.log('TEST OK')
  }catch(e){console.error(e.message.slice(0,450));await log('failure');process.exitCode=1}

@@ -1145,6 +1145,7 @@ function render(){
  '<div class="pcAdvice" aria-live="polite" id="pcTip">'+(note||promptText())+'</div>'+
  '<div class="pcActions">'+Bench.commands(btn,icon,staff(0)&&!R.help,R.hist.length,L.leg,R.hist.length&&score(true)<counter,R.help<freeClues()?0:counter>1?1:2,R.hintShown)+'</div>'+
  (R.failed?tr('<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>')+btn(L.leg?tr('Rifai la commessa'):tr('Riprova subito'),'reset','pcMain')+btn(tr('Annulla la mossa')+(score(true)<counter?' · −1★':''),'back','pcPlain')+btn(L.daily?tr('Sfida di oggi'):tr('Mappa'),'map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
+ if(noMoreHints()){let a=root.querySelector('[data-act="hint"]');if(a){a.disabled=true;a.textContent=bi('Aiuti finiti','No hints left')}}
  if(R.fixed)root.querySelector('.pcSlots')?.classList.add('findSpoil');
  if(!R.failed&&!L.repair)Cue.suggest(L.t,root,R.hist,sel3,highlight);
  if(L.t===0){
@@ -1217,8 +1218,9 @@ function cell(k){
  }
  place(i,choices[0])
 }
+function noMoreHints(){return L.m!=null&&!R.hintShown&&R.help>=freeClues()+1}
 function hint(){
- if(R.failed||won)return;
+ if(R.failed||won||noMoreHints())return;
  let undoMsg=tr('Da qui non si chiude. Annulla una mossa e riprova.');
  highlight=[];sel3=-1;
  if(R.fixed){
