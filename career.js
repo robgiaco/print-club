@@ -135,7 +135,7 @@ function rewardLink(){
 function labUI(){
  let i=goal(),gap=i?item(i)[1]-state.cash:0;
  $('how').hidden=true;
- $('labActions').innerHTML='<div class="actions"><button onclick="customize()">Personalizza</button><button onclick="handbook()" aria-label="Guida">?</button></div>'+
+ $('labActions').innerHTML='<div class="actions"><button onclick="customize()">Personalizza'+Room.tag()+'</button><button onclick="handbook()" aria-label="Guida">?</button></div>'+
  (doneCount()?'<div class="actions"><button onclick="editor(0)">✎ Crea</button><button class="teal" onclick="board()">Bacheca'+(state.tourStep%3?' '+state.tourStep%3+'/3':rep()>=5&&!state.commissions?' •':'')+'</button></div>':'');
  if(!doneCount())return;
  $('labActions').innerHTML+=sprintButton();
@@ -153,23 +153,12 @@ const decor=[
  ['Originale','',''],['Abete','#24554e','#78ad98'],['Terracotta','#9f4935','#e7a075'],['Oltremare','#253753','#658cb2']
 ];
 const floors=[['Originale'],['Rovere','#edc68f','#dfb273'],['Pietra','#899699','#7b888b'],['Salvia','#b3c8ac','#a4bb9d']];
-const wallColor=n=>decor[state.decor][n+1],floorColor=(x,y)=>floors[state.floor][1+((x/32+y/32)%2)];
+const wallColor=(n,i=state.decor)=>decor[i][n+1],floorColor=(x,y,i=state.floor)=>floors[i][1+((x/32+y/32)%2)];
 function cleanName(s){return String(s||'').replace(/[^a-zA-Z0-9 À-ÖØ-öø-ÿ.-]/g,'').trim().slice(0,14)}
-function customize(){
- if(busy)return;
- let picker=(arr,k)=>'<div class="swatches">'+arr.map(([s,v],i)=>'<button class="'+(state[k]===i?'on':'')+'" onclick="paintRoom(\''+k+'\','+i+')"><i style="background:'+(v||'#e3dace')+'"></i>'+s+'</button>').join('')+'</div>';
- show('<small>La tua sede · '+stages[stage()]+'</small><h2>Fallo tuo</h2><canvas id="decorPic" width="650" height="450"></canvas><input id="labTitle" maxlength="14" placeholder="Nome del laboratorio" aria-label="Nome del laboratorio" oninput="refreshDecor()"><small>Pareti</small>'+picker(decor,'decor')+'<small>Pavimento</small>'+picker(floors,'floor')+'<button class="primary" onclick="finishRoom()">Salva e rientra</button>'+(state.poster?'<button onclick="finishRoom();team()">Cambia poster</button>':''));
- $('labTitle').value=state.labName||'';refreshDecor()
-}
-function refreshDecor(){
- let old=state.labName;state.labName=cleanName($('labTitle').value);
- diorama($('decorPic').getContext('2d'),650,450,stage(),state.owns.filter(i=>i<10));state.labName=old
-}
-function paintRoom(key,n){state[key]=n;state.labName=cleanName($('labTitle').value);save();refresh();customize()}
-function finishRoom(){state.labName=cleanName($('labTitle').value);save();home()}
+function customize(){if(!busy)Room.open()}
 // Low-frequency animation stops behind dialogs and when the page is hidden.
 function idleLab(){
- if(studio&&!Route.active()&&!pop.open&&!busy&&!document.hidden&&!$('audioPanel').open){
+ if(studio&&!Route.active()&&!pop.open&&!$('roomEditor').open&&!busy&&!document.hidden&&!$('audioPanel').open){
   clock=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:performance.now()/1500;draw()
  }
  setTimeout(idleLab,96)

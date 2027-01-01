@@ -456,6 +456,8 @@ function install(i,model){
  sound.hit('buy');buzz(14);save();sceneDirty=true;
  if(!won){render();rememberRun()}
  else{
+  let note=root.querySelector('.pcTicket .roomNote');
+  if(note&&state.roomWish)note.outerHTML=Room.goalNote();
   let el=root.querySelector('.pcTicket .pcGrowth');
   if(el)el.outerHTML='<div class="pcEquipped">✓ '+title+' · Saldo '+state.cash+' G</div>';
   let cash=root.querySelector('.pcCash');if(cash)cash.textContent=state.cash+' G'
@@ -565,9 +567,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>3.4</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
+ if(isPreview)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>3.5</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
  return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>3.4</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>3.5</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
 }
 function showPanel(){
@@ -592,13 +594,15 @@ function mount(html,kind){
 // replaces the player's half-finished customer order.
 let calendarDay=null;
 const dayLayouts=[null,sortLayouts,sheetLayouts,patchLayouts,hoops,blanks,floodPar];
+// Ignore a partially printed seasonal design if today's screens changed on upgrade.
+const compatibleDay=(d,t)=>C.dayRun?.d===d&&C.dayRun.mode===t&&(t!==0||C.dayRun.layers===DayClub.schedule(d).layers);
 const dayScore=d=>C.days?.[d]||0;
 const stamps=issue=>DayClub.weekDays.reduce((sum,_,i)=>sum+Number(!!dayScore(issue.first+i)),0);
 const stageFor=issue=>[2,0,1,0][issue.season];
 const nextPrize=count=>DayClub.thresholds.findIndex(n=>n>count);
 function dayBadge(info=DayClub.schedule()){
  let done=dayScore(info.d);
- return '<button class="dayBadge'+(done?' finished':'')+'" id="dayBadge" onclick="Route.daily()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 3V7M16 3V7M8 15L11 18L16 13"/></svg>'+(done?'Oggi ✓ · '+stamps(info)+'/7':'Sfida di oggi')+'</button>'
+ return '<button class="dayBadge'+(done?' finished':'')+'" id="dayBadge" onclick="Route.daily()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 3V7M16 3V7M8 15L11 18L16 13"/></svg>'+(done?(DayClub.seasonal?'Oggi ✓ · '+stamps(info)+'/7':'Sfida di oggi ✓'):'Sfida di oggi')+'</button>'
 }
 function drawPrize(id,info,i){
  let el=$('pc'+id);if(!el)return;
@@ -606,12 +610,14 @@ function drawPrize(id,info,i){
  g.clearRect(0,0,420,420);product(g,a.productType,a.layers,'',false,a.fabric)
 }
 function dayRibbon(info){
+ if(!DayClub.seasonal)return dayScore(info.d)?'Premio ricevuto':'Premio · '+info.fee+' G';
  let count=stamps(info),slot=nextPrize(count),gap=slot<0?0:DayClub.thresholds[slot]-count;
  if(slot<0)return 'Collezione completa';
  if(gap>7-info.day-Number(!!dayScore(info.d)))return 'Vittorie di questa settimana · '+count;
  return DayClub.products[slot]+' · '+(gap===1?'manca 1 vittoria':'mancano '+gap+' vittorie')
 }
 function weekRow(info){
+ if(!DayClub.seasonal)return '';
  return '<div class="dayWeek">'+DayClub.weekDays.map((name,i)=>{
   let now=info.day===i,done=dayScore(info.first+i);
   return '<span class="'+(now?'today ':'')+(done?'stamped':'')+'" aria-label="'+name+(now?', oggi':'')+(done?', completata':'')+'">'+name+'<i>'+(done?'✓':now?'★':i<info.day?'–':'·')+'</i></span>'
@@ -620,8 +626,15 @@ function weekRow(info){
 function daily(message=''){
  if(isPreview||!showPanel())return;
  clearTimers();L=null;R=null;sheet=null;won=false;
- let info=DayClub.schedule(),best=dayScore(info.d),count=stamps(info),resume=!!C.dayRun&&C.dayRun.d===info.d;
+ let info=DayClub.schedule(),best=dayScore(info.d),count=stamps(info),resume=compatibleDay(info.d,info.t);
  calendarDay=info.d;
+ if(!DayClub.seasonal){
+  let action=resume?'Riprendi':best?'Rigioca':'Gioca';
+  let pay=!best?'50 G alla prima vittoria · 10 G extra con tre stelle':best<3?'Raggiungi tre stelle per altri 10 G':'Hai già ricevuto tutti i crediti di oggi.';
+  const tips=['Sovrapponi i telai per riprodurre la stampa.','Dividi gli inchiostri per colore.','Incastra gli adesivi sul foglio.','Forma terne di patch senza riempire il vassoio.','Unisci tutti i punti e chiudi sulla stella.','Colora la spilla partendo dalla stella.'];
+  mount(topBar(true)+'<div class="pcBrief dayBack"><div class="dayCard simpleDay"><small>Sfida di oggi · '+DayClub.short(info.d)+'</small><div class="dayIcon">'+badge([0,2,6,1,7,3][info.t])+'</div><h1>'+info.mode+'</h1><p>'+tips[info.t]+'</p><div class="dayPlay"><b>'+(best?stars(best):'Crediti per il laboratorio')+'</b><span>'+pay+'</span></div>'+(message?'<p role="status">'+message+'</p>':'')+btn(action,'today:'+info.d,'pcMain')+'<p class="dayNext">Domani · '+info.tomorrow+'</p></div></div>','pcTalk');
+  return
+ }
  let shelf=DayClub.thresholds.map((n,i)=>{
   let earned=count>=n;
   return '<div class="dayPrize'+(earned?' earned':'')+'">'+canvasTag('day'+i,420)+'<b>'+DayClub.products[i]+'</b><span>'+(earned?'✓ In Creazioni':n+(n===1?' vittoria':' vittorie'))+'</span></div>'
@@ -647,7 +660,7 @@ function playDay(d){
  clearTimers();won=false;calendarDay=null;
  let info=DayClub.schedule(d);L=DayClub.build(info,dayLayouts);
  sheet=L.t===2?makeSheet(L.cut,true):null;
- R=C.dayRun?.d===d&&C.dayRun.mode===L.t?C.dayRun.run:createRun();
+ R=compatibleDay(d,L.t)?C.dayRun.run:createRun();
  if(L.t===3&&R.failed&&R.s.bar.length<slots())R.failed=false;
  rememberRun();render();root.querySelector('.pcWork')?.classList.add('pcUnfold')
 }
@@ -657,9 +670,9 @@ function dayFinish(){
  let best=dayScore(d),points=score(),high=Math.max(points,best);
  let bonus=high===3&&best<3?10:0,reward=(best?0:info.fee)+bonus;
  C.days??={};C.days[d]=high;C.dayRun=null;state.cash+=reward;
- let count=stamps(info),prize=best?-1:DayClub.thresholds.indexOf(count);
+ let count=stamps(info),prize=best||!DayClub.seasonal?-1:DayClub.thresholds.indexOf(count);
  if(prize!==-1)archive(DayClub.productAt(info,prize),points);
- else if(best&&high>best){
+ else if(DayClub.seasonal&&best&&high>best){
   const piece=state.portfolio.find(a=>a.wonDay===d);
   if(piece)piece.score=high
  }
@@ -669,10 +682,10 @@ function dayFinish(){
  postTimer=setTimeout(()=>{
   if(!active||!won||L?.daily!==info)return;
   let header=prize>=0?DayClub.products[prize]+' in Creazioni!':best?'Sfida rigiocata!':'Sfida completata!';
-  let next=info.day<6?'Domani · '+info.tomorrow:'Domani inizia «'+DayClub.schedule(d+1).title+'»';
+  let next=!DayClub.seasonal||info.day<6?'Domani · '+info.tomorrow:'Domani inizia «'+DayClub.schedule(d+1).title+'»';
   root.insertAdjacentHTML('beforeend','<div class="pcWin" role="status"><div class="pcTicket dayTicket"><small>'+info.title+'</small>'+
    (prize>=0?canvasTag('prize',420):'')+'<div class="pcStars">'+stars(points)+'</div><h2>'+header+'</h2><b>'+sub+'</b>'+
-   weekRow(info)+'<p>'+dayRibbon(info)+'</p><p class="dayNext">'+next+'</p>'+btn('Torna al laboratorio','exit','pcMain')+'</div></div>');
+   Room.goalNote()+weekRow(info)+(DayClub.seasonal?'<p>'+dayRibbon(info)+'</p>':'')+'<p class="dayNext">'+next+'</p>'+btn('Torna al laboratorio','exit','pcMain')+'</div></div>');
   if(prize>=0)drawPrize('prize',info,prize)
  },restful()?160:720)
 }
@@ -695,11 +708,11 @@ function setGarage(){
  $('go').className='primary'+(!n?' beacon':'');
  $('sub').textContent=stages[stage()]+' · ★ '+rep();$('name').textContent=state.labName||'Print Club';
  $('tip').textContent=n>=size?'Tre capitoli · '+medals()+'/270 ★':client(i)[1]+' · '+(n%5)+'/5';
- $('labActions').innerHTML='<div class="actions"><button onclick="customize()">Personalizza</button><button onclick="Route.guide()" aria-label="Guida">?</button></div><div class="actions"><button onclick="Route.more()">Altri giochi</button><button class="teal" onclick="Route.map()">Mappa</button></div>'+dayBadge();
+ $('labActions').innerHTML='<div class="actions"><button onclick="customize()">Personalizza'+Room.tag()+'</button><button onclick="Route.guide()" aria-label="Guida">?</button></div><div class="actions"><button onclick="Route.more()">Altri giochi</button><button class="teal" onclick="Route.map()">Mappa</button></div>'+dayBadge();
  say(canBuy()?aim()+' · Tocca la barra qui sotto.':n>=size?'18 collezioni consegnate · Migliora le tue stelle':n?'Ordine di '+client(i)[0]+' · consegna fra '+(5-n%5)+(n%5===4?' livello':' livelli'):'Il primo ordine di Ada · 5 livelli di fila')
 }
 function guide(){
- show('<small>Print Club 3.4</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
+ show('<small>Print Club 3.5</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi provare gli arredi, salvare un progetto e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
 }
 function more(){
  show('<small>Print Club · Laboratorio</small><h2>Altri giochi</h2><p>Qui trovi i lavori al banco e le sfide di stampa. I guadagni valgono anche per il nuovo capitolo.</p><button class="primary" onclick="pop.close();go()">Banco libero · '+doneCount()+'/28</button>'+(doneCount()||total()?sprintButton()+'<button onclick="editor(0)">Crea una maglietta</button><button onclick="board()">Bacheca</button>':'')+'<button onclick="pop.close()">Chiudi</button>')
@@ -752,7 +765,7 @@ function createRun(){
  return {index:L.index,s:initial,hist:[],undo:0,help:0,twists:sheet?sheet.parts.map(()=>0):[],par:L.t===1?sortPlan(initial).length:L.t===5?(L.par||floodPar[L.b-6]):0,failed:false}
 }
 function rememberRun(){
- if(L.daily){if(!won){C.dayRun={d:L.daily.d,mode:L.t,run:R};save()}return}
+ if(L.daily){if(!won){C.dayRun={d:L.daily.d,mode:L.t,layers:L.daily.layers,run:R};save()}return}
  if(L.index===total()){C.run=R;save()}
 }
 function choose(k){
@@ -836,6 +849,7 @@ function celebrate(m){
  (last&&m.fresh?'<p>«'+earned+'»</p>':'')+
  '<b>'+sub+'</b>'+(L.t===0&&has(17)&&m.points===3?'<div class="pcGoldNote">'+(gilt()===editions?'Collezione d’oro completa!':'Edizione in oro · '+gilt()+'/'+editions)+'</div>':'')+(piece?'<span class="pcGoods">'+goods.map(a=>types[a.productType]).join(' · ')+' in Creazioni</span>':'')+
  (end&&m.fresh?'<p>90 livelli completati · '+medals()+'/270 ★</p>':'')+received+growth+
+ (last&&m.fresh?(Room.goalNote()||(m.n===4?'<span class="roomNote">In Personalizza puoi appendere la tua prima stampa.</span>':'')):'')+
  (last||!m.fresh?btn(!m.fresh||end?'Mappa dei livelli':chapterDone?'Parti per '+(i===5?'il Garda':'la neve')+' →':'Continua con '+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn('Tocca per continuare','continue','pcForward'))+'</div></div>';
  root.insertAdjacentHTML('beforeend',result);if(L.t===0)plot('done',L.layers+(has(17)&&m.points===3?'G':''),true);else if(piece)workPreview('pcsouvenir',piece);
  if(!last&&m.fresh){
@@ -972,7 +986,7 @@ function render(){
   let info=L.daily;title=dayScore(info.d)?'Rigioca':'Sfida di oggi';
   trail='<div class="pcHead">'+portrait(info.who)+'<div><small>'+info.title+'</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>'+DayClub.short(info.d)+'</small></div></div>'
  }
- mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore','aria-label="Punteggio e regole"')+(L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):isPreview?'<span class="pcDemo">La partita resta invariata</span>':ribbon())+'<span class="pcRun">'+(isPreview?'':L.daily?stamps(L.daily)+'/7':(L.index<total()?'Riprova':(C.chain%3===2&&hintPenalty()===0?'Paga ×2':'Serie '+(C.chain%3)+'/3')))+'</span></div></div>'+
+ mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore','aria-label="Punteggio e regole"')+(L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):isPreview?'<span class="pcDemo">La partita resta invariata</span>':ribbon())+'<span class="pcRun">'+(isPreview?'':L.daily?(DayClub.seasonal?stamps(L.daily)+'/7':DayClub.short(L.daily.d)):(L.index<total()?'Riprova':(C.chain%3===2&&hintPenalty()===0?'Paga ×2':'Serie '+(C.chain%3)+'/3')))+'</span></div></div>'+
  '<div class="pcAdvice" aria-live="polite" id="pcTip">'+(note||promptText())+'</div>'+
  '<div class="pcActions">'+btn(icon('undo')+'Annulla','back','',''+(!R.hist.length?'disabled':''))+btn(icon('restart')+'Riprova','reset')+btn(icon('hint')+'Indizio'+(R.help<freeClues()?' gratis':score()>1?' −1★':''),'hint','pcYellow')+'</div>'+
  (R.failed?'<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>'+btn('Riprova subito','reset','pcMain')+btn('Annulla la mossa','back','pcPlain')+btn(L.daily?'Sfida di oggi':'Mappa','map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
@@ -1067,7 +1081,7 @@ function rules(){
  'Parti dal filo rosso. Trascina o tocca un foro alla volta, solo in orizzontale o verticale. Devi passarli tutti prima di chiudere sulla stella. Tocca il foro precedente per tornare indietro.',
  'La zona della stella cambia colore e assorbe le caselle dello stesso colore che toccano un suo lato. Unisci tutta la spilla. Il minimo è di '+R.par+' mosse.'
  ][L.t];
- show('<small>'+(L.daily?'Sfida di oggi':isPreview?'Prova libera':'Livello '+(L.index+1))+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p><p>Per tre stelle hai '+n+' correzioni gratuite.'+(L.t===1?' Ogni travaso oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella.</p><p>'+(L.daily?'La sfida non cambia la serie dei 90 livelli. Ricevi un solo timbro al giorno.':'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.')+'</p><button class="primary" onclick="pop.close()">Continua</button>')
+ show('<small>'+(L.daily?'Sfida di oggi':isPreview?'Prova libera':'Livello '+(L.index+1))+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p><p>Per tre stelle hai '+n+' correzioni gratuite.'+(L.t===1?' Ogni travaso oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella.</p><p>'+(L.daily?'La sfida non cambia la serie dei 90 livelli. Puoi riscuotere il premio una volta al giorno.':'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.')+'</p><button class="primary" onclick="pop.close()">Continua</button>')
 }
 function act(action){
  if(action==='continue'&&won&&L&&R&&L.index===total()-1&&L.k!==4){clearTimers();return next()}

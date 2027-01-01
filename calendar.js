@@ -1,6 +1,8 @@
 // A week runs Thursday through Wednesday, according to the wall clock in Italy.
 // Only the civil date is turned into an integer. DST has no effect on a run.
 const DayClub=(()=>{
+ // Keep archive art available. Seasonal programming is off until release.
+ const seasonal=false;
  const ms=86400000,epoch=Date.UTC(2026,11,31)/ms;
  const rome=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'});
  const dateLabel=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'short',timeZone:'UTC'});
@@ -47,7 +49,9 @@ const DayClub=(()=>{
   return day===0||day===5?0:order[mod((day<5?day-1:4)+n,5)]
  }
  function schedule(d=today()){
-  let day=mod(d-epoch,7),first=d-day,issue=event(first),t=kind(d);
+  let day=mod(d-epoch,7),first=d-day,t=kind(d);
+  const issue=seasonal?event(first):{first,n:Math.floor((first-epoch)/7),season:1,title:'Sfida di oggi',who:mod(d,6),
+   layers:['omlf','numif','srdlc','bmlwV','nuqHF','omifB','ndlwV','smig'][mod(d,8)]};
   return {...issue,d,day,t,fee:issue.festival?70:50,mode:levels[t],tomorrow:levels[kind(d+1)]}
  }
  function productAt(info,i){
@@ -98,7 +102,7 @@ const DayClub=(()=>{
   }
   return spec
  }
- return {today,short,weekDays,thresholds,products,schedule,productAt,build}
+ return {seasonal,today,short,weekDays,thresholds,products,schedule,productAt,build}
 })();
 
 // Limited-edition screens are also used by archived items and sharing cards.
