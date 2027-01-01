@@ -15,6 +15,22 @@ jobs:
       - run: for f in *.js; do node --check "$f"; done
       - name: Check public standings availability
         run: curl -fsS --max-time 10 'https://print-club-classifica.golden-bc1.workers.dev/api' | node -e "let payload=JSON.parse(require('node:fs').readFileSync(0,'utf8')); if(!Array.isArray(payload.rows))process.exit(1); console.log('Leaderboard available')"
+      - name: Verify the public release against the tested build
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),path='https://robgiaco.github.io/print-club/',v=JSON.parse(fs.readFileSync('version.json')).version;
+          (async()=>{
+           for(const name of ['index.html','boot.js','officina.js','plates50.js','valley.js','officina.css','version.json','sw.js']){
+            let url=path+(name==='index.html'?'?v='+v+'&lang=it':name+'?v='+v);
+            let r=await fetch(url,{signal:AbortSignal.timeout(15000)});
+            if(!r.ok||((await r.text()).trim()!==fs.readFileSync(name,'utf8').trim()))throw Error(name+' does not match');
+            console.log('TEST Live '+name+' verified')
+           }
+           let url=path+'?v='+v+'&debutto=1&lang=it',r=await fetch(url,{signal:AbortSignal.timeout(15000)});
+           if(!r.ok||!(await r.text()).includes('officina.js?v='+v))throw Error('preview');
+           console.log('TEST Live preview verified')
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          NODE
       - name: Run game checks when present
         run: |
           if [ -f .checks/ui.cjs ]; then
