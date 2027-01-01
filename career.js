@@ -85,10 +85,10 @@ pop.oncancel=e=>{if(runCash){e.preventDefault();return bankRun()}if(lessonOpen){
 function employ(i){if(staff(i)||state.cash<people[i][2])return;sound.hit('buy');state.team.push(i);state.cash-=people[i][2];save();home();say(people[i][0]+' è in squadra! '+people[i][3])}
 function decorate(i){state.poster=i;save();home()}
 function team(fromShop=false){show((fromShop?shopHeader(2):'<small>Squadra · Hai '+state.cash+' G</small>')+'<h2>'+(state.team.length===2?'La tua squadra':'Chi vuoi assumere?')+'</h2><p>Paghi una sola volta. Il bonus resta attivo in ogni sede.</p>'+people.map(([name,job,cost,desc],i)=>'<div class="hire"><small>'+job+'</small><b>'+name+'</b><p>'+desc+'</p>'+(staff(i)?'<div class="bond">In squadra · Bonus attivo</div>':'<button '+(state.cash<cost?'disabled':'onclick="employ('+i+')"')+'>Assumi '+name+' · '+cost+' G</button>'+(state.cash<cost?'<small>Ti mancano '+(cost-state.cash)+' G</small>':''))+'</div>').join('')+(state.poster?'<h3>Scegli il poster da appendere</h3>'+posters(false):'')+'<p><button onclick="home()">Torna al laboratorio</button></p>')}
-function tour(t=stage(),award=false){
-let n=steps[t]-count(),locked=n>0,info=['Una pressa e il primo ordine.','Più spazio per le lavorazioni.','Una parete di vetro separa i progetti dalla produzione.','Le tue collezioni entrano in vetrina.','Un tavolo per comporre le linee dedicate.'];
+function tour(t=stage()){
+let n=steps[t]-count(),locked=t>stage(),info=['Una pressa e il primo ordine.','Più spazio per le lavorazioni.','Una parete di vetro separa i progetti dalla produzione.','Le tue collezioni entrano in vetrina.','Un tavolo per comporre le linee dedicate.'];
 let tabs=stages.map((a,i)=>'<button aria-label="'+(i>stage()?'Sede bloccata '+(i+1):a)+'" class="'+(i===t?'on ':'')+(i>stage()?'future':'')+'" onclick="tour('+i+')">0'+(i+1)+'</button>').join('');
-show('<small>'+(locked?'Da sbloccare':award?'Nuova sede sbloccata':t===stage()?'La tua sede':'Sede precedente')+' · 0'+(t+1)+' / 05</small><h2>'+(locked?'Sede misteriosa':stages[t])+'</h2>'+(locked?'':'<small>'+places[t]+'</small>')+'<div class="view '+(locked?'secret':'')+'"><canvas id="tourpic" width="840" height="700"></canvas>'+(locked?'<div class="lock"><svg width="32" height="36" viewBox="0 0 32 36"><path d="M7 17V12a9 9 0 0 1 18 0v5" fill="none" stroke="#f8ac0b" stroke-width="4"/><rect x="2" y="15" width="28" height="20" rx="4" fill="#f8ac0b"/><circle cx="16" cy="24" r="3" fill="#191919"/></svg></div>':'')+'</div><div class="tabs">'+tabs+'</div><p>'+(locked?'Acquista '+(n===1?'un altro macchinario':'altri '+n+' macchinari')+' per scoprire questa sede.':award?['','Le chiavi del garage sono ancora in tasca. Per la prima volta hai spazio per tutte le tue idee.','Hai una scrivania tutta tua. Sotto il vetro tieni il primo ordine di Ada.','Una persona si ferma davanti alla vetrina. Indossa una delle tue magliette.','Dalle finestre illuminate vedi tutta la città. Ti ricordi quando bastava una pressa?'][t]:info[t])+'</p>'+(locked?'<button class="primary" onclick="shop()">Vedi i macchinari</button>':'')+'<button class="'+(locked?'plain':'primary')+'" onclick="pop.close()">'+(award?'Entra nella nuova sede':'Torna al laboratorio')+'</button>');
+show('<small>'+(locked?'Da sbloccare':t===stage()?'La tua sede':'Sede precedente')+' · 0'+(t+1)+' / 05</small><h2>'+(locked?'Sede misteriosa':stages[t])+'</h2>'+(locked?'':'<small>'+places[t]+'</small>')+'<div class="view '+(locked?'secret':'')+'"><canvas id="tourpic" width="840" height="700"></canvas>'+(locked?'<div class="lock"><svg width="32" height="36" viewBox="0 0 32 36"><path d="M7 17V12a9 9 0 0 1 18 0v5" fill="none" stroke="#f8ac0b" stroke-width="4"/><rect x="2" y="15" width="28" height="20" rx="4" fill="#f8ac0b"/><circle cx="16" cy="24" r="3" fill="#191919"/></svg></div>':'')+'</div><div class="tabs">'+tabs+'</div><p>'+(locked?'Acquista '+(n===1?'un altro macchinario':'altri '+n+' macchinari')+' per scoprire questa sede.':info[t])+'</p>'+(locked?'<button class="primary" onclick="shop()">Vedi i macchinari</button>':t?'<button class="primary" onclick="Moving.replay('+t+')">Rivivi il trasloco</button>':'')+'<button onclick="pop.close()">Torna al laboratorio</button>');
 let plan=state.owns.filter(i=>i<10);if(t!==stage())plan=[...new Set([...plan,...order])].slice(0,steps[t]+1);
 let canvas=$('tourpic');if(locked){canvas.width=24;canvas.height=20}
 diorama(canvas.getContext('2d'),canvas.width,canvas.height,t,plan)}
@@ -181,7 +181,7 @@ function cleanName(s){return String(s||'').replace(/[^a-zA-Z0-9 À-ÖØ-öø-ÿ.
 function customize(){if(!busy)Room.open()}
 // Low-frequency animation stops behind dialogs and when the page is hidden.
 function idleLab(){
- if(studio&&!Route.active()&&!pop.open&&!$('roomEditor').open&&!busy&&!document.hidden&&!$('audioPanel').open){
+ if(studio&&!Route.active()&&!pop.open&&!$('premiere').open&&!$('roomEditor').open&&!busy&&!document.hidden&&!$('audioPanel').open){
   clock=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:performance.now()/1500;draw()
  }
  setTimeout(idleLab,96)
@@ -198,6 +198,7 @@ function animateShop({g,nx,ny,cube,pot,bar,shadow,pt,gold,dark,paper}){
  function highShelf(){return [113,135,140,151,154][stage()]}
 }
 function arrival(i,before){
+ if(stage()>before){fresh=-1;popScale=1;sceneDirty=true;refresh();Moving.start();return}
  if(i>9){fresh=-1;refresh();flash('Potenziamento attivo');return}
  let a=$('arrival');
  a.hidden=false;
@@ -205,7 +206,6 @@ function arrival(i,before){
  sound.hit('lift');
  anim(1650,p=>{let k=cl((p-.36)*2);popScale=.04+.96*k+.19*Math.sin(pi*k);clock+=.04},()=>{
   fresh=-1;a.hidden=true;refresh();sound.hit('win');buzz([14,50,24]);
-  if(stage()>before){tour(stage(),true);let btn=$('pop').querySelector('.primary');btn.onclick=()=>installed(i);return}
   installed(i)
  })
 }

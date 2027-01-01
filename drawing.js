@@ -186,7 +186,10 @@ label(x+55,72,7,'COLLECTION',8,dark)
 }
 if(t===4){rack(100);for(let i=0;i<3;i++){cube(9,ny-83+i*20,0,55,18,9+i*10,'#c2bbb1');pot(30,ny-74+i*20,9+i*10,8,22,i===1?gold:dark)}tree(63,ny-23,1.3)}
 if(t===1){carton(nx-47,10);carton(nx-40,32);tree(75,21,1)}
-let loc=t===0?[[104,111],[181,100]]:t===1?[[96,105],[190,89],[92,204],[202,195]]:[];
+// Keep the first two workshops usable for one more machine.
+let tight=t===0&&plan.length>=3,spread=t===1&&plan.length>=5;
+let loc=t===0?(tight?[[78,80],[153,64],[144,134]]:[[104,111],[181,100]]):
+ t===1?(spread?[[85,89],[176,76],[88,171],[211,151],[163,225]]:[[96,105],[190,89],[92,204],[202,195]]):[];
 if(t>=2){let cols=t===2?3: t===3?3:4;for(let row=0;row<3;row++)for(let col=0;col<cols;col++)loc.push([71+col*(nx-130)/(cols-1),153+row*(ny-196)/2])}
 if(t===4){
 loc.splice(8,1);
@@ -199,7 +202,7 @@ for(let x of [361,425]){cube(x,413,3,6,6,17,dark);cube(x-9,405,20,23,20,6,gold)}
 }
 let layout=plan.map((id,k)=>[id,...loc[k]]);if(live)hits=[];
 function unit([id,x,y]){
-let s=t===0&&id===0?1.19:t===2?.90:1;
+let s=tight?.84:spread?.94:t===0&&id===0?1.19:t===2?.90:1;
 let [u,v]=pt(x,y,19),pos=g.getTransform();if(live)hits.push([id,u*pos.a+pos.e,v*pos.d+pos.f,scale*s*49]);
 g.save();g.translate(u,v);if(fresh===id&&live)s*=popScale;g.scale(s,s);g.translate(-u,-v)
 function q(dx,dy,z,l,d,h,col){cube(x+dx,y+dy,z,l,d,h,col)}

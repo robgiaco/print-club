@@ -43,8 +43,13 @@ const isHire=i=>i===13||i===14;
 gear[15]=['Ago laser',1300,'Nel filo continuo il laser evita i punti che portano a un vicolo cieco.'];
 gear[16]=['Vasca a doppio bagno',1800,'Due mosse in più per le tre stelle sullo smalto.'];
 gear[17]=['Pressa a foglia d’oro',2750,'Ogni stampa a tre stelle crea un’edizione con alloro dorato. Vale anche nelle rigiocate.'];
-const isPreview=typeof location!=='undefined'&&new URLSearchParams(location.search).get('prova')==='1';
+const moveDemo=typeof location!=='undefined'&&new URLSearchParams(location.search).get('trasloco')==='1';
+const isPreview=moveDemo||typeof location!=='undefined'&&new URLSearchParams(location.search).get('prova')==='1';
 let state={cash:0,stars:jobs.map(()=>0),owns:[0],claimed:0,last:0,models:{},team:[],opened:[],due:3,keeps:[],poster:0,bonus:0,shield:0,story:null,deck:[],tips:0};if(!isPreview)try{let r=JSON.parse(localStorage.printClubStories);if(r?.stars?.length===jobs.length)state=r}catch{}
+if(moveDemo){
+ state.owns=[0,4,1,2];state.models={4:1,1:2,2:1};state.intro=true;
+ try{state.sound=JSON.parse(localStorage.printClubStories||'{}').sound}catch{}
+}
 const has=i=>state.owns.includes(i),hearts=()=>state.stars.reduce((s,n)=>s+n,0),save=()=>{if(isPreview)return;try{localStorage.printClubStories=JSON.stringify(state)}catch{}};
 let lv=0,j=jobs[0],type=0,seq='',sel='',pct=0,lift=1,studio=true,zoomT=0,rot=-.29,drag=null,mode='print',busy=false,errors=0,aids=0,progress=0,choice=[],painted={},past=[],guide=false,stamp=0,phase=0,frameId=0;
 const art=tex(300),ac=art.getContext('2d',{willReadFrequently:true});
@@ -97,7 +102,9 @@ function flat(x,y,z,w,d,v){poly(v,[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z])}
 function rod(x,y,z,X,Y,Z,r,v){let a=point(x,y,z),b=point(X,Y,Z);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=v;c.lineWidth=r*S;c.lineCap='round';c.stroke()}
 function can(x,y,z,r,h,v){let a=point(x,y,z),b=point(x,y,z+h),R=r*S;c.save();c.translate(...a);c.fillStyle=grad(c,-R,0,R,0,'#0006',v,v,'#fff8',v,'#0003');c.beginPath();c.ellipse(0,0,R,R*U,0,0,pi);c.lineTo(-R,b[1]-a[1]);c.ellipse(0,b[1]-a[1],R,R*U,0,pi,2*pi);c.closePath();c.fill();c.restore();c.beginPath();c.ellipse(...b,R,R*U,0,0,pi*2);c.fillStyle=v;c.fill()}
 function surface(x,y,z,s,back=false){c.save();c.transform(S*C*s,S*B*U*s,back?0:-S*B*s,back?S*V*s:S*C*U*s,...point(x,y,z))}
-const stages=['Garage','Capannone','Ufficio e produzione','Showroom','Polo creativo'],steps=[0,2,4,7,9],order=[4,1,2,3,5,6,7,8,9,10,11,12,15,16,17],count=()=>state.owns.filter(i=>i>0&&i<10).length,stage=()=>steps.filter(n=>count()>=n).length-1;
+const stages=['Garage','Capannone','Ufficio e produzione','Showroom','Polo creativo'],steps=[0,3,5,7,9],order=[4,1,2,3,5,6,7,8,9,10,11,12,15,16,17],count=()=>state.owns.filter(i=>i>0&&i<10).length,stage=()=>Math.max(state.siteFloor,steps.filter(n=>count()>=n).length-1);
+// Save the previous edition's entitlement once. New careers start at zero.
+state.siteFloor??=count()===2?1:count()===4?2:0;
 let fresh=-1,popScale=1,auto=false,hits=[],preview=-1;
 function goal(){let i=state.target;return i&&!(isHire(i)?staff(i-13):has(i))?i:[...order.slice(0,9),13,14,...order.slice(9)].find(k=>isHire(k)?!staff(k-13):!has(k))}
 function item(i){
@@ -109,7 +116,10 @@ function purchaseTool(i,model){
  if(!Number.isInteger(i)||i<1||isHire(i)||!gear[i]||has(i)||![1,2].includes(model))return false;
  let cost=item(i)[1];if(state.cash<cost)return false;
  if(i<10){state.models[i]=model;if(state.valley)state.valley.voucher=0}
- state.owns.push(i);state.cash-=cost;return true
+ const previous=stage();
+ state.owns.push(i);state.cash-=cost;
+ if(stage()>previous)state.siteEntry={site:stage(),machine:i};
+ return true
 }
 function aim(){let i=goal();if(!i)return 'Laboratorio completo';let [name,cost]=item(i);return cost<=state.cash?(isHire(i)?'Assumi ':'Sblocca ')+name:name+' · mancano '+(cost-state.cash)+' G'}
 function track(i){state.target=i;save();refresh();shop()}

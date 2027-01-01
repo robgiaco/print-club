@@ -44,6 +44,16 @@ function hit(name){
 if(!prefs.fx||!ac||document.hidden)return;
 const t=ac.currentTime;
 let tap=(x,v=1)=>{hiss(foley,x,1200,.08,v*.39);tone(foley,x,231,.12,v*.23,'triangle',84)};
+// Mechanical sounds use the existing effects bus and mute setting.
+if(name==='slide'){
+ tap(t+.22,.4);hiss(foley,t+.55,1300,.91,.26,.66,.19,220);
+ tone(foley,t+.56,112,.82,.055,'triangle',72);tap(t+1.32,.42)
+}
+if(name==='canvas'){
+ hiss(foley,t+.52,550,.85,.36,.78,.14,1700);
+ for(let i=0;i<6;i++)tap(t+.56+i*.13,.19);tap(t+1.35,.55)
+}
+if(name==='switch'){tap(t+.37,.9);tap(t+.68,.48);hiss(foley,t+.65,370,.62,.18,.52,.025,135)}
 if(name==='lift'){
 hiss(foley,t,380,.87,.54,.85,.23,1200);tone(foley,t,77,.76,.14,'triangle',148);
 for(let n=0;n<16;n++){let x=t+.04+n*.044;hiss(foley,x,1300+n*120,.07,.29,1.2);tone(foley,x,450+(n%3)*120,.048,.084,'triangle',300)}

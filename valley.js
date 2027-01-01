@@ -463,11 +463,11 @@ function install(i,model){
   if(el)el.outerHTML='<div class="pcEquipped">✓ '+title+' · Saldo '+state.cash+' G</div>';
   let cash=root.querySelector('.pcCash');if(cash)cash.textContent=state.cash+' G'
  }
- let promotion=stage()>before;
- show('<div class="toolTicket"><small>'+ (promotion?'Nuova sede · ':'')+stages[stage()]+'</small><h2>'+title+(isHire(i)?' è in squadra!':' in funzione!')+'</h2><canvas width="620" height="390" id="pcNewShop"></canvas><p>'+(i<10?presentLevel(i,total())+' · '+toolDescription(i):nextPerk(i))+'</p><button class="primary" onclick="pop.close()">Continua</button></div>');
+ if(stage()>before){Moving.start();return}
+ show('<div class="toolTicket"><small>'+stages[stage()]+'</small><h2>'+title+(isHire(i)?' è in squadra!':' in funzione!')+'</h2><canvas width="620" height="390" id="pcNewShop"></canvas><p>'+(i<10?presentLevel(i,total())+' · '+toolDescription(i):nextPerk(i))+'</p><button class="primary" onclick="pop.close()">Continua</button></div>');
  diorama($('pcNewShop').getContext('2d'),620,390,stage(),state.owns.filter(k=>k<10));
  const panel=$('pcNewShop');
- setTimeout(()=>{if(pop.open&&panel.isConnected&&pop.contains(panel))pop.close()},promotion?2900:2000)
+ setTimeout(()=>{if(pop.open&&panel.isConnected&&pop.contains(panel))pop.close()},2000)
 }
 function madeToOrder(){
  let results=[];
@@ -568,9 +568,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>3.6</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
+ if(isPreview)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>3.7</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
  return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>3.6</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>3.7</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
 }
 function showPanel(){
@@ -715,7 +715,7 @@ function setGarage(){
  Cue.garage(n)
 }
 function guide(){
- show('<small>Print Club 3.6</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi provare gli arredi, salvare un progetto e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
+ show('<small>Print Club 3.7</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi provare gli arredi, salvare un progetto e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
 }
 function more(){
  show('<small>Print Club · Laboratorio</small><h2>Altri giochi</h2><p>Qui trovi i lavori al banco e le sfide di stampa. I guadagni valgono anche per il nuovo capitolo.</p><button class="primary" onclick="pop.close();go()">Banco libero · '+doneCount()+'/28</button>'+(doneCount()||total()?sprintButton()+'<button onclick="editor(0)">Crea una maglietta</button><button onclick="board()">Bacheca</button>':'')+'<button onclick="pop.close()">Chiudi</button>')
