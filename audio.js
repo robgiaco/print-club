@@ -78,6 +78,14 @@ if(name==='peel'||name==='strip'||name==='tear'){
  }
  tap(base+qty*.022,.32)
 }
+if(name==='seal'){
+  hiss(foley,t,750,.115,.37,.53,.003,170);tap(t+.023,.82);
+  tone(foley,t,129,.133,.28,'sine',52,.003);hiss(foley,t+.09,2300,.08,.105)
+}
+if(name==='camera'){
+  tap(t,.59);hiss(foley,t,3650,.057,.25,.83,.002,990);
+  tap(t+.088,.28);hiss(foley,t+.09,1750,.125,.23,1,.003,530)
+}
 if(name==='snip'){
  const x=t+.23;
  hiss(foley,x,5100,.11,.34,1.15,.011,2020);tap(x+.06,.57);

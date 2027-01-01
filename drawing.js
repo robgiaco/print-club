@@ -53,9 +53,16 @@ g.restore()}
 function diorama(g,w,h,t,plan,live=false,look=state){
 let dark='#1d1d1b',gold='#f8ac0b',paper='#f4f3ee',gray='#9d9e99',steel='#454849',ice='#9db9b7',wood='#c78f59',cream='#f2cb96',a=.866,b=.49;
 const nx=[224,284,339,428,486][t],ny=[178,268,354,400,433][t],high=[113,135,140,151,154][t],area=(nx+ny)*a,ht=(nx+ny)*b+high+16,scale=Math.min(w/(area*1.08+15),h/(ht*1.16+20));
-g.save();g.resetTransform();horizon(g,w,h,t);if(live)WorkshopLife.weather(g,w,h,t);
-g.translate(w/2+(ny-nx)*a*scale/2,h*.548+scale*(high-ht/2));g.scale(scale,scale);g.lineJoin='round';
+g.save();g.resetTransform();
 const pt=(x,y,z=0)=>[(x-y)*a,(x+y)*b-z];
+// Show the very same machine at parcel scale before placing it in the room.
+if(look.closeup){
+ const zoom=Math.min(w/122,h/128);
+ g.clearRect(0,0,w,h);g.translate(w*.5,h*.75);g.scale(zoom,zoom);g.lineJoin='round';
+ unit([look.closeup,0,0]);g.restore();return
+}
+horizon(g,w,h,t);if(live)WorkshopLife.weather(g,w,h,t);
+g.translate(w/2+(ny-nx)*a*scale/2,h*.548+scale*(high-ht/2));g.scale(scale,scale);g.lineJoin='round';
 function face(v,...q){g.beginPath();q.forEach((p,i)=>i?g.lineTo(...pt(...p)):g.moveTo(...pt(...p)));g.closePath();g.fillStyle=v;g.fill();if(v.length===7){g.strokeStyle=v;g.lineWidth=.36;g.stroke()}}
 function color(v,m){if(v.length!==7)return v;let n=parseInt(v.slice(1),16);return '#'+[n>>16,n>>8&255,n&255].map(i=>Math.round(Math.min(i*m,255)).toString(16).padStart(2,'0')).join('')}
 function tile(x,y,z,l,d,v){face(v,[x,y,z],[x+l,y,z],[x+l,y+d,z],[x,y+d,z])}
@@ -131,7 +138,7 @@ art(3,ny*.64,high*.64,2,()=>{g.scale(-1,1);txt(g,sign,0,0,t?28:17,t||look.decor?
 cube(2,ny*.48,high*.53,2,ny*.34,5,gold)
 }
 for(let y of [ny*.32,ny*.85]){cube(2,y,high-5,16,5,4,dark);cube(14,y-11,high-11,5,27,6,paper)}
-if(state.poster){art(12,ny*.28,high*.9,2,()=>{let m=high*.44;g.scale(-m/55,m/55);g.fillStyle=paper;g.fillRect(-26,-3,52,68);let im=$('atlas');if(im.naturalWidth)g.drawImage(im,(state.poster-1)*320+44,4,232,312,-23,0,46,62)})}
+if((look.poster??state.poster)){art(12,ny*.28,high*.9,2,()=>{let m=high*.44;g.scale(-m/55,m/55);g.fillStyle=paper;g.fillRect(-26,-3,52,68);let im=$('atlas');if(im.naturalWidth)g.drawImage(im,((look.poster??state.poster)-1)*320+44,4,232,312,-23,0,46,62)})}
 // The last three prints sit on a drying line above the shutter.
 if(t===0){
  const prints=state.portfolio?.filter(a=>a.valley).slice(0,3)||[];
@@ -204,11 +211,11 @@ for(let x of [361,425]){cube(x,413,3,6,6,17,dark);cube(x-9,405,20,23,20,6,gold)}
 }
 let layout=plan.map((id,k)=>[id,...loc[k]]);if(live)hits=[];
 function unit([id,x,y]){
-let s=tight?.84:spread?.94:t===0&&id===0?1.19:t===2?.90:1;
+let s=look.closeup?1:tight?.84:spread?.94:t===0&&id===0?1.19:t===2?.90:1;
 let [u,v]=pt(x,y,19),pos=g.getTransform();if(live)hits.push([id,u*pos.a+pos.e,v*pos.d+pos.f,scale*s*49]);
 g.save();g.translate(u,v);if(fresh===id&&live)s*=popScale;g.scale(s,s);g.translate(-u,-v)
 function q(dx,dy,z,l,d,h,col){cube(x+dx,y+dy,z,l,d,h,col)}
-let accent=state.models[id]===1?"#45c7c0":state.models[id]===2?"#ff962e":[gold,'#96a89b','#ce7250','#415450',gold,'#49746c','#72878a','#b46138','#719486',gold][id]
+let accent=(look.models||state.models)[id]===1?"#45c7c0":(look.models||state.models)[id]===2?"#ff962e":[gold,'#96a89b','#ce7250','#415450',gold,'#49746c','#72878a','#b46138','#719486',gold][id]
 shadow(x-35,y-19,70,43);q(-31,-17,2,62,34,5,dark);q(-30,-16,7,60,32,21,'#636961');q(-32,-18,27,64,36,3,paper);q(-31,16,8,60,1,6,accent);
 for(let i of [-26,23])q(i,16,16,3,1,8,dark)
 if(id===0){q(-15,17,15,30,1,11,'#ebbb64');label(x,y+18.5,17,'N° 001',8,dark)}
@@ -222,6 +229,22 @@ for(let k=0;k<5;k++){let a=x-17+k*8;pot(a,y-1,66,3,7,[gold,steel,'#ae5337',paper
 pot(x-10,y+5,34,9,1,gold)
 }else if(id===2){q(-27,-14,31,54,21,18,paper);q(-22,7,34,44,1,5,dark);q(-12,8,34,24,12,1,paper);q(-24,-10,49,45,10,1,accent)}
 else if(id===5){for(let i=0;i<4;i++){pot(x-21+i*14,y,30,6,12,[gold,'#bf5b36',steel,paper][i]);pot(x-21+i*14,y,42,4,5,dark)}}
+else if(id===8){
+ for(let dx of [-24,19])q(dx,-10,30,5,21,17,steel);
+ for(let k=0;k<14;k++){const a=k*pi/7;bar(x-19,y+10*Math.cos(a),45+10*Math.sin(a),x+19,y+10*Math.cos(a),45+10*Math.sin(a),5,k>7?gray:k===3?accent:paper)}
+ q(-24,-15,56,48,5,7,accent);q(12,-15,63,8,4,3,gold);q(-19,4,30,38,10,1,wood)
+}
+else if(id===7){
+ q(-18,-16,30,13,14,34,steel);q(-18,-16,60,29,25,7,wood);
+ pot(x+1,y+1,46,5,15,cream);pot(x+1,y+1,43,10,5,gold);
+ q(-15,-9,30,38,20,3,'#b85c32');label(x+7,y+11,31,'✦',6,paper);
+ bar(x+1,y,65,x+19,y,78,3,dark);pot(x+19,y,76,5,5,accent)
+}
+else if(id===6){
+ q(-22,-14,30,13,16,30,steel);q(-22,-14,57,38,22,6,accent);
+ for(let dx of [-10,9]){pot(x+dx,y+4,30,9,6,dark);pot(x+dx,y+4,36,8,1,paper);pot(x+dx,y+4,48,8,12,gray)}
+ bar(x+2,y,63,x+25,y,75,3,dark);pot(x+25,y,73,4,5,gold)
+}
 else if(id===9){q(-5,-10,30,10,5,16,steel);q(-23,-10,41,46,3,27,dark);q(-21,-7,43,42,1,23,paper);label(x,y-5,48,'Aa',16,dark);q(-13,6,30,26,8,1,gray)}
 else{q(-23,-10,30,11,19,29,steel);q(-24,-11,54,39,22,10,accent);q(-10,-5,44,20,10,10,dark);q(-13,-12,30,28,23,5,accent);bar(x+4,y,65,x+24,y,78,3,dark);pot(x+24,y,77,4,5,gold)}
 g.restore()}
@@ -234,10 +257,10 @@ if(look.corner){
 }
 if(t>0){for(let i=0;i<8;i++)tile(nx-16,ny-94+i*11,1,10,6,gold)}
 let walks=WorkshopLife.actors({g,nx,ny,t,live,pt,scale,shadow,cube,bar,pot,carton,look});
-if(state.keeps.includes('pine')){for(let k=0;k<3;k++)pot(nx-19,ny*.48,8+k*11,16-4*k,14,'#28705c');pot(nx-19,ny*.48,44,5,6,gold)}
-if(state.keeps.includes('flag')){bar(nx-8,0,high,nx-8,0,high+49,3,dark);face(gold,[nx-8,0,high+49],[nx-56,0,high+13],[nx-8,0,high+20])}
-if(state.valley?.gold?.length){cube(8,5,12,70,3,21,gold,gold);label(43,9,17,'ORO '+state.valley.gold.length,13,dark)}
-if(state.keeps.includes('plaque')){cube(nx-mark+7,5,12,mark-14,3,21,gold,gold);label(nx-mark/2,9,17,'28 / 28',14,dark)}
+if((look.keeps||state.keeps).includes('pine')){for(let k=0;k<3;k++)pot(nx-19,ny*.48,8+k*11,16-4*k,14,'#28705c');pot(nx-19,ny*.48,44,5,6,gold)}
+if((look.keeps||state.keeps).includes('flag')){bar(nx-8,0,high,nx-8,0,high+49,3,dark);face(gold,[nx-8,0,high+49],[nx-56,0,high+13],[nx-8,0,high+20])}
+if((look.goldCount??state.valley?.gold?.length)){cube(8,5,12,70,3,21,gold,gold);label(43,9,17,'ORO '+(look.goldCount??state.valley.gold.length),13,dark)}
+if((look.keeps||state.keeps).includes('plaque')){cube(nx-mark+7,5,12,mark-14,3,21,gold,gold);label(nx-mark/2,9,17,'28 / 28',14,dark)}
 if(live)animateShop({walks,g,nx,ny,cube,pot,bar,shadow,pt,gold,dark,paper});if(live&&hits.length){let active=hits.find(q=>q[0]===(fresh>=0?fresh:type))||hits[0];g.save();g.resetTransform();let r=w*(.022+.003*Math.sin(clock*4));let x=active[1],y=active[2]-active[3]*1.3;dot(g,x,y,r*1.15,dark);dot(g,x,y,r*.79,gold);g.restore()}
 g.restore()}
 function garage(){diorama(c,W,H,stage(),state.owns.filter(i=>i<10),true)}

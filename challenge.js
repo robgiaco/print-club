@@ -258,5 +258,5 @@ function bankRun(){
  let won=runCash,perfect=project.index===2;
  if(perfect)state.wonSprints=(state.wonSprints||0)+1;
  state.cash+=won;save();returnToShop();sound.hit('gift');
- show('<small>Saldo · '+state.cash+' G</small><h2>'+(perfect?'Tre su tre! ':'Incassati ')+'+'+won+' G</h2><p>Le magliette riuscite sono in Creazioni.</p>'+rewardLink()+'<button class="'+(canBuy()?'wide':'primary')+'" onclick="launchRun(0)">Nuova sfida</button><button onclick="home()">Laboratorio</button>')
+ show('<small>Saldo · '+state.cash+' G</small><h2>'+(perfect?'Tre su tre! ':'Incassati ')+'+'+won+' G</h2><p>Le magliette riuscite sono in Creazioni.</p>'+rewardLink()+'<button class="'+(canBuy()?'wide':'primary')+'" onclick="launchRun(0)">Nuova sfida</button><button onclick="home()">Laboratorio</button>');if(perfect)Finish.legacy(3)
 }

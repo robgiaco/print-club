@@ -44,7 +44,8 @@ gear[15]=['Ago laser',1300,'Nel filo continuo il laser evita i punti che portano
 gear[16]=['Vasca a doppio bagno',1800,'Due mosse in più per le tre stelle sullo smalto.'];
 gear[17]=['Pressa a foglia d’oro',2750,'Ogni stampa a tre stelle crea un’edizione con alloro dorato. Vale anche nelle rigiocate.'];
 const pressDemo=typeof location!=='undefined'&&new URLSearchParams(location.search).get('stampa')==='1';
-const tour40=typeof location!=='undefined'&&new URLSearchParams(location.search).get('studio')==='1';
+const festa=typeof location!=='undefined'&&new URLSearchParams(location.search).get('festa')==='1';
+const tour40=festa||typeof location!=='undefined'&&new URLSearchParams(location.search).get('studio')==='1';
 const moveDemo=typeof location!=='undefined'&&new URLSearchParams(location.search).get('trasloco')==='1';
 const keyDemo=!moveDemo&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('chiavi')==='1';
 const teamDemo=keyDemo||!moveDemo&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('squadra')==='1';
@@ -57,12 +58,16 @@ if(moveDemo||teamDemo){
  try{state.sound=JSON.parse(localStorage.printClubStories||'{}').sound}catch{}
 }
 if(teamDemo){state.cash=320;state.valley={scores:[],chain:0,run:null,picks:[0]}}
-if(tour40&&!teamDemo&&!isPreview){
+if(tour40&&!festa&&!teamDemo&&!isPreview){
  const n=Number(new URLSearchParams(location.search).get('ordine'));
  const done=(n>=10&&n<=90&&n%10===0?n:10)-1;
  Object.assign(state,{cash:540,owns:[0,4,1,2,3,5],models:{1:1,2:2,3:1,4:2,5:2},emblem:2,team:[0,1],intro:true,labName:'Due chiavi',
  partners:[{jobs:9,saves:2,coins:0,perfect:0},{jobs:12,saves:0,coins:120,perfect:6}],
  valley:{scores:Array(done).fill(3),picks:Array.from({length:Math.ceil(done/5)},(_,i)=>i%2),terms:Array(18).fill(1),chain:0,run:null}})
+}
+if(festa&&!isPreview&&!teamDemo&&!pressDemo){
+ Object.assign(state,{siteFloor:0,cash:230,owns:[0,4,1],models:{1:2,4:1},team:[],partners:[],emblem:2,labName:'Due chiavi',intro:true,valley:{scores:[3,3,3,3],chain:1,picks:[0],terms:[1],run:null}});
+ try{state.sound=JSON.parse(localStorage.printClubStories||'{}').sound}catch{}
 }
 const has=i=>state.owns.includes(i),hearts=()=>state.stars.reduce((s,n)=>s+n,0),save=()=>{if(isPreview||teamDemo||tour40||pressDemo)return;try{localStorage.printClubStories=JSON.stringify(state)}catch{}};
 let lv=0,j=jobs[0],type=0,seq='',sel='',pct=0,lift=1,studio=true,zoomT=0,rot=-.29,drag=null,mode='print',busy=false,errors=0,aids=0,progress=0,choice=[],painted={},past=[],guide=false,stamp=0,phase=0,frameId=0;

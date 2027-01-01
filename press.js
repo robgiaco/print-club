@@ -458,7 +458,7 @@ const Press=(()=>{
    $('prAgain').onclick=()=>reset(mode);
    if(pressDemo)$('prNext').onclick=()=>{model=(model+1)%demos.length;job=sampleJob(demos[model]);$('prTitle').textContent=job.title;reset(mode)};
    else $('prBack').onclick=leave;
-   sound.hit(all?'win':'register');buzz(all?[10,35,14]:8);glow()
+   sound.hit(all?'win':'register');buzz(all?[10,35,14]:8);glow();if(all)Finish.perfect($('prStage'),'desk')
   })
  }
  function shine(x,y=.5){

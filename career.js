@@ -79,8 +79,8 @@ function receipt(title,desc){
 function win(){if(firstPrint()){errors=0;aids=0;if(!state.lessons.includes("print"))state.lessons.push("print")}if(needsReply())return present(true);if(paid)return;sound.hit('win');paid=true;let who=owner(lv),contract=repeat?deal(who):null,perk=contract?.[2],earnedStars=rating();if(repeat){state.runs++;if(state.friends[who])state.friends[who].visits++}let old=state.stars[lv],free=Number(repeat&&bond(who)===0)+Number(perk==="guide")+Number(staff(0))+Number(state.models[type]===1),use=aids>free&&state.shield>0&&!old,score=earnedStars,gain=old?(repeat?(bond(who)===1?20:0)+(perk==='bulk'?100:perk==='guide'?90:perk==='bet'&&score===3?140:75):0):pay()+score*10+state.bonus+(score===3?state.tips:0),love=Math.max(0,score-old);
 state.stars[lv]=Math.max(old,score);let projectPay=!old?Crew.work(score,false,staff(0)&&errors>Number(has(12))&&score>1).project||0:0;let extras=projectPay+rewardSkill(score,!!gain)+(gain&&gate&&exact===gate&&gates.length===gate?20:0);gain+=extras;state.cash+=gain;if(!old){if(state.replies[lv]!=null)state.bonds[who]={kind:state.replies[lv],job:lv};if(use)state.shield--;state.bonus=0;if(score===3)state.tips=0;state.story=!state.friends[who]?10+who:roll(doneCount())}save();sceneDirty=true;refresh();
 let title='★'.repeat(score)+'☆'.repeat(3-score),desc=j[0]+' · '+(gain?'+'+gain+' G':'Già in Creazioni')+(extras?' · bonus '+extras+' G incluso':'')+(love?' · +'+love+' ♥':'')+(use?' · Pass usato':'')+(repeat&&bond(who)===1?' · inclusi 20 G di fiducia':'')+(!old&&staff(1)?' · 25 G da Teo inclusi':'');
-if(state.story>=10){state.delivery=title+' · '+desc;save();return branch()}if(state.story!==null)show(person(who,scripts[lv][3])+'<small>'+desc+'</small><h2>'+title+'</h2>'+pic('won')+'<button class="primary" onclick="branch()">'+events[state.story][0]+' ti scrive →</button>');else receipt(title,desc);
-if(state.story!==null)sample('won');if(navigator.vibrate)navigator.vibrate([22,32,28])}
+if(state.story>=10){state.delivery=title+' · '+desc;save();branch();return Finish.legacy(score)}if(state.story!==null)show(person(who,scripts[lv][3])+'<small>'+desc+'</small><h2>'+title+'</h2>'+pic('won')+'<button class="primary" onclick="branch()">'+events[state.story][0]+' ti scrive →</button>');else receipt(title,desc);
+if(state.story!==null)sample('won');Finish.legacy(score);buzz([22,32,28])}
 pop.oncancel=e=>{if(teamDemo&&!Route.active()){e.preventDefault();return Crew.exitDemo()}if(runCash){e.preventDefault();return bankRun()}if(lessonOpen){e.preventDefault();return backToWork()}if(pop.innerHTML.includes('class="cover"')){e.preventDefault();return liftDoor()}if(state.story!==null||needsReply())e.preventDefault();else if(pop.innerHTML.includes('briefArt'))acceptBrief()};
 function employ(i){if(!Route.active()&&Crew.hire(i)){home();Crew.welcome(i)}}
 function decorate(i){state.poster=i;save();home()}
@@ -88,7 +88,7 @@ function team(fromShop=false){Crew.panel(fromShop?'shop':'lab')}
 function tour(t=stage()){
 let n=steps[t]-count(),locked=t>stage(),info=['Una pressa e il primo ordine.','Più spazio per le lavorazioni.','Una parete di vetro separa i progetti dalla produzione.','Le tue collezioni entrano in vetrina.','Un tavolo per comporre le linee dedicate.'];
 let tabs=stages.map((a,i)=>'<button aria-label="'+(i>stage()?'Sede bloccata '+(i+1):a)+'" class="'+(i===t?'on ':'')+(i>stage()?'future':'')+'" onclick="tour('+i+')">0'+(i+1)+'</button>').join('');
-show('<small>'+(locked?'Da sbloccare':t===stage()?'La tua sede':'Sede precedente')+' · 0'+(t+1)+' / 05</small><h2>'+(locked?'Sede misteriosa':stages[t])+'</h2>'+(locked?'':'<small>'+places[t]+'</small>')+'<div class="view '+(locked?'secret':'')+'"><canvas id="tourpic" width="840" height="700"></canvas>'+(locked?'<div class="lock"><svg width="32" height="36" viewBox="0 0 32 36"><path d="M7 17V12a9 9 0 0 1 18 0v5" fill="none" stroke="#f8ac0b" stroke-width="4"/><rect x="2" y="15" width="28" height="20" rx="4" fill="#f8ac0b"/><circle cx="16" cy="24" r="3" fill="#191919"/></svg></div>':'')+'</div><div class="tabs">'+tabs+'</div><p>'+(locked?'Acquista '+(n===1?'un altro macchinario':'altri '+n+' macchinari')+' per scoprire questa sede.':info[t])+'</p>'+(locked?'<button class="primary" onclick="shop()">Vedi i macchinari</button>':t?'<button class="primary" onclick="Moving.replay('+t+')">Rivivi il trasloco</button>':'')+'<button onclick="pop.close()">Torna al laboratorio</button>');
+show('<small>'+(locked?'Da sbloccare':t===stage()?'La tua sede':'Sede precedente')+' · 0'+(t+1)+' / 05</small><h2>'+(locked?'Sede misteriosa':stages[t])+'</h2>'+(locked?'':'<small>'+places[t]+'</small>')+'<div class="view '+(locked?'secret':'')+'"><canvas id="tourpic" width="840" height="700"></canvas>'+(locked?'<div class="lock"><svg width="32" height="36" viewBox="0 0 32 36"><path d="M7 17V12a9 9 0 0 1 18 0v5" fill="none" stroke="#f8ac0b" stroke-width="4"/><rect x="2" y="15" width="28" height="20" rx="4" fill="#f8ac0b"/><circle cx="16" cy="24" r="3" fill="#191919"/></svg></div>':'')+'</div><div class="tabs">'+tabs+'</div><p>'+(locked?'Acquista '+(n===1?'un altro macchinario':'altri '+n+' macchinari')+' per scoprire questa sede.':info[t])+'</p>'+(locked?'<button class="primary" onclick="shop()">Vedi i macchinari</button>':t?(state.openingShots?.[t]?OpeningPhoto.button(t,'tour'):'')+'<button class="primary" onclick="Moving.replay('+t+')">Rivivi il trasloco</button>':'')+'<button onclick="pop.close()">Torna al laboratorio</button>');
 let plan=state.owns.filter(i=>i<10);if(t!==stage())plan=[...new Set([...plan,...order])].slice(0,steps[t]+1);
 let canvas=$('tourpic');if(locked){canvas.width=24;canvas.height=20}
 diorama(canvas.getContext('2d'),canvas.width,canvas.height,t,plan)}
@@ -186,18 +186,14 @@ function animateShop({walks,g,nx,ny,cube,pot,bar,shadow,pt,gold,dark,paper}){
 function arrival(i,before){
  if(stage()>before){fresh=-1;popScale=1;sceneDirty=true;refresh();Moving.start();return}
  if(i>9){fresh=-1;refresh();flash('Potenziamento attivo');return}
+ if(Finish.quiet()){fresh=-1;refresh();installed(i);return}
  let a=$('arrival');
  a.hidden=false;
  a.innerHTML='<div class="delivery"><svg viewBox="0 0 160 83" width="136" aria-hidden="true"><rect x="4" y="6" width="97" height="60" rx="5" fill="#ffb628"/><path d="M104 21h23l25 26v20h-48" fill="#fcf1d8"/><path d="M110 27h14l16 17h-30" fill="#296762"/><path d="M4 63h151v6H4" stroke="#191d20" stroke-width="4"/><text x="14" y="43" font-size="18" font-weight="900">PRINT CO.</text><g stroke="#191d20" stroke-width="8" fill="#fff8e4"><circle cx="32" cy="69" r="10"/><circle cx="126" cy="69" r="10"/></g></svg></div><b>'+gear[i][0]+' in arrivo</b>';
  sound.hit('lift');
  anim(1650,p=>{let k=cl((p-.36)*2);popScale=.04+.96*k+.19*Math.sin(pi*k);clock+=.04},()=>{
-  fresh=-1;a.hidden=true;refresh();sound.hit('win');buzz([14,50,24]);
+  fresh=-1;a.hidden=true;refresh();sound.hit('tap');buzz(10);
   installed(i)
  })
 }
-function installed(i){
- const k=8+2*i;
- show('<small>Installazione completata · '+(state.models[i]===1?'Precisione':'Serie')+'</small><h2>'+gear[i][0]+'</h2><div class="parcelPlace"><div class="duo">'+[k,k+1].map(n=>'<div>'+pic('preview'+n)+jobs[n][0]+'</div>').join('')+'</div></div><p>'+gear[i][2]+'</p><button class="primary" onclick="studio=false;start('+k+')">Prova subito · '+jobs[k][0]+'</button><button onclick="home()">Guarda il laboratorio</button>');
- Parcel.wrap(pop.querySelector('.parcelPlace'),i);
- for(let n of [k,k+1]){edge(jobs[n]);sample('preview'+n,jobs[n])}edge(j)
-}
+function installed(i){Parcel.deliver(i,'lab')}

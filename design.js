@@ -88,7 +88,7 @@ function finishDesign(){
  show('<small>'+headline+'</small><h2>'+stars(s)+(earned?' · +'+earned+' G':'')+'</h2>'+pic('posted')+
  (earned?scoreNote():'<p>La stampa libera non consuma materiali e non assegna crediti.</p>')+
  rewardLink()+'<button class="'+(canBuy()?'wide':'primary')+'" onclick="board()">'+(a.event&&state.tourStep%3?'Continua il contratto':'Bacheca')+'</button><button onclick="detail(0,true)">Condividi</button> <button onclick="home()">Laboratorio</button>');
- sample('posted',asJob(a))
+ sample('posted',asJob(a));Finish.legacy(s)
 }
 function menu(page=0,limited=false){
  if(busy)return;

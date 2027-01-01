@@ -483,10 +483,8 @@ function install(i,model){
  }
  if(isHire(i))return Crew.welcome(i-13);
  if(stage()>before){Moving.start();return}
- show('<div class="toolTicket"><small>'+stages[stage()]+'</small><h2>' +title+' in funzione!'+'</h2><div class="parcelPlace"><canvas width="620" height="390" id="pcNewShop"></canvas></div><p>'+(i<10?presentLevel(i,total())+' · '+toolDescription(i):nextPerk(i))+'</p><button class="primary" onclick="pop.close()">Continua</button></div>');
- diorama($('pcNewShop').getContext('2d'),620,390,stage(),state.owns.filter(k=>k<10));
- const panel=$('pcNewShop');Parcel.wrap(panel.parentElement,i);
- setTimeout(()=>{if(pop.open&&panel.isConnected&&pop.contains(panel))pop.close()},i<10?3400:2000)
+ if(i<10)return Parcel.deliver(i,'level');
+ show('<div class="toolTicket">'+Bench.equipment(i)+'<h2>'+title+' attivo!</h2><p>'+nextPerk(i)+'</p><button class="primary" onclick="pop.close()">Continua</button></div>')
 }
 function madeToOrder(){
  let results=[];
@@ -587,9 +585,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>4.2</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
+ if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>4.3</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
  return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>4.2</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>4.3</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
 }
 function showPanel(){
@@ -604,7 +602,7 @@ function clearTimers(){
  clearTimeout(postTimer);clearTimeout(turnTimer);holding=null;sewing=null;stamp=null;note='';highlight=[];sel3=-1
 }
 function exit(){
- if(isPreview||teamDemo){location.replace('./');return}
+ if(isPreview||teamDemo||festa){location.replace('./');return}
  if((calendarDay!==null||L?.daily)&&typeof location!=='undefined'&&new URLSearchParams(location.search).has('oggi'))window.history?.replaceState(null,'',location.pathname);
  clearTimers();active=false;root.hidden=true;root.innerHTML='';$('mainGame').inert=false;document.body.classList.remove('inValley');home()
 }
@@ -709,7 +707,8 @@ function dayFinish(){
   root.insertAdjacentHTML('beforeend','<div class="pcWin" role="status"><div class="pcTicket dayTicket"><small>'+info.title+'</small>'+
    (prize>=0?canvasTag('prize',420):'')+'<div class="pcStars">'+stars(points)+'</div><h2>'+header+'</h2><b>'+sub+'</b>'+
    Crew.receipt(crewReport)+Room.goalNote()+weekRow(info)+(DayClub.seasonal?'<p>'+dayRibbon(info)+'</p>':'')+'<p class="dayNext">'+next+'</p>'+btn('Torna al laboratorio','exit','pcMain')+'</div></div>');
-  if(prize>=0)drawPrize('prize',info,prize)
+  if(prize>=0)drawPrize('prize',info,prize);
+  if(points===3)Finish.perfect(root.querySelector('.pcTicket'))
  },restful()?160:720)
 }
 let lastDay=DayClub.today();
@@ -834,6 +833,10 @@ function openLevel(i){
  const saved=i===total()&&C.run?.index===i?C.run:null;
  if(!saved||saved.leg!=null)L=legFor(i,saved?.leg||0);
  setSheet();R=saved||createRun();
+ if(festa&&i===4&&!saved&&!isPreview&&!teamDemo&&total()===4){
+  R.s=L.layers.slice(0,-1);R.hist=[...R.s].map((_,k)=>R.s.slice(0,k));
+  note='Prova libera · Completa la stampa con il telaio '+inks[L.layers.at(-1)].name+'.'
+ }
  if(L.t===3&&R.failed&&R.s.bar.length<slots())R.failed=false;
  rememberRun();render();root.querySelector('.pcWork')?.classList.add('pcUnfold')
 }
@@ -934,21 +937,29 @@ function celebrate(m){
  }
  let last=L.k===4,end=m.n===size-1,i=L.b,chapterDone=m.fresh&&(m.n+1)%30===0;
  let sub=m.fresh?('+'+m.reward+' G'+(m.doubled?' · Paga base ×2':'')+(m.delivery?' · di cui '+m.delivery+' per la consegna':'') ):'Miglior risultato · '+stars(C.scores[m.n]);
- let label=L.t===0?'Stampa riuscita!':L.t===1?'Colori pronti!':L.t===2?'Taglio perfetto!':L.t===3?'Set completi!':L.t===4?'Ricamo riuscito!':'Smalto uniforme!';
+ let label=m.points===3?Finish.praise[L.t]:L.t===0?'Stampa riuscita!':L.t===1?'Colori pronti!':L.t===2?'Taglio riuscito!':L.t===3?'Set completi!':L.t===4?'Ricamo riuscito!':'Smalto uniforme!';
  let goods=m.products||[],piece=goods[0],earned=(last&&m.fresh&&committed(i))?briefs[i][2+Number(L.bet)][3]:chapters[i][4];
  if(last&&m.fresh&&i===2&&helped(2)&&!C.voucher)earned='Ho venduto i ritagli. Ho incluso i 65 G nella consegna.';
- let itemArt=!last&&piece&&L.t!==0?canvasTag('souvenir',420):'';
+ let itemArt=!last&&piece&&L.t!==0?canvasTag('souvenir',420):'',detail='';
+ if(!last&&m.points===3){
+  if(L.t&&!piece)itemArt=Finish.feature(Finish.proof(L.t,R.s,L.piles||patchLayouts[L.b],jarColors,chip,L.t===2?sheetView(true):'',L.t===4?spool()[0]:L.t===2?sheet.w+'/'+sheet.h:1));
+  const tally=L.t===3?(L.piles||patchLayouts[L.b]).join('').length/3:R.s.length;
+  detail='<span class="frStat">'+Finish.caption(L.t,R.hist.length,R.par,tally)+'</span>'
+ }
  let growth=m.fresh?ribbon(true,last||canBuy(),m.previous):'';
  let received=m.fresh&&m.n%10===9?'<small class="awardLine">Premio in Regali</small>':'';
- const frameIt=i===0&&last&&m.fresh&&!state.picture&&!state.roomWish&&!Cue.done('hang')&&L.t===0&&Room.printable(L.layers);
+ const party=festa&&m.n===4&&m.fresh&&goal()===2&&canBuy();
+ if(party)growth='';
+ const frameIt=!party&&i===0&&last&&m.fresh&&!state.picture&&!state.roomWish&&!Cue.done('hang')&&L.t===0&&Room.printable(L.layers);
  const doneArt=L.t===0&&(last||!m.fresh)?btn(canvasTag('done',420)+'<span>↻ Ristampa</span>','reprint','reprintTicket'):canvasTag('done',420);
- let result='<div class="pcWin" role="status"><div class="pcTicket">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(face(i))+doneArt+Imprint.delivery()+'</div><small>'+client(i)[0]+' · '+client(i)[1]+'</small>':L.t===0?doneArt:itemArt)+'<div class="pcStars" aria-label="'+m.points+' stelle">'+[1,2,3].map(n=>'<i class="'+(n<=m.points?'goldStar':'')+'">'+(n<=m.points?'★':'☆')+'</i>').join('')+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':chapterDone?'Capitolo completato!':'Ordine consegnato!'):label)+'</h2>'+
+ let result='<div class="pcWin" role="status"><div class="pcTicket'+(m.points===3?' frTop':'')+'">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(face(i))+doneArt+Imprint.delivery()+'</div><small>'+client(i)[0]+' · '+client(i)[1]+'</small>':L.t===0?doneArt:itemArt)+'<div class="pcStars" aria-label="'+m.points+' stelle">'+[1,2,3].map(n=>'<i class="'+(n<=m.points?'goldStar':'')+'">'+(n<=m.points?'★':'☆')+'</i>').join('')+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':chapterDone?'Capitolo completato!':m.points===3?'Ordine perfetto!':'Ordine consegnato!'):label)+'</h2>'+detail+
  (last&&m.fresh?'<p>«'+earned+'»</p>':'')+
  '<b>'+sub+'</b>'+(L.t===0&&has(17)&&m.points===3?'<div class="pcGoldNote">'+(gilt()===editions?'Collezione d’oro completa!':'Edizione in oro · '+gilt()+'/'+editions)+'</div>':'')+(piece?'<span class="pcGoods">'+goods.map(a=>types[a.productType]).join(' · ')+' in Creazioni</span>':'')+
  (end&&m.fresh?'<p>90 livelli completati · '+medals()+'/270 ★</p>':'')+Crew.receipt(m.crewReport)+received+(last&&m.fresh&&i>0?'<div class="mailRow">'+Post.link(i-1,'inTicket')+(end?Post.link(i,'inTicket'):'<div id="storyPrompt">'+Stories.prompt()+'</div>')+'</div>':'')+growth+
  (frameIt?btn(Cue.roller+'Prova questa stampa sulla parete · Gratis','hang','pcHang pcCue','id="hangOrder"'):last&&m.fresh?Room.goalNote():'')+
- (last||!m.fresh?btn(!m.fresh||end?'Mappa dei livelli':chapterDone?'Parti per '+(i===5?'il Garda':'la neve')+' →':'Continua con '+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn('Avanti · '+((m.n+1)%10===9?'Grande commessa':names[codes[m.n+1]])+' →','continue','pcForward'))+'</div></div>';
+ (party?btn('Scegli il plotter · '+item(2)[1]+' G →','equipment:2','pcMain'):last||!m.fresh?btn(!m.fresh||end?'Mappa dei livelli':chapterDone?'Parti per '+(i===5?'il Garda':'la neve')+' →':'Continua con '+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn('Avanti · '+((m.n+1)%10===9?'Grande commessa':names[codes[m.n+1]])+' →','continue','pcForward'))+'</div></div>';
  root.insertAdjacentHTML('beforeend',result);Post.fill(root);
+ if(m.points===3)Finish.perfect(root.querySelector('.pcTicket'));
  if(last&&m.fresh&&!frameIt&&canBuy()&&goal()<10&&!Cue.done('machine'))root.querySelector('.pcTicket .pcGrowth')?.classList.add('pcCue');
  if(L.t===0)plot('done',L.layers+(has(17)&&m.points===3?'G':''),true);else if(piece)workPreview('pcsouvenir',piece);
  if(!last&&m.fresh){
@@ -1066,13 +1077,14 @@ function patchView(){
  }).join('');
  return '<div class="pcPiles" style="--per:'+(R.s.piles.length>6?4:3)+'">'+content+'</div><div class="pcBox'+(slots()-R.s.bar.length===1?' bnLastSlot':'')+(slots()===8?' pcEight':'')+'">'+Array.from({length:slots()},(_,i)=>'<span class="'+(R.s.bar[i]&&R.s.bar.includes(R.s.bar[i].repeat(2))?'bnPair':'')+'">'+(R.s.bar[i]?chip(R.s.bar[i]):'')+'</span>').join('')+'</div>'
 }
-function sheetView(){
+function sheetView(artOnly=false){
  let grid=Array.from({length:sheet.w*sheet.h},(_,i)=>btn(sheet.holes.includes(i)?'×':'','cell:'+i,(sheet.holes.includes(i)?'pcHole':'')+flagged('c'+i),'aria-label="Riga '+(1+Math.floor(i/sheet.w))+' colonna '+(i%sheet.w+1)+'"')).join('');
  let laid=R.s.map((q,i)=>{
   if(!q)return '';
   let p=shape(sheet.parts[i],q.r),w=Math.max(...p.map(c=>c[0]))+1,h=Math.max(...p.map(c=>c[1]))+1;
   return '<div class="pcGlued" data-glue="'+i+'" style="top:'+100*q.y/sheet.h+'%;left:'+100*q.x/sheet.w+'%;width:'+100*w/sheet.w+'%;height:'+100*h/sheet.h+'%">'+pieceIcon(i,q.r)+'</div>'
  }).join('');
+ if(artOnly)return laid;
  let bench=R.s.map((q,i)=>btn(q?'✓':pieceIcon(i,R.twists[i]),'piece:'+i,'pcPiece'+(sel3===i?' pcSelect':'')+flagged(i),'aria-label="Adesivo '+badgeName[i]+'" '+(q?'disabled':''))).join('');
  return '<div class="pcBoard" id="pcBoard" style="--w:'+sheet.w+';--h:'+sheet.h+'">'+grid+laid+'</div><div class="pcPieces '+(sheet.parts.length>5?'pcDouble':'')+'" style="--per:'+(sheet.parts.length>5?Math.ceil(sheet.parts.length/2):sheet.parts.length)+'">'+bench+'</div>'
 }

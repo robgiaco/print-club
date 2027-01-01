@@ -17,7 +17,7 @@ const Moving=(()=>{
    'Dalle finestre vedi tutta la città. Sul tavolo, una collezione intera. E lì, in un angolo, la vecchia pressa usata. Le hai tenuto il posto migliore.',
    'Accendi lo studio','M12 2v10M6.5 5.8a9 9 0 1 0 11 0']
  ];
- let crate=-1,site=0,mode='',phase='',timer=0;
+ let site=0,mode='',phase='',timer=0;
  const pending=()=>state.siteEntry?.site===stage()&&stage()>0&&has(state.siteEntry?.machine);
  const reduce=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const icon=d=>'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
@@ -54,23 +54,37 @@ const Moving=(()=>{
  }
  function open(t,id,source){
   if(host.open||!book[t])return;
-  crate=id;site=t;mode=source;phase='story';
+  const parcel=source==='first'&&!state.siteEntry?.opened;
+  site=t;mode=source;phase=parcel?'parcel':'story';
   if(pop.open)pop.close();
   const [where,time,title,line,action,path]=book[t];
-  const titleBar=source==='demo'?'Anteprima':source==='replay'?'Ricordi':'Nuova sede';
-  const next=source==='demo'?'Torna al gioco':source==='replay'?'Torna alle sedi':Route.active()?'Continua l’ordine':'Entra in laboratorio';
+  const titleBar=source==='demo'||festa?'Anteprima':source==='replay'?'Ricordi':'Nuova sede';
+  const next=source==='demo'||festa?'Torna al gioco':source==='replay'?'Torna alle sedi':Route.active()?'Continua l’ordine':'Entra in laboratorio';
   const detail=source==='replay'?'':gear[id][0]+' · '+(state.models[id]===2?'Serie':'Precisione');
-  host.className='mvSite'+t;
+  const memory=source==='replay'?state.openingShots?.[site]:null;
+  const photo=source!=='replay'||memory;
+  host.className='mvSite'+t+(parcel?' frBoxFirst':'');
   host.innerHTML='<div class="mvBack"><canvas id="moveView" aria-label="Il nuovo laboratorio"></canvas>'+
-    '<div class="mvDestination"><small>'+titleBar+' · 0'+(t+1)+' / 05</small><strong>'+stages[t]+'</strong></div>'+
+    '<div class="mvDestination"><small>'+titleBar+' · 0'+(t+1)+' / 05</small><strong>'+stages[t]+'</strong>'+(photo?OpeningPhoto.button(site,'arrival'):'')+'</div>'+
     '<div class="mvWelcome">'+(t===1&&source==='first'&&Crew.vacancy()?'<b class="mvHire">'+Crew.face(0)+Crew.face(1)+'Prima assunzione sbloccata</b>':'')+(t===2&&source==='first'&&Crew.vacancy()?'<b class="mvHire">Ora hai due posti in squadra</b>':'')+(detail?'<span>✓ '+detail+'</span><p>'+(Route.active()?Route.toolDescription(id):gear[id][2])+'</p>':'')+
     '<button id="mvNext" onclick="Moving.leave()" disabled>'+next+' '+icon('M4 12h16M14 6l6 6-6 6')+'</button></div></div>'+
-    '<div class="mvStory"><div class="mvMast"><b>PRINT <em>CLUB</em></b><span>'+titleBar+' · 0'+(t+1)+' / 05</span></div>'+
-    '<div class="mvHero">'+illustration(t)+'</div><div class="mvCopy">'+
+    '<div class="mvStory"><div class="mvMast"><b>'+Imprint.icon(memory?.emblem??Imprint.index())+(memory?cleanName(memory.labName)||'Print Club':Finish.name())+'</b><span>'+titleBar+' · 0'+(t+1)+' / 05</span></div>'+
+    '<div class="mvHero">'+illustration(t)+OpeningPhoto.cut()+'</div><div class="mvCopy">'+
     '<div class="mvStamp"><i></i>'+where+' · '+time+'</div><h1 id="entryTitle">'+title+'</h1><p>'+line+'</p>'+
     '<button id="mvGo" onclick="Moving.enter()">'+action+icon(path)+'</button></div></div>'+
-    '<div class="mvDoor" aria-hidden="true">'+threshold(t)+'</div>';
-  host.showModal();host.scrollTop=0;paint()
+    '<div class="mvDoor" aria-hidden="true">'+threshold(t)+'</div>'+
+    (parcel?'<div class="frMoveBox">'+Parcel.shell(id,'move')+'</div>':'');
+  host.showModal();host.scrollTop=0;paint();
+  const cut=$('frRibbon');
+  if(cut?.isConnected)Finish.swipe(cut,enter);
+  if(parcel)Parcel.bring(host,id,story)
+ }
+ function story(){
+  if(phase!=='parcel')return;
+  phase='story';host.querySelector('.frMoveBox')?.remove?.();host.classList.remove('frBoxFirst');
+  if(mode==='first'&&state.siteEntry){state.siteEntry.opened=true;save()}
+  $('mvGo')?.focus?.({preventScroll:true})
+ 
  }
  function paint(){
   if(!host.open||!site)return;
@@ -79,13 +93,23 @@ const Moving=(()=>{
   canvas.width=Math.max(2,Math.round(rect.width*q));canvas.height=Math.max(2,Math.round(rect.height*q));
   let plan=state.owns.filter(i=>i<10);
   if(site<stage())plan=plan.slice(0,steps[site]+1);
-  diorama(canvas.getContext('2d'),canvas.width,canvas.height,site,plan)
+  const photo=mode==='replay'?state.openingShots?.[site]:null;
+  diorama(canvas.getContext('2d'),canvas.width,canvas.height,site,photo?.plan||plan,false,photo||state)
  }
  function enter(){
+  if(phase==='parcel')story();
   if(!host.open||phase!=='story')return;
-  phase='reveal';host.classList.add('unseal');
-  $('mvGo').disabled=true;$('mvNext').disabled=false;
+  if(mode!=='replay')OpeningPhoto.snap(site);
   if(mode==='first'){delete state.siteEntry;save()}
+  phase='cut';host.classList.add('frCut');
+  $('mvGo').disabled=true;$('frRibbon').disabled=true;
+  sound.hit('snip');buzz(8);
+  if(reduce())reveal();else timer=setTimeout(reveal,540)
+ }
+ function reveal(){
+  if(!host.open||phase!=='cut')return;
+  phase='reveal';host.classList.add('unseal');
+  $('mvNext').disabled=false;
   if(!reduce()){
    sound.hit(site===4?'switch':site===1?'lift':site===2?'slide':'canvas');
    buzz(12)
@@ -93,21 +117,21 @@ const Moving=(()=>{
   timer=setTimeout(()=>{
    if(!host.open||phase!=='reveal')return;
    phase='arrived';host.classList.add('settled');sound.hit('win');buzz([14,60,22]);
-   if(mode==='first')Parcel.wrap(host.querySelector('.mvBack'),crate);
+   OpeningPhoto.celebrate(host,site);
    $('mvNext').focus?.({preventScroll:true})
   },reduce()?0:1580)
  }
  function leave(){
   if(!host.open)return;
   clearTimeout(timer);
-  if(mode==='first'&&state.siteEntry){delete state.siteEntry;save()}
+  if(mode==='first'&&state.siteEntry){OpeningPhoto.snap(site);delete state.siteEntry;save()}
   host.close();host.innerHTML='';host.className='';phase='';
   let last=site;site=0;
-  if(mode==='demo'){location.replace('./');return}
+  if(mode==='demo'||festa){location.replace('./');return}
   if(mode==='replay'){tour(last);return}
   if(!Route.active())home()
  }
- host.addEventListener('cancel',e=>{e.preventDefault();leave()});
+ host.addEventListener('cancel',e=>{e.preventDefault();if(phase==='parcel')story();else leave()});
  window.addEventListener('resize',paint);
  function start(){if(pending())open(stage(),state.siteEntry.machine,'first')}
  function replay(t){if(t>0&&t<=stage())open(t,0,'replay')}

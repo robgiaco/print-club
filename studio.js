@@ -168,32 +168,33 @@ const WorkshopLife=(()=>{
   }
  }
  function actors({g,nx,ny,t,live,pt,scale,shadow,cube,bar,pot,carton,look}){
+  const team=look.team||state.team;
   if(live)targets=[];
   const now=live?clock:0,dim=t>=2?1.32:t?1.08:.84;
   const x=nx*.59,y=ny-3;
-  if(state.team.length){
+  if(team.length){
    // A narrow bench with a mug for everyone, steam and the first sketch.
    shadow(x-23,y-21,46,22);cube(x-20,y-19,1,39,16,19,'#905631');
    cube(x-23,y-21,20,45,21,4,'#e1ac6d');
-   if(staff(0)){cube(x-21,y-20,24,15,13,1,'#fffae5');bar(x-17,y-15,25,x-12,y-17,25,2,'#d77937')}
-   for(let j=0;j<=state.team.length;j++){
+   if(team.includes(0)){cube(x-21,y-20,24,15,13,1,'#fffae5');bar(x-17,y-15,25,x-12,y-17,25,2,'#d77937')}
+   for(let j=0;j<=team.length;j++){
     const u=x-10+j*12,v=y-5;
     pot(u,v,24,4,7,['#fff4d8','#ce5d36','#529b89'][j]);pot(u,v,31,3,.6,'#643627');
     bar(u,v,28,u+6,v,28,2,'#fff5ce');
     const [a,b]=pt(u,v,33);stroke(g,'M'+a+' '+b+'q'+(Math.sin(now*6+j)*5)+' -6 0 -12','#ffffff99',1.6)
    }
   }
-  for(let i of state.team){
+  for(let i of team){
    const u=nx*(i ? .76 : .39),v=ny-4;
    shadow(u-12,v-8,20,8);g.save();g.translate(...pt(u,v,0));g.scale(dim,dim);
    artist(g,i,now*1.5+i*4);
-   const name=people[i][0],ready=Stories.ready(i);
+   const name=people[i][0],ready=!look.photo&&Stories.ready(i);
    box(g,-21,3,42,15,6,ready?'#ffcd68':'#142f2df0');txt(g,name+(ready?' !':''),0,14,11,ready?'#522b14':'#fff6d8',35);
    if(live){let m=g.getTransform();targets.push([i,m.e,m.f-30*m.d,23*m.a,43*m.d])}
    g.restore()
   }
   // The ginger cat alternates between its box and a walk along the edge.
-  const sleep=state.team.length||Math.floor(now/11)%2===0;
+  const sleep=team.length||Math.floor(now/11)%2===0;
   if(sleep){
    const u=nx-37,v=t?ny*.55:ny*.615;
    carton(u,v);carton(u-3,v-2,15);
@@ -266,26 +267,4 @@ const Stories=(()=>{
   if(studio&&!Route.active())refresh()
  }
  return {ready,talk,accept,advance,clue,link,prompt,print}
-})();
-const Parcel=(()=>{
- // The machine has already been paid for. The paper is purely tactile and opens itself as well.
- function wrap(panel,i){
-  if(i<1||i>9||!panel?.isConnected||!panel.insertAdjacentHTML||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-  panel.insertAdjacentHTML('beforeend','<button class="newParcel" aria-label="Scarta '+gear[i][0]+'"><span class="parcelSide leftWing"><i>'+Imprint.icon(Imprint.index())+'</i></span><span class="parcelSide rightWing"><b>PRINT<br>CLUB</b><em>↑ ↑</em></span><span class="parcelStrip"></span><strong>Apri il pacco →</strong></button>');
-  const p=panel.querySelector('.newParcel');
-  let done=false,hold=null;
-  function open(){
-   if(done||!p.isConnected||!p.closest('dialog[open]'))return;
-   done=true;p.classList.add('torn');p.tabIndex=-1;
-   sound.hit('tear');buzz([9,40,9,38,12]);setTimeout(()=>p.remove(),870)
-  }
-  p.onpointerdown=e=>{hold=e.clientX;p.setPointerCapture?.(e.pointerId)};
-  p.onpointermove=e=>{if(hold===null||done)return;
-   let dx=Math.abs(e.clientX-hold);p.style.setProperty('--tear',cl(dx/55));
-   if(dx>=44)open()
-  };
-  p.onpointercancel=()=>{hold=null;p.style.removeProperty('--tear')};
-  p.onclick=open;setTimeout(open,950)
- }
- return {wrap}
 })();
