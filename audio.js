@@ -45,6 +45,12 @@ if(!prefs.fx||!ac||document.hidden)return;
 const t=ac.currentTime;
 let tap=(x,v=1)=>{hiss(foley,x,1200,.08,v*.39);tone(foley,x,231,.12,v*.23,'triangle',84)};
 // Mechanical sounds use the existing effects bus and mute setting.
+if(name==='ring'){
+ for(const [at,freq,v] of [[0,2840,.038],[.041,4210,.022],[.093,2080,.026]]){
+  hiss(foley,t+at,5400,.036,.13,1.5);
+  tone(foley,t+at,freq,.16,v,'sine',freq*.98,.002)
+ }
+}
 if(name==='slide'){
  tap(t+.22,.4);hiss(foley,t+.55,1300,.91,.26,.66,.19,220);
  tone(foley,t+.56,112,.82,.055,'triangle',72);tap(t+1.32,.42)

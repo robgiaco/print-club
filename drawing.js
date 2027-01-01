@@ -99,8 +99,10 @@ if(Room.printable(look.picture)){
   g.drawImage(compose(look.picture),-size*.41,size*.09,size*.82,size*.82)
  })
 }else{
-label(nx-mark/2,5,high*.52,'0'+(t+1),mark*.63,t?gold:dark);label(nx-mark/2,5,high*.38,'PRINT CLUB',mark*.099,t?paper:dark)
+label(nx-mark/2,5,high*.54,'0'+(t+1),Math.min(high*.55,mark*.63),t?gold:dark);label(nx-mark/2,5,high*.41,'PRINT CLUB',Math.min(high*.087,mark*.099),t?paper:dark)
 }
+const framed=Room.printable(look.picture);
+art(nx-mark/2,7,high*(framed ? .135 : .218),1,()=>Imprint.wall(g,look.emblem,high*(framed ? .215 : .31)));
 if(!t){
 cube(11,2,0,99,4,92,dark);for(let z=6;z<91;z+=8)cube(14,6,z,93,2,7,'#bbbcb4','#d4d4cc')
 cube(52,8,14,18,3,3,dark);for(let x=19;x<107;x+=22)cube(x,9,63,17,1,10,'#8aa9ac')

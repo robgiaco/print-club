@@ -572,9 +572,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>3.8</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
+ if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>3.9</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
  return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>3.8</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>3.9</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
 }
 function showPanel(){
@@ -720,7 +720,7 @@ function setGarage(){
  Cue.garage(n)
 }
 function guide(){
- show('<small>Print Club 3.8</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi provare gli arredi, salvare un progetto e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Dal secondo laboratorio puoi assumere Mia o Teo. Con l’ufficio puoi averli entrambi. Dopo cinque nuovi lavori insieme ricevi un regalo personale.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
+ show('<small>Print Club 3.9</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi cambiare gratis il simbolo che compare sulla parete, sulle chiavi e sulle consegne. Puoi anche provare gli arredi e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Dal secondo laboratorio puoi assumere Mia o Teo. Con l’ufficio puoi averli entrambi. Dopo cinque nuovi lavori insieme ricevi un regalo personale.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
 }
 function more(){
  show('<small>Print Club · Laboratorio</small><h2>Altri giochi</h2><p>Qui trovi i lavori al banco e le sfide di stampa. I guadagni valgono anche per il nuovo capitolo.</p><button class="primary" onclick="pop.close();go()">Banco libero · '+doneCount()+'/28</button>'+(doneCount()||total()?sprintButton()+'<button onclick="editor(0)">Crea una maglietta</button><button onclick="board()">Bacheca</button>':'')+'<button onclick="pop.close()">Chiudi</button>')
@@ -853,7 +853,7 @@ function celebrate(m){
  if(!L||L.index!==m.n||!active||!won)return;
  if(teamDemo){
   const help=staff(0)?(m.crewReport?.saved?'La correzione non ti è costata punti.':'Con Mia potevi annullare una mossa senza perdere una stella.'):(m.crewReport?.win?'Teo ha chiuso l’accordo.':'Teo ha tenuto i due timbri. Il prossimo lavoro da tre stelle chiuderà l’accordo.');
-  root.insertAdjacentHTML('beforeend','<div class="pcWin"><div class="pcTicket"><small>Fine della prova</small><h2>'+stars(m.points)+' · +'+m.reward+' G</h2><p>'+help+'</p>'+Crew.receipt(m.crewReport)+'<p>La tua partita è rimasta invariata.</p><button class="pcMain" onclick="location.reload()">Prova con '+(staff(0)?'Teo':'Mia')+'</button>'+btn('Torna al gioco','exit','pcPlain')+'</div></div>');return
+  root.insertAdjacentHTML('beforeend','<div class="pcWin"><div class="pcTicket"><small>Fine della prova</small><h2>'+stars(m.points)+' · +'+m.reward+' G</h2><p>'+help+'</p>'+Crew.receipt(m.crewReport)+'<p>La tua partita è rimasta invariata.</p><button class="pcMain" onclick="location.reload()">'+(keyDemo?'Riprova dall’inizio':'Prova con '+(staff(0)?'Teo':'Mia'))+'</button>'+btn('Torna al gioco','exit','pcPlain')+'</div></div>');return
  }
  let last=L.k===4,end=m.n===size-1,i=L.b,chapterDone=m.fresh&&(m.n+1)%30===0;
  let sub=m.fresh?('+'+m.reward+' G'+(m.doubled?' · Paga base ×2':'')+(m.delivery?' · di cui '+m.delivery+' per la consegna':'') ):'Miglior risultato · '+stars(C.scores[m.n]);
@@ -864,7 +864,7 @@ function celebrate(m){
  let growth=m.fresh?ribbon(true,last,m.previous):'';
  let received=m.fresh&&m.n%10===9?'<small>Un regalo ti aspetta in laboratorio</small>':'';
  const frameIt=last&&m.fresh&&!state.picture&&!state.roomWish&&!Cue.done('hang')&&L.t===0&&Room.printable(L.layers);
- let result='<div class="pcWin" role="status"><div class="pcTicket">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(face(i))+canvasTag('done',420)+'</div><small>'+client(i)[0]+' · '+client(i)[1]+'</small>':L.t===0?canvasTag('done',420):itemArt)+'<div class="pcStars" aria-label="'+m.points+' stelle">'+[1,2,3].map(n=>'<i class="'+(n<=m.points?'goldStar':'')+'">'+(n<=m.points?'★':'☆')+'</i>').join('')+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':chapterDone?'Capitolo completato!':'Ordine consegnato!'):label)+'</h2>'+
+ let result='<div class="pcWin" role="status"><div class="pcTicket">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(face(i))+canvasTag('done',420)+Imprint.delivery()+'</div><small>'+client(i)[0]+' · '+client(i)[1]+'</small>':L.t===0?canvasTag('done',420):itemArt)+'<div class="pcStars" aria-label="'+m.points+' stelle">'+[1,2,3].map(n=>'<i class="'+(n<=m.points?'goldStar':'')+'">'+(n<=m.points?'★':'☆')+'</i>').join('')+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':chapterDone?'Capitolo completato!':'Ordine consegnato!'):label)+'</h2>'+
  (last&&m.fresh?'<p>«'+earned+'»</p>':'')+
  '<b>'+sub+'</b>'+(L.t===0&&has(17)&&m.points===3?'<div class="pcGoldNote">'+(gilt()===editions?'Collezione d’oro completa!':'Edizione in oro · '+gilt()+'/'+editions)+'</div>':'')+(piece?'<span class="pcGoods">'+goods.map(a=>types[a.productType]).join(' · ')+' in Creazioni</span>':'')+
  (end&&m.fresh?'<p>90 livelli completati · '+medals()+'/270 ★</p>':'')+Crew.receipt(m.crewReport)+received+growth+

@@ -69,9 +69,9 @@ const Crew=(()=>{
  function panel(where){
   if(!teamDemo&&vacancy()&&isHire(goal())&&canBuy())Cue.mark('crew'+state.team.length);
   const demo=where==='demo',shopView=where==='shop',active=where==='level',size=state.team.length;
-  const title=demo?'Con chi vuoi provare?':!capacity()&&!size?'Qui si lavora da soli':!vacancy()?'La tua squadra':size?'Un posto in più':'Chi assumi per primo?';
+  const title=demo?(keyDemo?'A chi dai la seconda chiave?':'Con chi vuoi provare?'):!capacity()&&!size?'Qui si lavora da soli':!vacancy()?'La tua squadra':size?'Un posto in più':'Chi assumi per primo?';
   let missing=steps[size?2:1]-count();
-  const line=demo?'Un livello di prova con 320 G. La tua partita resta invariata.':
+  const line=demo?(keyDemo?'Tre macchinari dopo, nel capannone c’è posto per due. Prova con 320 G senza cambiare la tua partita.':'Un livello di prova con 320 G. La tua partita resta invariata.'):
    !vacancy()&&size<2?'Acquista '+(missing===1?'un altro macchinario':'altri '+missing+' macchinari')+' per '+(size?'il secondo posto.':'assumere nella prossima sede.'):
    size===2?'I talenti sono attivi in tutte le sedi.':(size?'':capacity()===1?'Un solo posto. ':'Due posti liberi. ')+'Paghi una volta, il talento resta attivo.';
   const first=size===1?(vacancy()?1-state.team[0]:state.team[0]):!size&&state.target===14?1:0;
@@ -85,10 +85,13 @@ const Crew=(()=>{
  }
  function welcome(i){
   const name=people[i][0],inLevel=Route.active();
-  const words=i?'«Ho già un contatto. Con tre lavori da tre stelle ci porta 60 G in più.»':'«Alla prima sbavatura ci penso io. E se ti blocchi, tocca il mio ritratto.»';
-  show('<section class="crewHello crewMember'+i+'"><small>'+people[i][1]+' · '+(teamDemo?'Prova':'In squadra')+'</small>'+face(i)+
-   '<h2>'+name+' è dei nostri!</h2><p>'+words+'</p>'+
-   '<div class="crewPromise">'+(teamDemo?(i?'Parti da 2/3. Fai tre stelle per vedere il bonus.':'Prova “Indizio” e annulla una mossa.'): 'Tra 5 nuovi lavori, '+name+' avrà un regalo per te.')+'</div>'+
+  const first=state.team.length===1;
+  const words=i?(first?'«Una chiave tutta mia? Allora domattina apro io. Tu prepara i campioni, ho già un cliente in mente.»':'«Ho già un contatto. Mia prepara i bozzetti e io porto il caffè. Tre tazze, finalmente!»'):
+    (first?'«È per me? Allora domani arrivo prima. Voglio provare un colore che ho visto all’alba.»':'«Ho portato una scatola di colori. Teo dice che ci manca solo lo spazio per tenerli!»');
+  sound.hit('ring');
+  show('<section class="crewHello crewMember'+i+'"><small>'+(first?'La seconda chiave':'La squadra al completo')+' · '+people[i][1]+'</small><div class="keyPortrait">'+face(i)+Imprint.keys(Imprint.index())+'</div>'+
+   '<h2>Una chiave per '+name+'</h2><p>'+words+'</p>'+
+   '<div class="crewPromise">'+(teamDemo?(i?'Parti da 2/3. Fai tre stelle per vedere il bonus.':'Prova “Indizio” e annulla una mossa.'): (i?'Tre nuovi livelli da tre stelle valgono 60 G in più.':'Tocca il ritratto di Mia per un indizio gratuito.')+'<br>Fra 5 lavori ti aspetta un regalo.')+'</div>'+
    '<button class="primary" onclick="'+(teamDemo?'Route.next()':'pop.close()')+'">'+(teamDemo?'Prova con '+name:inLevel?'Continua':'Torna al laboratorio')+'</button></section>')
  }
  function receipt(report){

@@ -32,7 +32,7 @@ const Cue=(()=>{
   let [key,,el,line]=spot;
   target=key;node=el;
   if(key==='style'){
-   el.insertAdjacentHTML('beforeend','<span id="studioTip">Nome, pareti e<br>pavimento <b>gratis</b></span>')
+   el.insertAdjacentHTML('beforeend','<span id="studioTip">Nome, simbolo<br>e colori <b>gratis</b></span>')
   }
   if(line)say(line);
   el.classList.add('pcCue')
@@ -205,7 +205,7 @@ const Room=(()=>{
  // Purchases and the saved project are separate. A preview never changes the save.
  let draft,tab=0,compare=false,pictures=[],cursor=0,receipt='',framed=false,held=null;
  const normalize=look=>{
-  const out={labName:cleanName(look.labName),picture:printable(look.picture)?look.picture:''};
+  const out={labName:cleanName(look.labName),emblem:Imprint.clean(look.emblem??state.emblem),picture:printable(look.picture)?look.picture:''};
   for(let key of keys.slice(0,-1)){
    let n=look[key];out[key]=Number.isInteger(n)&&catalog[key][1][n]?n:0
   }
@@ -263,9 +263,14 @@ const Room=(()=>{
   $('roomShelf').innerHTML='<div class="roomName"><label for="roomName">Nome</label><input id="roomName" maxlength="14" placeholder="Dai un nome al laboratorio" autocomplete="off" oninput="Room.rename(this.value)"></div>'+
    rows.map(([k,label],row)=>'<div class="studioRow"><b>'+label+'</b><div class="studioColors'+(!row&&!changed()&&!Cue.done('paint')?' pcCue':'')+'">'+
    catalog[k][1].slice(0,4).map((name,i)=>'<button aria-label="'+label+' · '+name+'" aria-pressed="'+(draft[k]===i)+'" onclick="Room.color('+row+','+i+')"><canvas width="180" height="108" id="sample'+k+i+'"></canvas><span>'+name+'</span></button>').join('')+'</div></div>').join('');
+  $('roomShelf').insertAdjacentHTML('beforeend','<div class="studioRow emblemLine"><b>Simbolo</b>'+Imprint.choices(draft.emblem,'Room.emblem')+'</div>');
   $('roomName').value=draft.labName;
   for(let [k] of rows)for(let i=0;i<4;i++)sampleItem($('sample'+k+i).getContext('2d'),k,i);
   update()
+ }
+ function emblem(i){
+  if(tab!==-1||i!==Imprint.clean(i)||draft.emblem===i)return;
+  draft.emblem=i;receipt='';sound.hit('ring');Cue.learn('paint');select(-1)
  }
  function color(row,i){
   if(tab!==-1||!Number.isInteger(i)||i<0||i>3)return;
@@ -285,7 +290,7 @@ const Room=(()=>{
    for(let key of bill(draft))free[key]=current[key];
    held={draft,base:{...free}};draft=free;receipt=''
   }else if(n!==-1&&held){
-   for(let key of ['labName','decor','floor'])if(draft[key]!==held.base[key])held.draft[key]=draft[key];
+   for(let key of ['labName','decor','floor','emblem'])if(draft[key]!==held.base[key])held.draft[key]=draft[key];
    draft=held.draft;held=null
   }
   tab=n;compare=false;
@@ -387,10 +392,10 @@ const Room=(()=>{
    const before=normalize(state);
    for(let k of Object.keys(before))if(state.roomWish[k]===before[k])state.roomWish[k]=draft[k]
   }else delete state.roomWish;
-  Cue.learn('applied');Object.assign(state,draft);save();close();sound.hit('buy');buzz(14);
+  Cue.learn('applied');Object.assign(state,draft);Imprint.applyLogo();save();close();sound.hit('buy');buzz(14);
   flash(cost?'Laboratorio rinnovato · −'+cost+' G':'Laboratorio aggiornato')
  }
  host.addEventListener('cancel',e=>{e.preventDefault();close()});
- return {open,frame,color,close,select,toggle,paint,pick,rename,reset,later,apply,tag,goalNote,place,printable,wall,tiles,lamp,plaque,furniture}
+ return {open,frame,color,emblem,close,select,toggle,paint,pick,rename,reset,later,apply,tag,goalNote,place,printable,wall,tiles,lamp,plaque,furniture}
 })();
 window.addEventListener('resize',Room.paint);
