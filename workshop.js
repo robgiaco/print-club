@@ -48,7 +48,8 @@ const tour40=typeof location!=='undefined'&&new URLSearchParams(location.search)
 const moveDemo=typeof location!=='undefined'&&new URLSearchParams(location.search).get('trasloco')==='1';
 const keyDemo=!moveDemo&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('chiavi')==='1';
 const teamDemo=keyDemo||!moveDemo&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('squadra')==='1';
-const isPreview=moveDemo||typeof location!=='undefined'&&new URLSearchParams(location.search).get('prova')==='1';
+const stickerDemo=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adesivi')==='1';
+const isPreview=stickerDemo||moveDemo||typeof location!=='undefined'&&new URLSearchParams(location.search).get('prova')==='1';
 let state={cash:0,stars:jobs.map(()=>0),owns:[0],claimed:0,last:0,models:{},team:[],opened:[],due:3,keeps:[],poster:0,bonus:0,shield:0,story:null,deck:[],tips:0};if(!isPreview&&!teamDemo&&!tour40&&!pressDemo)try{let r=JSON.parse(localStorage.printClubStories);if(r?.stars?.length===jobs.length)state=r}catch{}
 if(pressDemo){state.intro=true;try{state.sound=JSON.parse(localStorage.printClubStories||'{}').sound}catch{}}
 if(moveDemo||teamDemo){

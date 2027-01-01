@@ -490,3 +490,11 @@ body,.pc button,.pc{font-family:"Avenir Next","Trebuchet MS",system-ui,sans-seri
  #labActions .dayBadge{min-height:34px;padding-block:6px}
 }
 @media(prefers-reduced-motion:reduce){.pc .dayCard,.pc .dayTicket #pcprize{animation:none}}
+
+.pc .pcBoard .pcSliding{opacity:.17;filter:none}
+.pc .pcGhost.pcBlocked{opacity:.54;filter:drop-shadow(0 3px 4px #a53818bc)}
+.pc .pcBoard.pcShifting button.pcLanding{background:#ffcf61;box-shadow:inset 0 0 0 3px #cf8422;transition:none}
+.pc .pcBoard.pcShifting .pcHinted:not(.pcLanding){background:#eee0bc;outline:none}
+.pc .pcBoard,.pc .pcPiece{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.pc .pcBoard button{cursor:grab}
+.pc .pcBoard.pcShifting button{cursor:grabbing}

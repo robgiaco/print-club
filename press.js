@@ -243,7 +243,7 @@ const Press=(()=>{
   a.href=paper.toDataURL('image/png');room.appendChild(a);a.click();a.remove()
  }
  const room=$('pressRoom');
- let job,mode,plates,step,grip,locked,shown,marks,plateArt,grade,lighting;
+ let job,mode,plates,step,grip,locked,shown,marks,plateArt,grade,lighting,front=0;
  const tee=a=>a&&!a.productType&&a.layers&&[...a.layers].every(id=>inks[id]);
  const sampleJob=i=>({title:jobs[i][0],layers:jobs[i][1],productType:jobs[i][3],fabric:jobs[i][4]});
  const demos=[2,8,3,5];
@@ -298,19 +298,20 @@ const Press=(()=>{
   loadPlate();controls()
  }
  function controls(){
-  [...$('prChoice').children].forEach(el=>{el.disabled=!!(grip||locked||step>0&&!shown)});
+  [...$('prChoice').children].forEach(el=>{el.disabled=!!(grip||locked||(step>0||front>0)&&!shown)});
   if($('prTap'))$('prTap').disabled=!!(grip||locked)
  }
  function marksLine(){
   $('prMarks').innerHTML=plates.map((p,i)=>'<span style="--dye:'+p.color+'" class="'+(step===i?'current':i<step?'applied':'')+'">'+(marks[i]===true?'★':i<step?'✓':'')+'</span>').join('');
  }
  function loadPlate(){
+  front=0;
   const ink=plates[step];
   screen($('prMesh'),ink,mode);
   $('prTouch').setAttribute('aria-label','Stendi '+inkName()+' · '+(step+1)+' di '+plates.length);
   marksLine();paint(0);
   $('prText').textContent=(step+1)+' / '+plates.length+'  ·  '+inkName();
-  $('prHint').textContent=step===0?'Trascina in giù e rilascia sulla linea dorata.':marks.at(-1)===true?'★ Centrata! Centra le altre per firmarla.':marks.at(-1)===null?'Prova a trascinare fino alla linea dorata.':'Rilascia tra i due segni dorati.';
+  $('prHint').textContent=step===0?'Rilascia sulla linea dorata. Puoi solo scendere.':marks.at(-1)===true?'★ Centrata! Fai il pieno di stelle per firmarla.':marks.at(-1)===null?'Prova a trascinare fino alla linea dorata.':'Fuori centro. Rilascia tra i segni dorati.';
   $('prStage').classList.toggle('prGuide',step===0)
  }
  function inkName(){return inks[plates[step].id].name}
@@ -329,7 +330,9 @@ const Press=(()=>{
    t.save();t.beginPath();t.rect(0,0,300,cl(p)*300);t.clip();
    gloss(t,part.img,y,.72);t.restore()
   }
-  if(inBand(p)){
+  if(!locked&&p>1.05){
+   for(let x of [-36,336]){dot(t,x,300,12,'#9b3b24');txt(t,'×',x,305,16,'#fff2dc')}
+  }else if(!locked&&inBand(p)){
    for(let x of [-36,336]){dot(t,x,300,15,'#ffb73355');dot(t,x,300,11,'#1d5147');txt(t,'★',x,305,14,'#ffd472')}
   }
   blade(t,y,part.color,cl(.1+k*.24),cl(dx*.00082,-.044,.044),p*10+dx*.014);
@@ -340,7 +343,7 @@ const Press=(()=>{
   if(locked||grip||e.button!==0||!e.isPrimary)return;
   const r=e.currentTarget.getBoundingClientRect(),toLine=r.top+r.height*375/450-e.clientY;
   // A pull starting on the handle or the ink meets the guide at the fingertip.
-  grip={pid:e.pointerId,x:e.clientX,y:e.clientY,h:cl(toLine,r.height*.27,r.height*.85),r,p:0,meter:gauge(),moved:false};
+  grip={pid:e.pointerId,x:e.clientX,y:e.clientY,h:cl(toLine,r.height*.27,r.height*.85),r,start:front,position:front,meter:gauge(),moved:false};
   e.currentTarget.setPointerCapture?.(e.pointerId);
   if(shown){lighting=null;return}
   controls();$('prStage').classList.remove('prGuide');sound.hit('contact');buzz(5)
@@ -351,14 +354,22 @@ const Press=(()=>{
   if(!h.moved&&Math.hypot(dy,dx)<6)return;
   h.moved=true;
   if(shown){$('prHint').textContent='Scegli una finitura per ristampare.';shine(cl((e.clientX-h.r.left)/h.r.width),cl((e.clientY-h.r.top)/h.r.height));return}
-  // A relative drag keeps the print accessible even if the player grips below the handle.
-  const p=cl(dy/h.h,0,1.14);
-  if(inBand(p)!==inBand(h.p)){
-   if(inBand(p)){buzz(9);sound.hit('register')}
-   $('prHint').textContent=inBand(p)?'★ Ora lascia!':p>1.05?'Risali appena fino alla linea.':'Scendi fino alla linea dorata.'
-   $('prStage').classList.toggle('prOn',inBand(p))
+  // Ink is permanent. Keep the furthest contact, including points the browser
+  // groups in one event. Passing the far edge can never be undone on release.
+  const at=y=>cl(h.start+(y-h.y)/h.h,0,1.14);
+  let peak=front;
+  for(const sample of e.getCoalescedEvents?.()||[])peak=Math.max(peak,at(sample.clientY));
+  h.position=at(e.clientY);
+  peak=Math.max(peak,h.position);
+  if(peak<=front)return;
+  if(peak>1.05&&front<=1.05){
+   $('prStage').classList.remove('prOn');$('prHint').textContent='Oltre la linea. Questa passata è fuori centro.';
+   sound.hit('tap');buzz([7,36,7])
+  }else if(inBand(peak)&&front<.95){
+   buzz(9);sound.hit('register');$('prHint').textContent='★ Ora lascia!';
+   $('prStage').classList.add('prOn')
   }
-  h.p=p;paint(Math.min(p,1.08),h.meter(p),dx)
+  front=peak;paint(Math.min(front,1.08),h.meter(front),dx)
  }
  function up(e){
   if(!grip||e.pointerId!==grip.pid)return;
@@ -368,33 +379,28 @@ const Press=(()=>{
    else if(!reduce())$('prCotton').style.transform='';
    return
   }
-  if(!h.moved){commit(0,null);return}
-  if(h.p<.42){retract(h.p);return}
-  commit(h.p,inBand(h.p))
+  if(!h.moved){commit(front,null);return}
+  if(!front){controls();return}
+  commit(front,inBand(front)&&inBand(h.position))
  }
  function cancel(){
   if(!grip)return;
   grip=null;sound.liftBlade();
   if(!room.open)return;
-  if(!shown){paint(0);$('prStage').classList.remove('prOn');controls();$('prHint').textContent='Trascina in giù e rilascia sulla linea dorata.'}
-  else $('prCotton').style.transform=''
+  if(shown){$('prCotton').style.transform='';return}
+  controls();
+  if(front<=1.05)$('prHint').textContent=front?'Riprendi da qui. Il colore resta sul tessuto.':'Rilascia sulla linea dorata. Puoi solo scendere.'
  }
  window.addEventListener('blur',cancel);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
- function retract(p){
-  locked=true;controls();
-  frames($('prTool'),reduce()?0:200,t=>paint(p*(1-ease(t))),()=>{
-   locked=false;controls();$('prHint').textContent='Trascina un po’ più in basso.'
-  })
- }
- function tap(){if(locked||grip||shown)return;sound.hit('contact');buzz(5);commit(0,null)}
+ function tap(){if(locked||grip||shown)return;sound.hit('contact');buzz(5);commit(front,null)}
  function commit(from,hit){
   const auto=hit===null,el=$('prTool'),end=step+1===plates.length;
   locked=true;controls();$('prStage').classList.remove('prGuide','prOn');
   if(auto)sound.hit('ink');
   const ms=reduce()?0:auto?565:Math.round(132+265*Math.max(0,1-from));
   frames(el,ms,t=>{
-   let x=cl(t/.85),p=auto?x*.52+.48*smooth(x):from+(1-from)*ease(x);
+   let x=cl(t/.85),p=from+Math.max(0,1-from)*(auto?x*.52+.48*smooth(x):ease(x));
    paint(Math.min(p,1.08),1.6+Math.sin(pi*x),0,end?1:cl((1-t)*4))
   },()=>{
    marks.push(hit);plateArt.getContext('2d').drawImage(plates[step].img,0,0);
