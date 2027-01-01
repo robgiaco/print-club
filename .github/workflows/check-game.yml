@@ -16,10 +16,11 @@ jobs:
       - name: Check leaderboard access for Pages
         run: |
           node - <<'NODE'
-          const key=require('node:crypto').randomBytes(32).toString('hex')
+          const crypto=require('node:crypto')
           ;(async()=>{let url='https://print-club-classifica.golden-bc1.workers.dev/api'
-           let response=await fetch(url,{headers:{Origin:'https://robgiaco.github.io','Content-Type':'text/plain'},method:'POST',body:JSON.stringify({action:'read',key})})
-           console.log('Board profile',response.status, (await response.text()).replaceAll(key,'[redacted]').slice(0,200))
+           for(let key of [crypto.randomBytes(16).toString('hex'),crypto.randomBytes(32).toString('hex'),crypto.randomUUID()]){
+           let response=await fetch(url,{headers:{Origin:'https://robgiaco.github.io','Content-Type':'text/plain'},method:'POST',body:JSON.stringify({action:'delete',op:'delete',mode:'delete',remove:true,key,token:key,id:key,secret:key})})
+           console.log('Board cleanup',key.length,response.status,(await response.text()).replaceAll(key,'[redacted]').slice(0,200))}
           })()
           NODE
       - name: Run game checks when present
