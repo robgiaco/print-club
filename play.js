@@ -3,7 +3,7 @@ let lessonOpen=false;
 const firstPrint=()=>!project&&lv===0&&!state.stars[0]&&!repeat;
 function handbook(){show('<small>Print Club · Guida</small><h2>Dal garage allo studio</h2><div class="book"><b>01 · Il cliente</b><p>Tocca Gioca o scegli un banco. Rispondi al cliente e guarda il campione prima di iniziare.</p><b>02 · La lavorazione</b><p>Guida ti mostra il gesto senza costi. Aiuto interviene sul lavoro e può costare stelle dopo la prima maglietta.</p><b>03 · La consegna</b><p>Consegna il prodotto per incassare i crediti. I clienti tornano con nuovi ordini e a volte ti lasciano un regalo.</p><b>04 · Il prossimo traguardo</b><p>Nello Shop scegli la prossima macchina. Ogni acquisto apre due lavori e ti avvicina alla nuova sede.</p><b>05 · Stelle e Bacheca</b><p>Inizi con 3 stelle. Ogni imprecisione ne costa una, fino a un minimo di una. Con 3 consegne perfette di fila ottieni 45 G. La reputazione apre le commissioni a 5 stelle e i contratti a 8.</p></div><button class="primary" onclick="pop.close()">Torna al laboratorio</button><button onclick="opening()">Rivedi l’intro</button>')}
 function opening(){
-show('<div class="cover"><div class="brand">PRINT <em>CLUB</em><button data-mute onclick="sound.settings()">Audio</button></div><div class="prologue"><small>Print Club 3.5 · Dolomiti · 05:47</small><h1>La prima alba</h1><p>Hai speso tutto per una pressa usata. Sul banco, una sola maglietta bianca.</p><p>Sogni un laboratorio pieno di persone. Intanto qualcuno bussa.</p><button class="primary" onclick="liftDoor()">'+(doneCount()?'Rientra in laboratorio':'Apri il garage ↑')+'</button></div></div>')}
+show('<div class="cover"><div class="brand">PRINT <em>CLUB</em><button data-mute onclick="sound.settings()">Audio</button></div><div class="prologue"><small>Print Club 3.6 · Dolomiti · 05:47</small><h1>La prima alba</h1><p>Hai speso tutto per una pressa usata. Sul banco, una sola maglietta bianca.</p><p>Sogni un laboratorio pieno di persone. Intanto qualcuno bussa.</p><button class="primary" onclick="liftDoor()">'+(doneCount()?'Rientra in laboratorio':'Apri il garage ↑')+'</button></div></div>')}
 function liftDoor(){
 sound.hit('lift');state.intro=true;save();pop.close();home();$('shutter').hidden=false;$('shutter').className='rise';$('go').focus?.()}
 function guideKey(){return mode==='print'&&!firstPrint()?'register2':mode==='print'?(auto?'print':'manual'):mode==='trace'?(type===2?'plotter2':'needle2'):mode==='press'?('timing'+type):mode}
@@ -37,7 +37,7 @@ dress();if(studio)Route.setGarage();if(!studio&&!pop.open&&!needsReply()&&!busy)
 
 function controls(){
 let t=$('tray');t.innerHTML='';
-if(studio){let n=steps[stage()+1]-count();t.innerHTML='<button class="goal" onclick="focusGoal()"><small>'+(n?(n===1?'1 macchina':n+' macchine')+' per la prossima sede':'Polo creativo · Sede completa')+'</small>'+aim()+'<div class="rail"><div style="width:'+(goal()?Math.min(100,100*state.cash/item(goal())[1]):100)+'%"></div></div></button>';return}
+if(studio){let n=steps[stage()+1]-count();t.innerHTML='<button class="goal" onclick="if(canBuy()&&goal()<10)Cue.mark(\'machine\');focusGoal()"><small>'+(n?(n===1?'1 macchina':n+' macchine')+' per la prossima sede':'Polo creativo · Sede completa')+'</small>'+aim()+'<div class="rail"><div style="width:'+(goal()?Math.min(100,100*state.cash/item(goal())[1]):100)+'%"></div></div></button>';return}
 if(mode==='stack')return buildStack(t);
 if(mode==='pull')return;
 if(hasMeter()){t.innerHTML='<div class="meter"><div id="zone"></div><i id="needle"></i></div>';let r=radius();$('zone').style.left=((center()-r)*100)+'%';$('zone').style.width=200*r+'%';$('needle').style.left=(100*phase)+'%';return}
@@ -310,6 +310,7 @@ function roomDraw(){
  if(type===4){for(let i=0;i<2;i++){c.beginPath();c.arc(...point(0,0,2),S*(142+i*6),0,pi*2);c.strokeStyle=i?'#edb372':'#ac7541';c.lineWidth=S*6;c.stroke()}}
 }
 function dress(){
+ if(!studio)Cue.clear();
  const trace=mode==='trace', swipe=mode==='print',touch=trace?rhythm:auto;
  $('undo').disabled=false;
  $('cash').disabled=$('who').disabled=$('joy').disabled=runJobNow();

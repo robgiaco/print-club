@@ -103,11 +103,11 @@ function menu(page=0,limited=false){
 }
 function detail(i,mine){
  let a=mine?asJob(state.portfolio[i]):jobs[i];
- card(a,mine?state.portfolio[i].score:state.stars[i],'<button onclick="menu()">Creazioni</button> '+(mine?'':'<button onclick="studio=false;start('+i+')">Riprova · senza crediti</button>'))
+ card(a,mine?state.portfolio[i].score:state.stars[i],'<button onclick="menu()">Creazioni</button> '+(mine?'':'<button onclick="studio=false;start('+i+')">Riprova · senza crediti</button>'),(state.picture===a[1]?'<small>✓ Appesa in laboratorio</small>':'<button class="hangDetail" onclick="Room.frame('+i+','+!!mine+')">'+Cue.roller+'Appendi in laboratorio · Gratis</button>'))
 }
 function shareJob(){card(j,rating(),'<button onclick="pop.close()">Torna al lavoro</button>')}
-function card(a,score,back){
- show('<small>Cartolina da condividere</small><canvas id="postcard" width="960" height="1200"></canvas><div id="exportNote" aria-live="polite"></div><button id="shareBtn" class="primary">Condividi immagine</button><a id="download" download="Print-Club.png">Salva PNG</a><p>'+back+'</p>');
+function card(a,score,back,frameButton=''){
+ show('<small>Cartolina da condividere</small><canvas id="postcard" width="960" height="1200"></canvas>'+frameButton+'<div id="exportNote" aria-live="polite"></div><button id="shareBtn" class="primary">Condividi immagine</button><a id="download" download="Print-Club.png">Salva PNG</a><p>'+back+'</p>');
  let canvas=$('postcard'),g=canvas.getContext('2d');g.scale(2,2);
  g.fillStyle='#153f3d';g.fillRect(0,0,480,600);dot(g,240,246,178,'#edaa40');
  for(let i=0;i<28;i++){g.save();g.translate(240,246);g.rotate(i*pi/14);box(g,186,-1,50,2,1,'#faf1d433');g.restore()}
