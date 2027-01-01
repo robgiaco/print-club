@@ -72,11 +72,11 @@ const Bench=(()=>{
    ['0',tr('Ristampa libera'),tr('Scegli una maglietta e prova a firmarla'),'Press.pick()'],
    ['2',tr('Disegna una maglietta'),tr('Combina colori, tessuti e telai'),'editor(0)'],
    ['contract',tr('Bacheca'),tr('Commissioni e contratti'),'board()'],
-   ['map',tr('Guida al gioco'),tr('Regole, laboratorio e suggerimenti'),'Route.guide()'],
+   ['map',tr('Guida al gioco'),tr('Regole, laboratorio e suggerimenti'),'Officina.tour()'],
    ['more',bi('Impostazioni','Settings'),bi('Lingua, salvataggi, privacy e assistenza','Language, backups, privacy and support'),'Desk.open()']
   ];
   return tr('<div class="giftHead"><h2>Altri giochi</h2><button onclick="pop.close()">Chiudi</button></div><div class="bnList">')+features.map(([k,a,b,fn],i)=>{
-    if(i===1&&!Press.available()||[2,3].includes(i)&&!n&&!doneCount())return '';
+    if(i===1&&!Press.available()||[2,3].includes(i)&&!n&&!doneCount()&&!Officina.levels())return '';
     return '<button onclick="'+fn+'">'+icon(k)+'<span><b>'+a+'</b><small>'+b+'</small></span>›</button>'
   }).join('')+'</div>'+((n||doneCount())?sprintButton():'')
  }

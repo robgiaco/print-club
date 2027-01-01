@@ -241,7 +241,7 @@ const Room=(()=>{
   else Cue.mark('hang');
   pictures=[{layers:'',title:tr('Base')},{layers:'!eagle',title:tr('Aquila alpina')}];
   const add=(layers,title)=>{if(printable(layers)&&!pictures.some(a=>a.layers===layers))pictures.push({layers,title})};
-  for(let i of state.team)add(Stories.print(i),tr('Progetto di ')+people[i][0]);
+  Officina.prints(add);for(let i of state.team)add(Stories.print(i),tr('Progetto di ')+people[i][0]);
   for(let i of state.opened)if(Post.medal('#'+i))add('#'+i,tr('Commessa ')+(i-7)*10);
   for(let b of Post.all())add(Post.key(b),Post.name(b)+' · '+Post.where(b));
   Crew.prints.forEach((s,i)=>{if(state.opened.includes(17+i))add(s,giftName(17+i))});

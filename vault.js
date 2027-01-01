@@ -37,6 +37,7 @@ const Vault=(()=>{
  function check(b){if(!b)throw Error('Invalid save')}
  function portable(s){
   const p=JSON.parse(JSON.stringify(s));
+  if(p.shop50)for(const b of p.shop50.books)delete b.run;
   if(p.valley){p.valley.run=null;p.valley.dayRun=null}
   return p
  }
@@ -51,6 +52,13 @@ const Vault=(()=>{
    for(let k of Object.keys(x)){check(!(k in Object.prototype)&&k!=='prototype'&&k.length<160&&!/[<>&"\\]/.test(k));safe(x[k],d+1)}
   }
   safe(s,0);
+  if(s.shop50){
+   const d=s.shop50;
+   check(int(d.last,9)&&s.owns.includes(d.last)&&list(d.books,10,(b)=>b&&list(b.stars,100,n=>int(n,3)&&n>0)&&list(b.choices,20,n=>int(n,1)))&&d.books.length===10);
+   for(const a of ['gift','met','claimed','seen'])check(list(d[a],a==='seen'?12:6,n=>int(n,a==='seen'?11:5)));
+   check(d.claimed.every(i=>d.gift.includes(i)));
+   d.books.forEach((b,m)=>check((!b.stars.length||s.owns.includes(m))&&b.choices.length>=Math.ceil(b.stars.length/5)&&b.choices.length<=Math.floor(b.stars.length/5)+1))
+  }
   check(int(s.last??0,jobs.length-1)&&int(s.siteFloor??0,4)&&int(s.emblem??0,4)&&int(s.poster??0,3));
   check(s.story==null||int(s.story,5)||int(s.story,15)&&s.story>=10);
   for(let k of ['team','badges','opened','readPlaces','readJobs','deck'])check(list(s[k]||[],150,n=>int(n,({team:1,badges:2,opened:18,deck:5})[k]??150)));

@@ -77,13 +77,13 @@ const Imprint=(()=>{
  function cover(){draft=index();chapter(!!keyDemo)}
  function chapter(mark){
   const back=state.intro&&!keyDemo;
-  let story='<small>'+bi('Dolomiti · 05:47','Dolomites · 05:47')+'</small><h1>'+bi('La prima alba','First light')+'</h1>'+
-   '<p>'+bi('A fine turno, al rifugio, disegnavi le cime di casa sulle tovagliette. Una sera una ragazza ha indicato una delle tue montagne.','After your shift at the mountain hut, you’d sketch the peaks you grew up with on paper placemats. One evening a hiker pointed to one of them.')+'</p>'+
-   '<blockquote>'+bi('«È la mia prima cima! Me la stampi su una maglietta?»','“That’s my first summit! Could you put it on a T-shirt for me?”')+'</blockquote>'+
-   '<p>'+bi('Con le mance hai comprato una pressa usata. Oggi apri il garage di casa. Per la prima volta decidi tu cosa stampare, come farlo e per chi.','You bought a second-hand press with your tips. Today you open the garage at home. For the first time, you decide what to print, how to make it and who it’s for.')+'</p>'+
+  let story='<small>'+bi('Milano · 1973','Milan · 1973')+'</small><h1>'+bi('La strada di casa','The road home')+'</h1>'+
+   '<p>'+bi('Sei un ragazzo delle Dolomiti. A Milano gestisci una latteria con i tuoi fratelli. Ogni mattina, prima che arrivi il latte, disegni sul retro degli scontrini le montagne che ti mancano.','You’re a young man from the Dolomites. In Milan you run a dairy shop with your brothers. Before the milk arrives each morning, you sketch the peaks you miss on the backs of receipts.')+'</p>'+
+   '<blockquote>'+bi('«Me la fai su una maglietta? È la prima cima che ho salito con mio padre.»','“Could you put that on a shirt? It’s the first peak I climbed with Dad.”')+'</blockquote>'+
+   '<p>'+bi('La cliente esce. Tu giri lo scontrino e fai due conti. Magliette per i rifugi, poi magari toppe per le guide. E se ti inventassi così un lavoro per tornare a casa e restare fra le tue montagne?','The customer leaves. You turn the receipt over and do the sums. Shirts for mountain huts, then maybe patches for guides. Could this be a way to make a living back home in the mountains?')+'</p>'+
    '<button class="primary" onclick="Imprint.chapter(true)">'+bi('Scegli il tuo simbolo →','Choose your emblem →')+'</button>';
   if(mark)story='<small>'+(keyDemo?tr('Anteprima · '):'')+bi('Dolomiti · 05:48','Dolomites · 05:48')+'</small><h1>'+ (keyDemo?bi('La prima alba','First light'):bi('La tua firma','Your signature'))+'</h1>'+
-   '<p>'+bi('Il simbolo che scegli oggi sarà sulla chiave del garage, sulla parete di ogni laboratorio e sul sigillo dei tuoi ordini.','Your emblem will be on your garage key, on the wall of every workshop and on the seal of your orders.')+'</p>'+
+   '<p>'+bi('Con i risparmi della latteria hai comprato una pressa usata. Nel garage di casa manca solo la tua firma. La ritroverai sulle chiavi, in ogni laboratorio e sul sigillo degli ordini.','Your savings from the dairy paid for a used press. Your garage back home just needs your signature. Your emblem will follow you on the keys, in each workshop and on your order seals.')+'</p>'+
    '<div id="keyOptions">'+choices(draft,'Imprint.choose')+'</div>'+
    '<div id="markMeaning45" aria-live="polite">'+meaning(draft)+'</div><div class="markChange45">'+bi('Puoi cambiarlo gratis in Personalizza.','Change it for free in Customise.')+'</div>'+
    '<button class="primary" onclick="liftDoor()">'+(keyDemo?tr('Prova il primo giorno in squadra →'):back?tr('Rientra in laboratorio ↑'):tr('Apri il garage ↑'))+'</button>';

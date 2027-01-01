@@ -108,7 +108,7 @@ const Finish=(()=>{
 const Parcel=(()=>{
  function shell(i,context){
   const n=String(count()).padStart(2,'0'),lab=Finish.name(),k=8+i*2,move=context==='move',local=context==='lab';
-  const lesson=state.models[i]===2?tr('+15 G per ogni nuovo livello di ')+Route.machineActivity(i)+tr(' e +35 G al banco.'):Route.nextPerk(i);
+  const lesson=Officina.perk(i);
   return tr('<div class="frBox" role="region" aria-label="Consegna macchinario">')+
    tr('<div class="frKicker">Consegna n° ')+n+' · '+machineModel(i)+'</div><h2>'+gear[i][0]+'</h2>'+
    '<div class="frStage"><div class="frSun"></div><canvas id="frUnit" width="550" height="550" aria-label="'+gear[i][0]+'"></canvas>'+
@@ -119,7 +119,7 @@ const Parcel=(()=>{
     '</button></div>'+
    tr('<div class="frInstruction" aria-live="polite">Scorri sul nastro o tocca il pacco.</div>')+
    '<div class="frUnwrapped" hidden><p><b>'+machineModel(i)+'</b> · '+lesson+'</p>'+
-   (local?'<div class="duo">'+[k,k+1].map(n=>'<div>'+pic('preview'+n)+jobs[n][0]+'</div>').join('')+'</div><button class="primary" onclick="studio=false;start('+k+tr(')">Prova subito · ')+jobs[k][0]+'</button>':
+   (local?'<button class="primary" onclick="Officina.open('+i+')">'+bi('Scopri i 100 livelli','Explore the 100 levels')+'</button>':
     move?tr('<p class="frRoomNote">Qui non ci stiamo più. Le chiavi della nuova sede sono arrivate insieme alla macchina.</p>'):'<p class="frRoomNote">'+Route.toolDescription(i)+'</p>')+
    '</div><button class="frLeave" type="button">'+(move?tr('Salta alla nuova sede'):local?tr('Torna al laboratorio'):tr('Continua senza scartare'))+'</button></div>'
  }
@@ -143,9 +143,9 @@ const Parcel=(()=>{
     box.querySelector('.frUnwrapped').hidden=false;
     leave.textContent=context==='move'?tr('Vai alla nuova sede →'):context==='lab'?tr('Guarda il laboratorio'):tr('Continua l’ordine');
     if(context!=='lab')leave.classList.add('primary');
-    if(context==='lab'){
-     for(let q=8+2*i;q<=9+2*i;q++){edge(jobs[q]);sample('preview'+q,jobs[q])}edge(j)
-    }
+
+
+
     sound.hit('ring');buzz(14);
     if(document.activeElement===document.body||document.activeElement===strip)leave.focus({preventScroll:true})
    }
