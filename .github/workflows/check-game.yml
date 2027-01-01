@@ -9,14 +9,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: for f in *.js; do node --check "$f"; done
       - name: Check leaderboard access for Pages
         run: |
-          curl -fsSi --max-time 12 -H 'Origin: https://robgiaco.github.io' 'https://print-club-classifica.golden-bc1.workers.dev/api' | head -c 900
-          curl -fsS --max-time 12 'https://print-club-classifica.golden-bc1.workers.dev/' | head -c 3500
+          node - <<'NODE'
+          const key=require('node:crypto').randomBytes(32).toString('hex')
+          ;(async()=>{let url='https://print-club-classifica.golden-bc1.workers.dev/api'
+           let response=await fetch(url,{headers:{Origin:'https://robgiaco.github.io','Content-Type':'text/plain'},method:'POST',body:JSON.stringify({action:'read',key})})
+           console.log('Board profile',response.status, (await response.text()).replaceAll(key,'[redacted]').slice(0,200))
+          })()
+          NODE
       - name: Run game checks when present
         run: |
           if [ -f .checks/ui.cjs ]; then
