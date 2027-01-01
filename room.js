@@ -22,10 +22,10 @@ const Cue=(()=>{
   const priority=[
    ['style',needsStyle(),$('studioStyle')],
    ['play',!n,$('go')],
-   ['machine',canBuy()&&goal()<10,$('tray').querySelector('.goal'),'Tocca la barra per scegliere la macchina.'],
-   ['gift',available().length&&!state.opened.length,$('joy'),'Il primo regalo ti aspetta in alto a destra.'],
-   ['works',!state.picture&&(state.portfolio?.length||doneCount()),$('undo'),'In Creazioni puoi appendere una stampa.'],
-   ['crew'+state.team.length,Crew.vacancy()&&canBuy()&&isHire(goal()),$('help'),'Scegli chi assumere in Squadra.']
+   ['machine',canBuy()&&goal()<10,$('tray').querySelector('.goal'),'Tocca la macchina qui sotto.'],
+   ['gift',available().length&&!state.opened.length,$('joy'),'Apri il regalo in alto.'],
+   ['works',!state.picture&&(state.portfolio?.length||doneCount()),$('undo'),'Appendi una stampa da Creazioni.'],
+   ['crew'+state.team.length,Crew.vacancy()&&canBuy()&&isHire(goal()),$('help'),'Assumi da Squadra.']
   ];
   const spot=priority.find(([k,when,el])=>when&&el&&!done(k));
   if(!spot)return;
@@ -34,7 +34,7 @@ const Cue=(()=>{
   if(key==='style'){
    el.insertAdjacentHTML('beforeend','<span id="studioTip">Nome, simbolo<br>e colori <b>gratis</b></span>')
   }
-  if(line)say(line);
+  if(line)Bench.tip(line)
   el.classList.add('pcCue')
  }
  function leave(){

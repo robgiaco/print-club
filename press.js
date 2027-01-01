@@ -252,6 +252,29 @@ const Press=(()=>{
  function saved(i,mine){
   if(mine||state.stars[i])open(mine?state.portfolio[i]:sampleJob(i))
  }
+ function available(limited=false){
+  return state.portfolio.some(a=>tee(a)&&(!limited||a.issue!=null))||!limited&&jobs.some((a,i)=>!a[3]&&state.stars[i])
+ }
+ function shirts(limited){
+  const list=state.portfolio.filter(a=>tee(a)&&(!limited||a.issue!=null));
+  if(!limited)jobs.forEach((a,i)=>{if(state.stars[i]&&!a[3])list.push(sampleJob(i))});
+  return [...new Map(list.map(a=>[key(a),a]).reverse()).values()].reverse()
+ }
+ function pick(page=0,album=0,limited=false){
+  const list=shirts(limited),off=page*9,part=list.slice(off,off+9);
+  if(!part.length)return menu(album,limited);
+  const pager=(p,label)=>'<button onclick="Press.pick('+p+','+album+','+limited+')">'+label+'</button>';
+  show('<div class="giftHead"><h2>Ristampa libera</h2><button onclick="menu('+album+','+limited+')">Creazioni</button></div>'+
+   '<p class="bnNote">Scegli una maglietta. Centra tutte le passate per ottenere una firma. Una per finitura.</p><div class="personal bnPrints">'+part.map((a,i)=>{
+    const seals=record(a).map((n,k)=>'<i class="'+(n===a.layers.length?'signed':'')+'" title="'+finishes[k]+'">'+(n===a.layers.length?'✦':'')+'</i>').join('');
+    return '<button aria-label="'+a.title+' · '+count(a)+' su 3 firmate" onclick="Press.chosen('+(i+off)+','+album+','+limited+')">'+pic('bnProof'+i)+'<b>'+a.title+'</b><span>'+seals+'</span></button>'
+   }).join('')+'</div><div class="bnPager">'+(page?pager(page-1,'‹ Indietro'):'')+'<small>'+(page+1)+' / '+Math.ceil(list.length/9)+'</small>'+(list.length>off+9?pager(page+1,'Altre ›'):'')+'</div>');
+  part.forEach((a,i)=>sample('bnProof'+i,asJob(a)))
+ }
+ function chosen(i,album,limited){
+  const a=shirts(limited)[i];if(!a)return;
+  open(a);if(room.open)refreshAlbum=()=>pick(Math.floor(i/9),album,limited)
+ }
  function latest(page,limited){
   const first=state.portfolio.filter(a=>!limited||a.issue!=null).slice(page*9,page*9+9).find(tee);
   if(first)open(first);else if(!limited)saved(jobs.findIndex((a,i)=>a[3]===0&&state.stars[i]),false);
@@ -449,5 +472,5 @@ const Press=(()=>{
  function glow(){
   const id=lighting={};frames($('prDesign'),reduce()?0:950,t=>{if(!grip&&lighting===id)shine(smooth(t))})
  }
- return {tee,label,open,saved,latest,demo,sheet,hand,auto,lift}
+ return {tee,label,available,pick,chosen,open,saved,latest,demo,sheet,hand,auto,lift}
 })();

@@ -110,7 +110,7 @@ function shop(tab=0){
   const action=own?(i<10?'onclick="pop.close();studio=true;enter('+i+')"':'disabled'):price>state.cash?'disabled':'onclick="compare('+i+')"';
   const label=own?(i<10?'Apri':'Attivo'):price+' G';
   const model=state.models[i]===1?' · Precisione':state.models[i]===2?' · Serie':'';
-  return '<button class="store" '+action+'><b>'+name+model+'</b><span>'+label+'</span><div>'+desc+'</div></button>'
+  return '<button class="store bnItem" '+action+'>'+Bench.equipment(i)+'<b>'+name+model+'</b><span>'+label+'</span><div>'+(own&&i<10?'Apri i lavori al banco':desc)+'</div></button>'
  }).join('');
  const note=!tab&&state.valley?.voucher?'<p>Sconto materiali di '+state.valley.voucher+' G già incluso sui macchinari.</p>':'';
  show(shopHeader(tab)+'<small class="shopCaption">'+(tab?'Bonus permanenti':'Due nuovi ordini per macchina')+'</small>'+note+
@@ -118,7 +118,7 @@ function shop(tab=0){
 }
 function compare(i){
  if(i>9)return buy(i);
- show('<small>'+item(i)[1]+' G · Acquisto definitivo'+(state.valley?.voucher?' · sconto di '+state.valley.voucher+' G incluso':'')+'</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p><p><b>'+Route.toolDescription(i)+'</b></p><button class="store" style="border-left:7px solid #45c7c0" onclick="buy('+i+',1)">Precisione<div>'+Route.nextPerk(i)+' +5 G nei livelli dedicati. Al banco hai bersagli più larghi e un aiuto extra.</div></button><button class="store" style="border-left:7px solid #ff962e" onclick="buy('+i+',2)">Serie<div>+15 G nei livelli dedicati e +35 G al banco.</div></button><button onclick="shop()">Indietro</button>')
+ show(Bench.equipment(i)+'<small>'+item(i)[1]+' G · Acquisto definitivo'+(state.valley?.voucher?' · sconto di '+state.valley.voucher+' G incluso':'')+'</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p><p><b>'+Route.toolDescription(i)+'</b></p><button class="store" style="border-left:7px solid #45c7c0" onclick="buy('+i+',1)">Precisione<div>'+Route.nextPerk(i)+' +5 G nei livelli dedicati. Al banco hai bersagli più larghi e un aiuto extra.</div></button><button class="store" style="border-left:7px solid #ff962e" onclick="buy('+i+',2)">Serie<div>+15 G nei livelli dedicati e +35 G al banco.</div></button><button onclick="shop()">Indietro</button>')
 }
 function buy(i,model=1){let before=stage();if(!purchaseTool(i,model))return;sound.hit('buy');save();sceneDirty=true;pop.close();studio=true;zoomT=0;fresh=i;popScale=.12;if(i<10)start(8+i*2);else refresh();arrival(i,before)}
 // Reputation opens new commissions. Best campaign scores count once.
@@ -155,23 +155,7 @@ function rewardLink(){
  let i=goal();
  return '<button class="primary claim" onclick="focusGoal()">'+(isHire(i)?Crew.label(i):(i>9?'Potenzia · ':'Sblocca ')+item(i)[0])+' · '+item(i)[1]+' G</button>'
 }
-function labUI(){
- let i=goal(),gap=i?item(i)[1]-state.cash:0;
- $('how').hidden=true;
- $('labActions').innerHTML='<div class="actions"><button onclick="customize()">Personalizza'+Room.tag()+'</button><button onclick="handbook()" aria-label="Guida">?</button></div>'+
- (doneCount()?'<div class="actions"><button onclick="editor(0)">✎ Crea</button><button class="teal" onclick="board()">Bacheca'+(state.tourStep%3?' '+state.tourStep%3+'/3':rep()>=5&&!state.commissions?' •':'')+'</button></div>':'');
- if(!doneCount())return;
- $('labActions').innerHTML+=sprintButton();
- $('sub').textContent=stages[stage()]+' · ★ '+rep();
- $('name').textContent=state.labName||'Print Club';
- $('go').textContent=project&&!paid?'Riprendi':repeat&&!paid?'Riordino':state.stars[lv]?(nextJob()>=0?'Nuovo ordine':'Riordino'):'Gioca';
- const btn=$('tray').querySelector('.goal');
- if(btn&&canBuy())btn.classList.add('ready');
- if(state.tourStep%3)say('Contratto · '+state.tourStep%3+'/3 · Continua dalla Bacheca');
- else if(gap>0&&gap<=75)say('Basta un riordino per '+item(i)[0]+'!');
- else if(canBuy())say('Obiettivo raggiunto! Tocca la barra per acquistare.');
- else say('Serie perfetta '+(state.chain%3)+'/3 · '+(rep()<5?'Commissioni a 5 stelle':'Tre consegne a 3 stelle valgono +45 G'))
-}
+
 const decor=[
  ['Originale','',''],['Abete','#24554e','#78ad98'],['Terracotta','#9f4935','#e7a075'],['Oltremare','#253753','#658cb2']
 ];

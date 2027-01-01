@@ -41,8 +41,8 @@ if(!studio&&mode==='done'&&first&&!paid){say('Ci sei! Tocca Consegna per mostrar
 dress();if(studio)Route.setGarage();if(!studio&&!pop.open&&!needsReply()&&!busy)lesson()}
 
 function controls(){
-let t=$('tray');t.innerHTML='';
-if(studio){let n=steps[stage()+1]-count();t.innerHTML='<button class="goal" onclick="if(canBuy()&&goal()<10)Cue.mark(\'machine\');focusGoal()"><small>'+(isHire(goal())?(state.team.length?'Un altro posto in squadra':'Prima assunzione'):n?(n===1?'1 macchina':n+' macchine')+' per la prossima sede':'Polo creativo · Sede completa')+'</small>'+aim()+'<div class="rail"><div style="width:'+(goal()?Math.min(100,100*state.cash/item(goal())[1]):100)+'%"></div></div></button>';return}
+let t=$('tray');t.innerHTML='';$('mainGame').classList.toggle('bnLab',!!studio);
+if(studio)return;
 if(mode==='stack')return buildStack(t);
 if(mode==='pull')return;
 if(hasMeter()){t.innerHTML='<div class="meter"><div id="zone"></div><i id="needle"></i></div>';let r=radius();$('zone').style.left=((center()-r)*100)+'%';$('zone').style.width=200*r+'%';$('needle').style.left=(100*phase)+'%';return}
@@ -327,7 +327,7 @@ function dress(){
  $('auto').hidden=studio||(!swipe&&!trace)||(trace&&!rhythm);
  $('auto').textContent=touch?'Usa il dito':'Un tocco';
  if(studio){
-   labUI();return
+   $('how').hidden=true;return
  }
  if(project){$('who').innerHTML=project.kind||project.event?portrait(project.customer):'✎';$('sub').textContent=project.event?'Contratto · '+(project.step%3+1)+'/3':project.kind?cast[project.customer][0]+' · Su richiesta':'Edizione libera';$('name').textContent=j[0]}
  $('rank').textContent=stars(rating())+(project?.event?' / min. 2':'');

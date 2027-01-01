@@ -375,7 +375,7 @@ function stitchView(){
 }
 function enamelView(){
  let {group,edge}=pool(R.s),colors=[...new Set(L.enamel||blanks[L.b-6])].sort(),w=Math.sqrt(R.s.length);
- let board=[...R.s].map((c,i)=>'<i class="'+(group.includes(i)?'fused':'')+'" style="--ink:'+jarColors[c]+'">'+(i===0?'★':jarGlyph[c])+'</i>').join('');
+ let board=[...R.s].map((c,i)=>'<i '+(edge.has(c)?'data-act="dip:'+c+'" ':'')+'class="'+(group.includes(i)?'fused':'')+'" style="--ink:'+jarColors[c]+'">'+(i===0?'★':jarGlyph[c])+'</i>').join('');
  let choices=colors.map(c=>btn('<i style="--ink:'+jarColors[c]+'">'+jarGlyph[c]+'</i>','dip:'+c,'pcPigment'+flagged(c),'aria-label="Smalto '+jarName[c]+'" '+(!edge.has(c)?'disabled':''))).join('');
  return '<div class="pcEnamel" role="img" aria-label="Spilla, '+group.length+' caselle unite su '+R.s.length+'" style="--n:'+w+'">'+board+'</div><div class="pcSwatches">'+choices+'</div>'
 }
@@ -383,7 +383,7 @@ function enamelView(){
 const root=$('valley');
 let sewing=null;
 root.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||!active||L?.t!==4||!R||won||!e.target.closest('.pcCloth'))return;
+ if(!e.isPrimary||e.button!==0||!active||L?.t!==4||!R||won||!e.target.closest('.pcCloth'))return;
  let el=e.target.closest('[data-act^="sew:"]');
  sewing={id:e.pointerId,x:e.clientX,y:e.clientY,last:el?+el.dataset.act.slice(4):-1,drag:false};
  root.setPointerCapture?.(e.pointerId)
@@ -392,20 +392,25 @@ root.addEventListener('pointermove',e=>{
  if(!sewing||e.pointerId!==sewing.id||won||!R||L?.t!==4)return;
  if(!sewing.drag&&Math.hypot(e.clientX-sewing.x,e.clientY-sewing.y)<10)return;
  if(!sewing.drag&&canStitch(sewing.last))sew(sewing.last);
+ if(!sewing||won)return;
  sewing.drag=true;
  let el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-act^="sew:"]');
  if(!el)return;
  let k=+el.dataset.act.slice(4);
  if(k===sewing.last)return;
  sewing.last=k;
- if(canStitch(k))sew(k)
+ Bench.thread(R.s.at(-1),k,spool()[0],p=>{
+  if(won||!canStitch(p))return false;
+  sew(p);return !won&&R.s.at(-1)===p
+ })
 });
 root.addEventListener('pointerup',e=>{
  if(!sewing||e.pointerId!==sewing.id)return;
  let a=sewing;sewing=null;
  if(!a.drag&&a.last>=0&&L?.t===4&&R)sew(a.last)
 });
-root.addEventListener('pointercancel',()=>sewing=null);
+function dropNeedle(e){if(!e.pointerId||e.pointerId===sewing?.id)sewing=null}
+root.addEventListener('pointercancel',dropNeedle);root.addEventListener('lostpointercapture',dropNeedle);window.addEventListener('blur',dropNeedle);
 // A purchased tool turns a puzzle into a finished product for the customer's collection.
 const benchType=[-1,1,2,0,3,0,3,2,1,0];
 const aidByTool=['','Due travasi extra per le tre stelle.','Un indizio di posa gratuito e una correzione in più.','Un telaio da togliere senza perdere stelle.','Ottavo posto nel vassoio. Un indizio gratis per patch e filo.','Un indizio gratis per stampe e smalto. Una mossa extra nello smalto.','Una correzione in più nelle patch.','Due correzioni in più negli incastri.','Un indizio gratuito nei travasi.','Due correzioni in più sulle stampe.'];
@@ -434,6 +439,7 @@ function ribbon(big=false,canOpen=true,previous=state.cash){
  let ready=gap<=0;
  let label=ready?(isHire(i)?(state.team.length?'Assumi':'Scegli'):i>9?'Attiva':'Installa')+' · '+price+' G':('Mancano '+gap+' G');
  let value='<span class="goalLabels"><b>'+title+'</b><span>'+label+(canOpen&&ready?' ›':'')+'</span></span><i><em style="--was:'+percent(previous)+';width:'+percent(state.cash)+'"></em></i>';
+ if(big)value=Bench.equipment(i)+value;
  let style='pcGrowth'+(ready?' pcReady':'')+(big?' pcWideGoal':'');
  return canOpen?btn(value,'equipment:'+i,style,'aria-label="'+title+' · '+label+'"'):'<div class="'+style+'">'+value+'</div>'
 }
@@ -448,7 +454,7 @@ function seeTool(i){
  if(isHire(i))return Crew.panel('level');
  if(i<10&&canBuy())Cue.mark('machine');
  let [name,cost]=item(i),ready=state.cash>=cost,one=i>=10,title=one?nextPerk(i):toolDescription(i);
- let header='<small>Laboratorio · '+state.cash+' G</small><h2>'+name+'</h2><p>'+title+'</p>';
+ let header=Bench.equipment(i)+'<small>Laboratorio · '+state.cash+' G</small><h2>'+name+'</h2><p>'+title+'</p>';
  let msg=i<10?'<div class="pcToolNote">'+presentLevel(i,total())+' · '+(state.valley.voucher?'sconto di '+state.valley.voucher+' G incluso':'due nuovi lavori al banco')+'</div>':'';
  let purchase=(model,label,info)=>'<button class="store pcBuy" onclick="Route.install('+i+','+model+')"><span>'+cost+' G</span>'+label+'<div>'+info+'</div></button>';
  show('<div class="toolTicket">'+header+msg+
@@ -581,9 +587,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>4.1.1</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
+ if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>4.2</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
  return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>4.1.1</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>4.2</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
 }
 function showPanel(){
@@ -618,7 +624,7 @@ const stageFor=issue=>[2,0,1,0][issue.season];
 const nextPrize=count=>DayClub.thresholds.findIndex(n=>n>count);
 function dayBadge(info=DayClub.schedule()){
  let done=dayScore(info.d);
- return '<button class="dayBadge'+(done?' finished':'')+'" id="dayBadge" onclick="Route.daily()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 3V7M16 3V7M8 15L11 18L16 13"/></svg>'+(done?(DayClub.seasonal?'Oggi ✓ · '+stamps(info)+'/7':'Sfida di oggi ✓'):'Sfida di oggi')+'</button>'
+ return '<button class="dayBadge'+(done?' finished':'')+'" id="dayBadge" aria-label="Sfida di oggi" onclick="Route.daily()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 3V7M16 3V7M8 15L11 18L16 13"/></svg>'+(done?(DayClub.seasonal?'Oggi ✓ · '+stamps(info)+'/7':'Oggi ✓'):'Sfida')+'</button>'
 }
 function drawPrize(id,info,i){
  let el=$('pc'+id);if(!el)return;
@@ -721,21 +727,20 @@ function setGarage(){
  if(!studio)return;
  let n=total(),i=Math.min(17,Math.floor(n/5));
  $('who').innerHTML=(C.picks[i]!=null||n>i*5?portrait(face(i)):n?portrait(face(i-1)):'')+'<small>Clienti</small>';
- $('go').textContent=n>=size?'Mappa · 90/90':(C.run?'Riprendi · ':'Gioca · ')+(n+1)+'/90';
  $('go').className='primary';
  $('sub').textContent=stages[stage()]+' · ★ '+rep();$('name').textContent=state.labName||'Print Club';
  $('tip').textContent=n>=size?'Tre capitoli · '+medals()+'/270 ★':client(i)[1]+' · '+(n%5)+'/5';
- $('labActions').innerHTML='<div class="actions"><button id="studioStyle" onclick="customize()">'+Cue.roller+'Personalizza'+Room.tag()+'</button><button onclick="Route.guide()" aria-label="Guida">?</button></div><div class="actions"><button onclick="Route.more()">Altri giochi</button><button class="teal" onclick="Route.map()">Mappa</button></div>'+dayBadge();
- say(n>=size?'18 collezioni consegnate · Migliora le tue stelle':n?'Ordine di '+client(i)[0]+' · consegna fra '+(5-n%5)+(n%5===4?' livello':' livelli'):'Il primo ordine di Ada · 5 livelli di fila');
+ Bench.lab(n,size,client(i)[0],codes,names,dayBadge(),C.run?.index===n);
  Cue.garage(n);
- if(state.team.some(Stories.ready))say('Tocca '+people[state.team.find(Stories.ready)][0]+' in laboratorio per una proposta.');
+ if(state.team.some(Stories.ready)){
+  const name=people[state.team.find(Stories.ready)][0];
+  Bench.tip('Tocca '+name+' per sentire la sua proposta.')
+ }
  if(tour40)$('sub').innerHTML='<button class="leaveTour" onclick="location.replace(\'./\')">Esci dalla demo</button>'
 }
-function guide(){
- show('<small>Print Club 4.1.1</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi cambiare gratis il simbolo che compare sulla parete, sulle chiavi e sulle consegne. Puoi anche provare gli arredi e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Dal secondo laboratorio puoi assumere Mia o Teo. Con l’ufficio puoi averli entrambi. Dopo cinque lavori insieme ricevi un regalo. Mia ha un progetto dopo 8 lavori, Teo dopo 12. Tocca chi lavora con te per parlarne.</p><p>Ogni 10 livelli c’è una grande commessa. Le stelle valgono per tutte le prove. Le cartoline che arrivano dopo le consegne si trovano in Regali.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
-}
+function guide(){show(Bench.guide())}
 function more(){
- show('<small>Print Club · Laboratorio</small><h2>Altri giochi</h2><p>Qui trovi i lavori al banco e le sfide di stampa. I guadagni valgono anche per il nuovo capitolo.</p><button class="primary" onclick="pop.close();go()">Banco libero · '+doneCount()+'/28</button>'+(doneCount()||total()?sprintButton()+'<button onclick="editor(0)">Crea una maglietta</button><button onclick="board()">Bacheca</button>':'')+'<button onclick="pop.close()">Chiudi</button>')
+ show(Bench.extra(total()))
 }
 
 function map(c=Math.min(2,Math.floor(total()/30))){
@@ -746,15 +751,15 @@ function map(c=Math.min(2,Math.floor(total()/30))){
   let i=c*6+j,locked=i*5>n;
   return '<div class="pcStop '+(i===idx?'pcCurrent':'')+(locked?' pcLocked':'')+'"><div class="pcCustomer">'+(locked?'<i>?</i>':portrait(j))+'<div><small>'+id2(i+1)+' · '+(locked?'Dopo il livello '+(5*i):client(i)[0]+' / '+client(i)[1])+'</small><b>'+(locked?'Prossima tappa':name)+'</b></div></div><div class="pcNodes">'+[0,1,2,3,4].map(k=>{
    let z=i*5+k,s=C.scores[z];
-   return btn((z+1)+'<span>'+(s?stars(s):z===n?'▶':k===4?'◆':'·')+'</span>','open:'+z,(z%10===9?'contractNode ':'')+(s?(C.gold?.includes(z)?'pDone pGold':'pDone'):z===n?'pCurrent':''),'aria-label="Livello '+(z+1)+' · '+(z%10===9?commissions[Math.floor(z/10)][0]:names[codes[z]])+(C.gold?.includes(z)?' oro':'')+(s?' · '+s+' stelle':'')+'" '+(n<z?'disabled':''))
+   return btn((locked?'':Bench.icon(z%10===9?'contract':codes[z]))+(z+1)+'<span>'+(s?stars(s):z===n?'▶':k===4?'◆':'·')+'</span>','open:'+z,(z%10===9?'contractNode ':'')+(s?(C.gold?.includes(z)?'pDone pGold':'pDone'):z===n?'pCurrent':''),'aria-label="Livello '+(z+1)+' · '+(z%10===9?commissions[Math.floor(z/10)][0]:names[codes[z]])+(C.gold?.includes(z)?' oro':'')+(s?' · '+s+' stelle':'')+'" '+(n<z?'disabled':''))
   }).join('')+'</div></div>'
  }).join('');
  let incomplete=group.findIndex(s=>s<3);
  let foil=has(17)?codes.findIndex((t,k)=>k>=low&&k<low+30&&!t&&!C.gold?.includes(k)):-1;
- let cta=n<size?btn('Gioca il livello '+(n+1)+' →','next','pcMain'):foil>=0?btn('Stampa in oro · Livello '+(foil+1)+' →','open:'+foil,'pcMain'):incomplete>=0?btn('Migliora il livello '+(low+incomplete+1)+' →','open:'+(low+incomplete),'pcMain'):btn('Torna al laboratorio','exit','pcMain');
+ let cta=n<size?btn((C.run?.index===n?'Riprendi':'Gioca')+' · '+(n+1)+' · '+(n%10===9?'Grande commessa':names[codes[n]])+' →','next','pcMain'):foil>=0?btn('Stampa in oro · Livello '+(foil+1)+' →','open:'+foil,'pcMain'):incomplete>=0?btn('Migliora il livello '+(low+incomplete+1)+' →','open:'+(low+incomplete),'pcMain'):btn('Torna al laboratorio','exit','pcMain');
  let details=unlocked?group.length+' / 30 livelli · ★ '+group.reduce((a,b)=>a+b,0)+' / 90':'Si apre dopo il livello '+low;
  mount(topBar(true)+'<div class="pcTabs">'+tabs+'</div><div class="pcScroll" id="pcScroll"><div class="pcLandscape"><small>Capitolo '+id2(c+1)+' · Livelli '+(low+1)+'–'+(low+30)+'</small><h1>'+regions[c]+'</h1><b>'+details+'</b>'+(has(17)?'<span class="pcGoldLabel">Edizioni in oro · '+gilt()+' / '+editions+'</span>':'')+'</div><div class="pcRoute">'+tiles+'</div></div><div class="pcDock">'+cta+'</div>','pcMap pcLand'+c);
- let el=root.querySelector('.pcCurrent');if(n>=low+10&&el)$('pcScroll').scrollTop=el.offsetTop-46
+ let el=root.querySelector('.pcCurrent');if(n>=low+5&&el){const box=$('pcScroll');box.scrollTop=Math.max(0,el.offsetTop-box.offsetTop-(box.clientHeight-el.offsetHeight)*.42)}
 }
 function preview(step=0){
  if(!isPreview||!showPanel())return;
@@ -852,19 +857,19 @@ function regularAllowance(){
 // The score charges one star per two excess corrections. Mia covers only the first such star.
 function allowance(){return regularAllowance()+(staff(0)?2:0)}
 function miaSaved(){return staff(0)&&effort()>regularAllowance()&&score()>1}
-function effort(){return R.undo+(L.t===1||L.t===5?Math.max(0,R.hist.length-R.par):0)}
+function effort(undo=false){return R.undo+Number(undo)+(L.t===1||L.t===5?Math.max(0,R.hist.length-Number(undo)-R.par):0)}
 function freeClues(){
  if(isPreview)return 1;
  return Stories.clue()+Number(!L.daily&&favor(L.b-1)==="clue")+Number(staff(0))+Number(has(10)&&L.t===0)+Number(precise([5,8,2,4,4,5][L.t]))+Number(L.b===2&&helped(1))
 }
 function hintPenalty(){return Math.max(0,R.help-freeClues())}
-function score(){
- return Math.max(1,3-(R.fees||0)-hintPenalty()-Math.ceil(Math.max(0,effort()-allowance())/2))
+function score(undo=false){
+ return Math.max(1,3-(R.fees||0)-hintPenalty()-Math.ceil(Math.max(0,effort(undo)-allowance())/2))
 }
 function commit(s,fx){
  if(won||R.failed)return;
  Cue.learn('game'+L.t);
- R.hist.push(R.s);R.s=s;sel3=-1;note='';highlight=[];sound.hit(fx);buzz(6);
+ delete R.hintShown;R.hist.push(R.s);R.s=s;sel3=-1;note='';highlight=[];sound.hit(fx);buzz(6);
  let ok=L.t===0?s.length===L.layers.length&&matches(s,L.layers):L.t===1?sorted(s):L.t===2?s.every(Boolean):L.t===4?s.at(-1)===spool()[2]:L.t===5?new Set(s).size===1:s.piles.every(p=>!p)&&!s.bar;
  if(ok){note=['Stampa riuscita!','Colori pronti!','Foglio completo!','Terne completate!','Ricamo riuscito!','Smalto uniforme!'][L.t];render();handFinish();return finish()}
  if(L.t===0&&s.length===L.layers.length)note='Le stampe sono diverse. Annulla l’ultimo strato.';
@@ -877,7 +882,7 @@ function back(){
  if(!R.hist.length||won)return;
  let peel=L.t===2?R.s.findIndex((p,i)=>p&&!R.hist.at(-1)[i]):-1,removed=peel>=0?liftSticker(peel):null;
  let protectedBefore=miaSaved();
- R.s=R.hist.pop();R.undo++;R.failed=false;sel3=-1;highlight=[];note=!protectedBefore&&miaSaved()?'Mia · Ho salvato una stella!':'';stamp=null;sound.hit(peel>=0?'peel':'tap');rememberRun();render();showSticker(removed)
+ delete R.hintShown;R.s=R.hist.pop();R.undo++;R.failed=false;sel3=-1;highlight=[];note=!protectedBefore&&miaSaved()?'Mia · Ho salvato una stella!':'';stamp=null;sound.hit(peel>=0?'peel':'tap');rememberRun();render();showSticker(removed)
 }
 function restart(){
  if(won||!R)return;clearTimers();if(L.contract){L=legFor(L.index,0);setSheet()}R=createRun();rememberRun();render()
@@ -933,7 +938,7 @@ function celebrate(m){
  let goods=m.products||[],piece=goods[0],earned=(last&&m.fresh&&committed(i))?briefs[i][2+Number(L.bet)][3]:chapters[i][4];
  if(last&&m.fresh&&i===2&&helped(2)&&!C.voucher)earned='Ho venduto i ritagli. Ho incluso i 65 G nella consegna.';
  let itemArt=!last&&piece&&L.t!==0?canvasTag('souvenir',420):'';
- let growth=m.fresh?ribbon(true,last,m.previous):'';
+ let growth=m.fresh?ribbon(true,last||canBuy(),m.previous):'';
  let received=m.fresh&&m.n%10===9?'<small class="awardLine">Premio in Regali</small>':'';
  const frameIt=i===0&&last&&m.fresh&&!state.picture&&!state.roomWish&&!Cue.done('hang')&&L.t===0&&Room.printable(L.layers);
  const doneArt=L.t===0&&(last||!m.fresh)?btn(canvasTag('done',420)+'<span>↻ Ristampa</span>','reprint','reprintTicket'):canvasTag('done',420);
@@ -942,7 +947,7 @@ function celebrate(m){
  '<b>'+sub+'</b>'+(L.t===0&&has(17)&&m.points===3?'<div class="pcGoldNote">'+(gilt()===editions?'Collezione d’oro completa!':'Edizione in oro · '+gilt()+'/'+editions)+'</div>':'')+(piece?'<span class="pcGoods">'+goods.map(a=>types[a.productType]).join(' · ')+' in Creazioni</span>':'')+
  (end&&m.fresh?'<p>90 livelli completati · '+medals()+'/270 ★</p>':'')+Crew.receipt(m.crewReport)+received+(last&&m.fresh&&i>0?'<div class="mailRow">'+Post.link(i-1,'inTicket')+(end?Post.link(i,'inTicket'):'<div id="storyPrompt">'+Stories.prompt()+'</div>')+'</div>':'')+growth+
  (frameIt?btn(Cue.roller+'Prova questa stampa sulla parete · Gratis','hang','pcHang pcCue','id="hangOrder"'):last&&m.fresh?Room.goalNote():'')+
- (last||!m.fresh?btn(!m.fresh||end?'Mappa dei livelli':chapterDone?'Parti per '+(i===5?'il Garda':'la neve')+' →':'Continua con '+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn('Tocca per continuare','continue','pcForward'))+'</div></div>';
+ (last||!m.fresh?btn(!m.fresh||end?'Mappa dei livelli':chapterDone?'Parti per '+(i===5?'il Garda':'la neve')+' →':'Continua con '+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn('Avanti · '+((m.n+1)%10===9?'Grande commessa':names[codes[m.n+1]])+' →','continue','pcForward'))+'</div></div>';
  root.insertAdjacentHTML('beforeend',result);Post.fill(root);
  if(last&&m.fresh&&!frameIt&&canBuy()&&goal()<10&&!Cue.done('machine'))root.querySelector('.pcTicket .pcGrowth')?.classList.add('pcCue');
  if(L.t===0)plot('done',L.layers+(has(17)&&m.points===3?'G':''),true);else if(piece)workPreview('pcsouvenir',piece);
@@ -1019,11 +1024,12 @@ function promptText(){
  if(L.contract&&L.t===2&&sel3<0)return 'Usa tutto il foglio, senza scarti. Due tocchi per ruotare il pezzo.';
  if(L.index===19&&L.contract&&!R.hist.length)return L.leg?'Stessi telai, nuova grafica. Ora stampa per gli ospiti.':'Prima la maglia dello staff, poi quella degli ospiti con gli stessi telai.';
  if(L.t===4)return 'Dal rosso alla stella. Tocca o trascina su ogni foro una volta, senza diagonali.';
- if(L.t===5)return 'Parti dalla stella. Usa i colori qui sotto per unire tutta la spilla.';
+ if(L.t===5)return 'Tocca un colore vicino alla stella o alla zona unita. Colora tutta la spilla.';
  if(L.t===0&&!L.daily&&has(17)&&L.index<total()&&R.s.length!==L.layers.length)return 'Ricrea il campione con tre stelle per la versione in oro.';
  if(L.t===0)return R.s.length===L.layers.length?'Annulla uno strato e confronta le immagini.':L.index<3?'Tocca un telaio o scorri in basso sul colore. Parti dallo sfondo.':'Tocca un telaio o trascinalo in giù. Parti dallo sfondo.';
- if(L.t===1)return sel3<0?'Un colore per barattolo. Tocca prima quello da versare.':'Scegli un barattolo vuoto o con lo stesso colore in cima.';
+ if(L.t===1)return sel3<0?'Un colore per barattolo. Trascina da uno all’altro o toccali in ordine.':'Scegli un barattolo vuoto o con lo stesso colore in cima.';
  if(L.t===2)return sel3<0?'Trascina tutti gli adesivi sul foglio.'+(sheet.rotation?' Due tocchi per ruotarli.':' Oppure tocca un pezzo e poi il foglio.'):'Tocca una casella per posarlo.'+(sheet.rotation?' Ritocca l’adesivo per ruotarlo.':'');
+ if(L.t===3&&slots()-R.s.bar.length===1)return 'Un solo posto libero. Cerca una patch che completi una terna.';
  return 'Forma terne di patch uguali.'+(slots()===8?' La ricamatrice ti dà un ottavo posto.':' Hai solo sette posti sul vassoio.')
 }
 function meterLine(){
@@ -1048,8 +1054,8 @@ function rackView(){
 function jarView(){
  return '<div class="pcJars" style="--per:'+Math.ceil(R.s.length/2)+'">'+R.s.map((s,i)=>{
   let ok=s.length===4&&s===s[0].repeat(4);
-  let to=!isPreview&&!Cue.done('game1')&&!R.hist.length&&sel3>=0&&!highlight.length&&pour(R.s,sel3,i);
-  return btn('<div class="pcGlass'+(to?' pcCue':'')+'">'+[...s].map(c=>'<div style="background:'+jarColors[c]+'">'+jarGlyph[c]+'</div>').join('')+'</div><b>'+(ok?'✓':i+1)+'</b>','jar:'+i,'pcJar'+(to?' pcDropTarget':'')+(i===sel3?' pcPour':'')+(ok?' pcSealed':'')+flagged(i),'aria-label="Barattolo '+(i+1)+(s?' · dall’alto '+[...s].reverse().map(c=>jarName[c]).join(', '):' vuoto')+'"')
+  let to=sel3>=0&&pour(R.s,sel3,i),teach=!isPreview&&!Cue.done('game1')&&!R.hist.length&&!highlight.length;
+  return btn('<div class="pcGlass'+(to&&teach?' pcCue':'')+'">'+[...s].map(c=>'<div style="background:'+jarColors[c]+'">'+jarGlyph[c]+'</div>').join('')+'</div><b>'+(ok?'✓':i+1)+'</b>','jar:'+i,'pcJar'+(to?' pcDropTarget':'')+(i===sel3?' pcPour':'')+(ok?' pcSealed':'')+flagged(i),'aria-pressed="'+(i===sel3)+'" aria-label="Barattolo '+(i+1)+(s?' · dall’alto '+[...s].reverse().map(c=>jarName[c]).join(', '):' vuoto')+(to?' · puoi versare qui':'')+'"')
  }).join('')+'</div>'
 }
 function patchView(){
@@ -1058,7 +1064,7 @@ function patchView(){
   return btn((more?'<span class="pcUnder">'+chip(more)+'</span>':'')+(top?'<span class="pcTop">'+chip(top)+'</span><b>'+p.length+'</b>':''),
    'take:'+i,'pcPile'+flagged(i),top?'aria-label="Pila '+(i+1)+' · '+badgeName[top.charCodeAt(0)-97]+' · '+p.length+' rimaste"':'disabled')
  }).join('');
- return '<div class="pcPiles" style="--per:'+(R.s.piles.length>6?4:3)+'">'+content+'</div><div class="pcBox'+(slots()===8?' pcEight':'')+'">'+Array.from({length:slots()},(_,i)=>'<span>'+(R.s.bar[i]?chip(R.s.bar[i]):'')+'</span>').join('')+'</div>'
+ return '<div class="pcPiles" style="--per:'+(R.s.piles.length>6?4:3)+'">'+content+'</div><div class="pcBox'+(slots()-R.s.bar.length===1?' bnLastSlot':'')+(slots()===8?' pcEight':'')+'">'+Array.from({length:slots()},(_,i)=>'<span class="'+(R.s.bar[i]&&R.s.bar.includes(R.s.bar[i].repeat(2))?'bnPair':'')+'">'+(R.s.bar[i]?chip(R.s.bar[i]):'')+'</span>').join('')+'</div>'
 }
 function sheetView(){
  let grid=Array.from({length:sheet.w*sheet.h},(_,i)=>btn(sheet.holes.includes(i)?'×':'','cell:'+i,(sheet.holes.includes(i)?'pcHole':'')+flagged('c'+i),'aria-label="Riga '+(1+Math.floor(i/sheet.w))+' colonna '+(i%sheet.w+1)+'"')).join('');
@@ -1098,8 +1104,8 @@ function render(){
  }
  mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore','aria-label="Punteggio e regole"')+(L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):teamDemo?'<span class="pcDemo">'+(staff(0)?'Prova ad annullare':'3 stelle per +60 G')+'</span>':isPreview?'<span class="pcDemo">La partita resta invariata</span>':ribbon())+'<span class="pcRun">'+(isPreview||teamDemo?'':L.daily?(DayClub.seasonal?stamps(L.daily)+'/7':DayClub.short(L.daily.d)):(L.index<total()?'Riprova':(C.chain%3===2&&!R.usedHint&&hintPenalty()===0?'Paga ×2':'Serie '+(C.chain%3)+'/3')))+'</span></div></div>'+
  '<div class="pcAdvice" aria-live="polite" id="pcTip">'+(note||promptText())+'</div>'+
- '<div class="pcActions">'+btn(icon('undo')+'Annulla','back','',''+(!R.hist.length?'disabled':''))+btn(icon('restart')+(L.leg?'Da capo':'Riprova'),'reset')+btn((staff(0)&&!R.help?Crew.face(0):icon('hint'))+'Indizio'+(R.help<freeClues()?' gratis':score()>1?' −1★':''),'hint','pcYellow')+'</div>'+
- (R.failed?'<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>'+btn(L.leg?'Rifai la commessa':'Riprova subito','reset','pcMain')+btn('Annulla la mossa','back','pcPlain')+btn(L.daily?'Sfida di oggi':'Mappa','map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
+ '<div class="pcActions">'+Bench.commands(btn,icon,staff(0)&&!R.help,R.hist.length,L.leg,R.hist.length&&score(true)<counter,R.help<freeClues()?0:counter>1?1:2,R.hintShown)+'</div>'+
+ (R.failed?'<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>'+btn(L.leg?'Rifai la commessa':'Riprova subito','reset','pcMain')+btn('Annulla la mossa'+(score(true)<counter?' · −1★':''),'back','pcPlain')+btn(L.daily?'Sfida di oggi':'Mappa','map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
  if(R.fixed)root.querySelector('.pcSlots')?.classList.add('findSpoil');
  if(!R.failed&&!L.repair)Cue.suggest(L.t,root,R.hist,sel3,highlight);
  if(L.t===0){
@@ -1113,7 +1119,7 @@ function removeSpoil(i){
  if(L.layers.includes(R.s[i])){
   R.undo++;note='Questo strato serve. Cerca la forma che manca nel campione.';highlight=[];buzz(15);sound.hit('tap')
  }else{
-  R.fixed=false;R.s=R.s.slice(0,i)+R.s.slice(i+1);R.hist=['',R.s[0]];highlight=[];
+  delete R.hintShown;R.fixed=false;R.s=R.s.slice(0,i)+R.s.slice(i+1);R.hist=['',R.s[0]];highlight=[];
   sound.hit('peel');buzz([7,24,9]);note='Recuperata! Ora completa la stampa.'
  }
  rememberRun();render()
@@ -1123,6 +1129,10 @@ function selectFrame(id){
  if(!L.rack.includes(id)||R.s.includes(id)||R.s.length>=L.layers.length)return;
  stamp=id;commit(R.s+id,manualStroke?'tap':'ink')
 }
+Bench.jars(root,()=>active&&L?.t===1&&R&&!won&&!pop.open?R.s:null,pour,(from,to,ok)=>{
+ if(ok){sel3=from;jar(to)}
+ else{render();if(to>=0&&to!==from)status('Versa nel vuoto o sullo stesso colore.',true)}
+});
 function jar(i){
  highlight=[];note='';
  if(sel3===i){sel3=-1;return render()}
@@ -1131,7 +1141,7 @@ function jar(i){
   sel3=i;render();moveArt(root.querySelector('.pcPour'),[{transform:'translateY(0)'},{transform:'translateY(-9px)'}],285);return
  }
  let a=pour(R.s,sel3,i);
- if(!a){sel3=R.s[i]?i:-1;note='Puoi versare solo nel vuoto o sullo stesso colore.';return render()}
+ if(!a){sel3=i;note=R.s[i].length===4?'È pieno. Hai selezionato il '+(i+1)+'. Toccalo per deselezionarlo.':'Hai selezionato il '+(i+1)+'. Versa nel vuoto o sullo stesso colore.';return render()}
  let src=sel3,n=a[i].length-R.s[i].length;
  commit(a,'drop');inkFlow(src,i,n,a[i].slice(-1))
 }
@@ -1171,7 +1181,7 @@ function cell(k){
 function hint(){
  if(R.failed||won)return;
  let undoMsg='Da qui non si chiude. Annulla una mossa e riprova.';
- highlight=[];sel3=-1;R.help++;
+ highlight=[];sel3=-1;
  if(R.fixed){
   let x=[...R.s].findIndex(id=>!L.layers.includes(id));
   note='Togli lo strato '+(x+1)+' · '+inks[R.s[x]].name;highlight=['strip'+x]
@@ -1196,19 +1206,23 @@ function hint(){
   let a=patchPlan(R.s);if(a){highlight=[a[0]];note='Prendi la patch evidenziata.'}
   else note='Prova ad annullare una mossa per aprire un’altra strada.'
  }
- if(staff(0)&&R.help===1)note='Mia · '+note;
+ if(highlight.length){
+  if(!R.hintShown)R.help++;
+  R.hintShown=true;
+  if(staff(0)&&R.help===1)note='Mia · '+note
+ }else note+=' Indizio gratis.';
  rememberRun();render()
 }
 function rules(){
  let n=allowance(),msg=[
  'Trascina un telaio verso il basso per stendere il colore, oppure toccalo. Ogni strato copre il precedente.',
- 'Tocca il barattolo di partenza e poi quello di arrivo. Si sposta tutto il colore che ci sta. Ogni colore deve finire in un solo barattolo.',
+ 'Trascina un barattolo su un altro o tocca prima quello di partenza e poi quello di arrivo. Si sposta tutto il colore che ci sta. Ogni colore deve finire in un solo barattolo.',
  'Trascina un adesivo sul foglio o tocca un pezzo e poi una casella. Sul foglio, trascinalo per spostarlo gratis o toccalo per staccarlo.'+(sheet?.rotation?' Tocca due volte un pezzo libero per girarlo.':''),
  'Completa le terne prima di esaurire i posti. Sotto ogni patch puoi intravedere la successiva.',
  'Parti dal filo rosso. Trascina o tocca un foro alla volta, solo in orizzontale o verticale. Devi passarli tutti prima di chiudere sulla stella. Tocca il foro precedente per tornare indietro.',
- 'La zona della stella cambia colore e assorbe le caselle dello stesso colore che toccano un suo lato. Unisci tutta la spilla. Il minimo è di '+R.par+' mosse.'
+ 'Tocca lo smalto sulla spilla o nella fila sotto. La zona della stella cambia colore e assorbe le caselle dello stesso colore che toccano un suo lato. Unisci tutta la spilla. Il minimo è di '+R.par+' mosse.'
  ][L.t];
- show('<small>'+(L.daily?'Sfida di oggi':isPreview?'Prova libera':'Livello '+(L.index+1))+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p>'+(L.contract?'<p>'+L.contract+' · '+L.parts+' '+(L.parts>1?'prove con stelle condivise. Da capo ricomincia tutta la commessa.':'prova. Tocca lo strato estraneo per toglierlo gratis.')+'</p>':'')+(staff(0)?'<p>Mia · Un indizio gratis e una stella protetta sulle correzioni.</p>':'')+(staff(1)&&!teamDemo?'<p>Teo · +5 G per livello nuovo. Tre stelle in '+(Crew.stats(1).perfect%3)+'/3 nuovi livelli per altri 60 G.</p>':'')+'<p>Per tre stelle hai '+n+' correzioni gratuite.'+(L.t===1?' Ogni travaso oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella.</p><p>'+(L.daily?'La sfida non cambia la serie dei 90 livelli. Puoi riscuotere il premio una volta al giorno.':'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.')+'</p><button class="primary" onclick="pop.close()">Continua</button>')
+ show('<small>'+(L.daily?'Sfida di oggi':isPreview?'Prova libera':'Livello '+(L.index+1))+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p>'+(L.contract?'<p>'+L.contract+' · '+L.parts+' '+(L.parts>1?'prove con stelle condivise. Da capo ricomincia tutta la commessa.':'prova. Tocca lo strato estraneo per toglierlo gratis.')+'</p>':'')+(staff(0)?'<p>Mia · Un indizio gratis e una stella protetta sulle correzioni.</p>':'')+(staff(1)&&!teamDemo?'<p>Teo · +5 G per livello nuovo. Tre stelle in '+(Crew.stats(1).perfect%3)+'/3 nuovi livelli per altri 60 G.</p>':'')+'<p>Correzioni gratuite rimaste · '+Math.max(0,n-effort())+' su '+n+'.'+([1,5].includes(L.t)?' Ogni mossa oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella. Rivedere lo stesso indizio è gratis.</p><p>'+(L.daily?'La sfida non cambia la serie dei 90 livelli. Puoi riscuotere il premio una volta al giorno.':'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.')+'</p><button class="primary" onclick="pop.close()">Continua</button>')
 }
 function act(action){
  if(hand)return;
@@ -1216,7 +1230,13 @@ function act(action){
  let [key,idx]=action.split(':'),i=Number(idx);
  if(key==='today')return playDay(i);
  if(key==='daily')return daily();
- if(key==='equipment'&&!(won&&L?.leg+1<L?.parts))return seeTool(i);
+ if(key==='equipment'&&!(won&&L?.leg+1<L?.parts)){
+  // Advance under the dialog so its purchase (or dismissal) returns to the next puzzle.
+  if(won&&active&&L&&L.index===total()-1&&L.k!==4&&i===goal()&&canBuy()&&root.querySelector('.pcTicket button.pcGrowth')){
+   next()
+  }
+  return seeTool(i)
+ }
  if(key==='exit')return exit();
  if(key==='preview2'&&won&&isPreview)return preview(1);
  if(key==='region'&&[0,1,2].includes(i))return map(i);
@@ -1238,7 +1258,10 @@ function act(action){
  else if(key==='piece')selectPiece(i);
  else if(key==='cell')cell(i);
  else if(key==='back')back();
- else if(key==='reset')restart();
+ else if(key==='reset'){
+  if(!R.failed&&(R.hist.length>=4||L.leg))Bench.confirmReset(restart,!!L.leg);
+  else restart()
+ }
  else if(key==='hint')hint();
  else if(key==='rules')rules()
 }
