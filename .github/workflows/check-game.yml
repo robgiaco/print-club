@@ -1,0 +1,25 @@
+name: Check Print Club
+on:
+  push:
+    branches: [verify-lab-50]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: for f in *.js; do node --check "$f"; done
+      - name: Check leaderboard access for Pages
+        run: |
+          curl -fsSi --max-time 12 -H 'Origin: https://robgiaco.github.io' 'https://print-club-classifica.golden-bc1.workers.dev/api' | head -c 900
+          curl -fsS --max-time 12 'https://print-club-classifica.golden-bc1.workers.dev/' | head -c 3500
+      - name: Run game checks when present
+        run: |
+          if [ -f .checks/ui.cjs ]; then
+            npm install --prefix .checks playwright@1.58.2
+            node .checks/ui.cjs
+          fi
