@@ -63,7 +63,7 @@ const Moving=(()=>{
   host.className='mvSite'+t;
   host.innerHTML='<div class="mvBack"><canvas id="moveView" aria-label="Il nuovo laboratorio"></canvas>'+
     '<div class="mvDestination"><small>'+titleBar+' · 0'+(t+1)+' / 05</small><strong>'+stages[t]+'</strong></div>'+
-    '<div class="mvWelcome">'+(detail?'<span>✓ '+detail+'</span><p>'+(Route.active()?Route.toolDescription(id):gear[id][2])+'</p>':'')+
+    '<div class="mvWelcome">'+(t===1&&source==='first'&&Crew.vacancy()?'<b class="mvHire">'+Crew.face(0)+Crew.face(1)+'Prima assunzione sbloccata</b>':'')+(t===2&&source==='first'&&Crew.vacancy()?'<b class="mvHire">Ora hai due posti in squadra</b>':'')+(detail?'<span>✓ '+detail+'</span><p>'+(Route.active()?Route.toolDescription(id):gear[id][2])+'</p>':'')+
     '<button id="mvNext" onclick="Moving.leave()" disabled>'+next+' '+icon('M4 12h16M14 6l6 6-6 6')+'</button></div></div>'+
     '<div class="mvStory"><div class="mvMast"><b>PRINT <em>CLUB</em></b><span>'+titleBar+' · 0'+(t+1)+' / 05</span></div>'+
     '<div class="mvHero">'+illustration(t)+'</div><div class="mvCopy">'+

@@ -1,0 +1,56 @@
+/* The same two people are recognizable on the hiring board, in play and on delivery slips. */
+.crewFace{display:inline-block;flex:none;width:62px;height:62px;border-radius:50%;background:#ffcb78 url("./team.webp") left center/200% 100% no-repeat;box-shadow:0 0 0 2px #fff3d8,0 1px 5px #312f2052;vertical-align:middle}
+.crewFace1{background-position:right center;background-color:#81c7a6}
+.crewLock{vertical-align:-2px;opacity:.76}
+.crewDot{background:#e79229;width:8px;height:8px;display:inline-block;border-radius:50%;margin:1px 0}
+#pop:has(.crewPanel){padding:clamp(12px,4.4vw,20px);scrollbar-width:thin}
+#pop .crewPanel{width:100%;text-align:left;color:#25382e}
+#pop .crewIntro,.crewIdentity,.crewMeter,.crewRecord{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#pop .crewIntro small,#pop .crewIdentity small,#pop .crewHello small{display:block;color:#576050;letter-spacing:.11em;font:850 10px/1.3 system-ui;text-transform:uppercase}
+#pop .crewIntro button{min-height:36px;font-size:12px;padding:5px 13px;margin:0}
+#pop .crewPanel h2,#pop .crewHello h2{font:800 clamp(23px,6.7vw,31px)/1.07 Georgia,serif;letter-spacing:-.045em;margin:12px 0 6px}
+#pop .crewPanel>p{margin:0 0 14px;font:600 14px/1.35 system-ui}
+.crewMember0{--job:#146256;--tint:#dcece0;--edge:#aeccb9}
+.crewMember1{--job:#934324;--tint:#f6e0c3;--edge:#e5bf91}
+#pop .crewCard{padding:14px 15px 16px;border:1px solid var(--edge);background:linear-gradient(112deg,var(--tint),#fffcf3 89%);border-radius:18px;margin:12px auto 0;overflow:visible}
+.crewIdentity{gap:12px;justify-content:start;flex-wrap:nowrap}
+#pop .crewIdentity small{color:var(--job)}
+#pop .crewIdentity strong{display:block;font:950 25px/1.1 system-ui;letter-spacing:-.045em;margin-top:1px}
+.crewIdentity>b{margin-left:auto;font-size:12px;text-align:right;color:var(--job)}
+#pop .crewCard p{font:560 14px/1.4 system-ui;margin:11px 0 5px}
+#pop .crewCard p b{font-weight:850}
+.crewBench{font-size:12px;line-height:1.35;color:var(--job);font-weight:750}
+#pop .crewPanel .crewCard button.crewPick,#pop .crewPanel .crewCard button.crewGift{color:#fffaf0;margin:11px 0 0;width:100%;padding:8px;min-height:44px;background:var(--job);border-radius:12px;box-shadow:inset 0 1px #fffae252,0 3px color-mix(in srgb,var(--job) 67%,black);font:800 15px/1.25 system-ui}
+#pop .crewPanel .crewCard button.crewPick:disabled,.crewWait{display:block;text-align:center;background:#fff9ebaa;color:#526455;opacity:1;box-shadow:none;border:1px dashed #7e8d7666;padding:8px;border-radius:10px;font-size:13px;font-weight:750;margin:10px 0 0}
+#pop .crewPanel button.crewLater{width:100%;display:block;min-height:42px;font-size:14px;margin:12px 0 0;background:none;text-decoration:underline;text-underline-offset:3px;box-shadow:none;color:#375344}
+.crewRecord,.crewMeter{border-top:1px dashed var(--edge);padding-top:9px;margin:9px 0 0;font:760 12px/1.3 system-ui;color:var(--job)}
+.crewRecord span{font-size:11px}
+.crewMeter i{display:block;width:100%;border-radius:5px;height:5px;background:linear-gradient(to right,var(--job) var(--pct),#3f504123 var(--pct))}
+#pop .crewHello{padding:8px 4px 1px;background:none;color:#213e34;text-align:center}
+#pop .crewHello .crewFace{display:block;width:clamp(100px,29vw,140px);height:auto;aspect-ratio:1;margin:24px auto 22px;box-shadow:0 0 0 5px var(--tint),0 0 0 6px var(--edge),0 6px 21px #462b1830;animation:crewEntry .7s cubic-bezier(.16,.88,.25,1.22) both}
+@keyframes crewEntry{from{transform:translateY(12px) scale(.8) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+#pop .crewHello p{font-size:16px;line-height:1.45;margin:12px 0}
+.crewPromise{padding:12px 14px;border:1px dashed var(--edge);color:var(--job);font:750 13px/1.4 system-ui;border-radius:12px;background:var(--tint);margin:10px auto}
+#pop img.crewArt{background:#fffaf0;display:block;margin:auto;border-radius:12px}
+#premiere .mvHire{margin:2px auto 8px;padding:6px 13px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:5px;width:max-content;max-width:100%;background:#ffefc7;color:#183a36;font:850 clamp(11px,3.3vw,15px)/1.15 system-ui}
+.mvHire .crewFace,.pc .crewReceipt .crewFace,.pc .pcActions .crewFace{width:23px;height:23px;box-shadow:0 0 0 1px #ffefc7}
+.mvHire .crewFace1{margin-left:-11px;margin-right:4px}
+.pc .pcHead>.crewFace{width:42px;height:42px}
+.pc .pcActions .crewFace{box-shadow:0 0 0 1px #764710;display:inline-block}
+.pc .pcTicket .crewReceipt{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;width:100%}
+.pc .crewReceipt>span{display:flex;align-items:center;gap:6px;font:800 clamp(10px,2.95vw,13px)/1.15 system-ui;padding:4px 8px;border-radius:20px;background:#d8e9da;color:#1c4e3b}
+@media(max-height:710px),(max-width:350px){
+ #pop .crewPanel h2{font-size:22px;margin-top:7px}
+ #pop .crewPanel>p{font-size:12px;margin:0 0 7px}
+ #pop .crewCard{padding:10px 12px 12px;margin-top:8px}
+ .crewIdentity .crewFace{width:44px;height:44px}
+ #pop .crewIdentity strong{font-size:20px}
+ #pop .crewCard p{font-size:13px;line-height:1.3;margin:7px 0 4px}
+ .crewBench{font-size:11px}
+ #pop .crewPanel .crewCard button.crewPick{min-height:41px;margin-top:8px}
+ .pc .pcActions .crewFace,.mvHire .crewFace,.pc .crewReceipt .crewFace{width:18px;height:18px}
+ #premiere .mvHire{padding:4px 10px;margin-bottom:3px}
+ #premiere .mvWelcome:has(.mvHire) p{display:none}
+}
+@media(max-width:355px){.pc .pcActions button:has(.crewFace){font-size:11px;padding-inline:3px}#help:has(.crewLock){padding-inline:3px;font-size:12px}}
+@media(max-height:520px) and (orientation:landscape){#premiere .mvWelcome:has(.mvHire) span:not(.crewFace){display:none}}

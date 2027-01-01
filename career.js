@@ -1,6 +1,6 @@
 const pay=()=>60+Math.max(0,j[1].length-3)*10+(type>1?15:0)+(staff(1)?25:0)+(state.models[type]===2?35:0);
 const doneCount=()=>state.stars.filter(Boolean).length,staff=i=>state.team.includes(i);
-const people=[['Mia','Grafica',175,'Puoi usare un Aiuto per lavoro senza perdere stelle.'],['Teo','Commerciale',260,'Guadagni 25 G in più per ogni nuova creazione.']];
+const people=[['Mia','Grafica',320,'Un indizio gratis e una stella protetta dagli errori in ogni livello.'],['Teo','Commerciale',320,'+5 G per livello nuovo e +60 G ogni tre livelli nuovi da tre stelle.']];
 const gifts=[
 ['Ada · Rifugio Sole','Il primo grazie','Ho appeso la tua prima creazione accanto al bancone. Questo è per te!','Buono materiali · 45 G','cash',45],
 ['Nina · Club alpino','Tre stelle','Hai centrato ogni dettaglio. Ti presto la mia lente per i lavori difficili.','Lente · un aiuto gratuito su un lavoro','shield',1],
@@ -23,16 +23,16 @@ gifts.push(
  ['Marta · Chalet Verde','L’ultimo impianto','Una corsa in cabina tutta per te. La sera le luci sembrano stelle.','Cabina di latta · 160 G','cabin',160],
  ['Nina · Club alpino','La fiaccolata','Ci hai accompagnati fino alla fine. Ora il tuo nome è sul sentiero.','Edizione della fiaccolata · 250 G','trail',250]
 );
-function available(){let n=doneCount(),m=state.valley?.scores?.length||0;return [n>0,state.stars.includes(3),n>=4,n>=7,n>=10,n>=14,n>=20,n>=28,m>=10,m>=20,m>=30,m>=40,m>=50,m>=60,m>=70,m>=80,m>=90].map((v,i)=>v?i:-1).filter(i=>i>=0&&!state.opened.includes(i))}
+function available(){let n=doneCount(),m=state.valley?.scores?.length||0;return [n>0,state.stars.includes(3),n>=4,n>=7,n>=10,n>=14,n>=20,n>=28,m>=10,m>=20,m>=30,m>=40,m>=50,m>=60,m>=70,m>=80,m>=90,Crew.earned(0),Crew.earned(1)].map((v,i)=>v?i:-1).filter(i=>i>=0&&!state.opened.includes(i))}
 const namesOfGifts=['Buono materiali','Lente','Ordine speciale','Abete di Natale','Tramonto viola','Pass per il backstage','Bandiera della vetta','Targa d’oro','Ruota del giro','Luna di smalto','Vetta d’oro','Abete di gomma','Sole del molo','Tenda sul lago','Gatto delle nevi','Cabina di latta','Medaglia della fiaccolata'];
 function giftName(i){return i===16?(state.valley.picks[17]===0?'Oro delle guide':'Stella del sentiero'):namesOfGifts[i]}
-function presentArt(i){if(i>7)return Route.gift(i);return i===7?'<svg class="tile" viewBox="0 0 120 120" aria-label="Targa dorata"><rect width="120" height="120" fill="#fbedd1"/><rect x="8" y="21" width="104" height="80" rx="6" fill="#a57426"/><rect x="10" y="19" width="100" height="78" rx="5" fill="#ffcc57" stroke="#996719"/><path d="M21 57L42 33 55 48 69 29 99 57Z" fill="#185351"/><text x="60" y="82" text-anchor="middle" fill="#44340b" font-size="17" font-weight="bold">28 / 28</text></svg>':artwork([3,4,5,6,2,7,8][i])}
+function presentArt(i){if(i>=17)return Crew.art(i-17);if(i>7)return Route.gift(i);return i===7?'<svg class="tile" viewBox="0 0 120 120" aria-label="Targa dorata"><rect width="120" height="120" fill="#fbedd1"/><rect x="8" y="21" width="104" height="80" rx="6" fill="#a57426"/><rect x="10" y="19" width="100" height="78" rx="5" fill="#ffcc57" stroke="#996719"/><path d="M21 57L42 33 55 48 69 29 99 57Z" fill="#185351"/><text x="60" y="82" text-anchor="middle" fill="#44340b" font-size="17" font-weight="bold">28 / 28</text></svg>':artwork([3,4,5,6,2,7,8][i])}
 function prize(){
 if(busy)return;let wait=available(),received=state.opened.slice().reverse();if(!wait.length&&!received.length)return;
 show('<div class="giftHead"><h2>Regali</h2><button onclick="pop.close()">Chiudi</button></div><small>'+received.length+' ricevuti · '+hearts()+' ♥</small>'+
 (wait.length?'<h3>Da scartare</h3>'+wait.map(i=>'<button class="parcelRow" onclick="claim('+i+')">'+giftIcon+'<span>Da '+gifts[i][0]+'</span><b>Scarta</b></button>').join(''):'')+
 (received.length?'<h3>La tua collezione</h3><div class="collection">'+received.map(i=>'<button onclick="giftDetail('+i+')">'+presentArt(i)+'<b>'+giftName(i)+'</b><span>Da '+gifts[i][0]+'</span></button>').join('')+'</div>':'')+'<p>'+buffs()+'</p>')}
-function giftDetail(i,fresh=false){if(!state.opened.includes(i))return;let [from,title,note,desc]=gifts[i];show('<small>'+title+'</small><div class="keepsake">'+presentArt(i)+'</div><h2>'+giftName(i)+'</h2><b>Da '+from+'</b><p>«'+note+'»</p><div class="bond">'+desc+'</div>'+(fresh?rewardLink():'')+(fresh&&available().length?'<button class="wide" onclick="claim()">Scarta il prossimo</button>':'')+'<button onclick="prize()">Tutti i regali</button> <button onclick="pop.close()">Chiudi</button>')}
+function giftDetail(i,fresh=false){if(!state.opened.includes(i))return;let [from,title,note,desc]=gifts[i];show('<small>'+title+'</small><div class="keepsake">'+presentArt(i)+'</div><h2>'+giftName(i)+'</h2><b>Da '+from+'</b><p>«'+note+'»</p><div class="bond">'+desc+'</div>'+(i>=17?Crew.frameButton(i-17):fresh?rewardLink():'')+(fresh&&available().length?'<button class="wide" onclick="claim()">Scarta il prossimo</button>':'')+'<button onclick="prize()">Tutti i regali</button> <button onclick="pop.close()">Chiudi</button>')}
 function claim(i=available()[0]){if(!available().includes(i))return;let [from,title,_,desc,key,n]=gifts[i];sound.hit('gift');state.opened.push(i);if(key==='shield'||key==='bonus')state[key]+=n;else{state.cash+=n;state.keeps.push(key)}if(key==='violet')state.poster=3;save();refresh();giftDetail(i,true)}
 function buffs(){return [state.shield?state.shield+' pass Aiuto disponibili':'',state.bonus?'Prossima novità +'+state.bonus+' G':'',state.tips?'Bonus 3 stelle +'+state.tips+' G':''].filter(Boolean).join(' · ')}
 function home(){pop.close();studio=true;sceneDirty=true;refresh()}
@@ -77,14 +77,14 @@ function receipt(title,desc){
  if(display)sample('finalWork')
 }
 function win(){if(firstPrint()){errors=0;aids=0;if(!state.lessons.includes("print"))state.lessons.push("print")}if(needsReply())return present(true);if(paid)return;sound.hit('win');paid=true;let who=owner(lv),contract=repeat?deal(who):null,perk=contract?.[2],earnedStars=rating();if(repeat){state.runs++;if(state.friends[who])state.friends[who].visits++}let old=state.stars[lv],free=Number(repeat&&bond(who)===0)+Number(perk==="guide")+Number(staff(0))+Number(state.models[type]===1),use=aids>free&&state.shield>0&&!old,score=earnedStars,gain=old?(repeat?(bond(who)===1?20:0)+(perk==='bulk'?100:perk==='guide'?90:perk==='bet'&&score===3?140:75):0):pay()+score*10+state.bonus+(score===3?state.tips:0),love=Math.max(0,score-old);
-state.stars[lv]=Math.max(old,score);let extras=rewardSkill(score,!!gain)+(gain&&gate&&exact===gate&&gates.length===gate?20:0);gain+=extras;state.cash+=gain;if(!old){if(state.replies[lv]!=null)state.bonds[who]={kind:state.replies[lv],job:lv};if(use)state.shield--;state.bonus=0;if(score===3)state.tips=0;state.story=!state.friends[who]?10+who:roll(doneCount())}save();sceneDirty=true;refresh();
-let title='★'.repeat(score)+'☆'.repeat(3-score),desc=j[0]+' · '+(gain?'+'+gain+' G':'Già in Creazioni')+(extras?' · bonus '+extras+' G incluso':'')+(love?' · +'+love+' ♥':'')+(use?' · Pass usato':'')+(repeat&&bond(who)===1?' · inclusi 20 G di fiducia':'');
+state.stars[lv]=Math.max(old,score);if(!old)Crew.work(score,false,staff(0)&&errors>Number(has(12))&&score>1);let extras=rewardSkill(score,!!gain)+(gain&&gate&&exact===gate&&gates.length===gate?20:0);gain+=extras;state.cash+=gain;if(!old){if(state.replies[lv]!=null)state.bonds[who]={kind:state.replies[lv],job:lv};if(use)state.shield--;state.bonus=0;if(score===3)state.tips=0;state.story=!state.friends[who]?10+who:roll(doneCount())}save();sceneDirty=true;refresh();
+let title='★'.repeat(score)+'☆'.repeat(3-score),desc=j[0]+' · '+(gain?'+'+gain+' G':'Già in Creazioni')+(extras?' · bonus '+extras+' G incluso':'')+(love?' · +'+love+' ♥':'')+(use?' · Pass usato':'')+(repeat&&bond(who)===1?' · inclusi 20 G di fiducia':'')+(!old&&staff(1)?' · 25 G da Teo inclusi':'');
 if(state.story>=10){state.delivery=title+' · '+desc;save();return branch()}if(state.story!==null)show(person(who,scripts[lv][3])+'<small>'+desc+'</small><h2>'+title+'</h2>'+pic('won')+'<button class="primary" onclick="branch()">'+events[state.story][0]+' ti scrive →</button>');else receipt(title,desc);
 if(state.story!==null)sample('won');if(navigator.vibrate)navigator.vibrate([22,32,28])}
-pop.oncancel=e=>{if(runCash){e.preventDefault();return bankRun()}if(lessonOpen){e.preventDefault();return backToWork()}if(pop.innerHTML.includes('class="cover"')){e.preventDefault();return liftDoor()}if(state.story!==null||needsReply())e.preventDefault();else if(pop.innerHTML.includes('briefArt'))acceptBrief()};
-function employ(i){if(staff(i)||state.cash<people[i][2])return;sound.hit('buy');state.team.push(i);state.cash-=people[i][2];save();home();say(people[i][0]+' è in squadra! '+people[i][3])}
+pop.oncancel=e=>{if(teamDemo&&!Route.active()){e.preventDefault();return Crew.exitDemo()}if(runCash){e.preventDefault();return bankRun()}if(lessonOpen){e.preventDefault();return backToWork()}if(pop.innerHTML.includes('class="cover"')){e.preventDefault();return liftDoor()}if(state.story!==null||needsReply())e.preventDefault();else if(pop.innerHTML.includes('briefArt'))acceptBrief()};
+function employ(i){if(!Route.active()&&Crew.hire(i)){home();Crew.welcome(i)}}
 function decorate(i){state.poster=i;save();home()}
-function team(fromShop=false){show((fromShop?shopHeader(2):'<small>Squadra · Hai '+state.cash+' G</small>')+'<h2>'+(state.team.length===2?'La tua squadra':'Chi vuoi assumere?')+'</h2><p>Paghi una sola volta. Il bonus resta attivo in ogni sede.</p>'+people.map(([name,job,cost,desc],i)=>'<div class="hire"><small>'+job+'</small><b>'+name+'</b><p>'+desc+'</p>'+(staff(i)?'<div class="bond">In squadra · Bonus attivo</div>':'<button '+(state.cash<cost?'disabled':'onclick="employ('+i+')"')+'>Assumi '+name+' · '+cost+' G</button>'+(state.cash<cost?'<small>Ti mancano '+(cost-state.cash)+' G</small>':''))+'</div>').join('')+(state.poster?'<h3>Scegli il poster da appendere</h3>'+posters(false):'')+'<p><button onclick="home()">Torna al laboratorio</button></p>')}
+function team(fromShop=false){Crew.panel(fromShop?'shop':'lab')}
 function tour(t=stage()){
 let n=steps[t]-count(),locked=t>stage(),info=['Una pressa e il primo ordine.','Più spazio per le lavorazioni.','Una parete di vetro separa i progetti dalla produzione.','Le tue collezioni entrano in vetrina.','Un tavolo per comporre le linee dedicate.'];
 let tabs=stages.map((a,i)=>'<button aria-label="'+(i>stage()?'Sede bloccata '+(i+1):a)+'" class="'+(i===t?'on ':'')+(i>stage()?'future':'')+'" onclick="tour('+i+')">0'+(i+1)+'</button>').join('');
@@ -132,7 +132,7 @@ function freeHints(){
 function rating(){
  if(firstPrint()&&!project)return 3;
  const unshielded=Math.max(0,aids-freeHints()-Number(!project&&!state.stars[lv]&&state.shield>0));
- return Math.max(1,3-Math.max(0,errors-Number(has(12)))-unshielded*2)
+ return Math.max(1,3-Math.max(0,errors-Number(has(12))-Number(staff(0)))-unshielded*2)
 }
 function rewardSkill(score,valid){
  if(!valid)return 0;
@@ -153,7 +153,7 @@ function canBuy(){let i=goal();return i>0&&state.cash>=item(i)[1]}
 function rewardLink(){
  if(!canBuy())return '';
  let i=goal();
- return '<button class="primary claim" onclick="focusGoal()">'+(isHire(i)?'Assumi ':i>9?'Potenzia · ':'Sblocca ')+item(i)[0]+' · '+item(i)[1]+' G</button>'
+ return '<button class="primary claim" onclick="focusGoal()">'+(isHire(i)?Crew.label(i):(i>9?'Potenzia · ':'Sblocca ')+item(i)[0])+' · '+item(i)[1]+' G</button>'
 }
 function labUI(){
  let i=goal(),gap=i?item(i)[1]-state.cash:0;

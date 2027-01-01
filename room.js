@@ -25,7 +25,7 @@ const Cue=(()=>{
    ['machine',canBuy()&&goal()<10,$('tray').querySelector('.goal'),'Tocca la barra per scegliere la macchina.'],
    ['gift',available().length&&!state.opened.length,$('joy'),'Il primo regalo ti aspetta in alto a destra.'],
    ['works',!state.picture&&(state.portfolio?.length||doneCount()),$('undo'),'In Creazioni puoi appendere una stampa.'],
-   ['hire',!state.team.length&&state.cash>=Math.min(...people.map(a=>a[2])),$('help'),'Tocca Squadra per scegliere chi assumere.']
+   ['crew'+state.team.length,Crew.vacancy()&&canBuy()&&isHire(goal()),$('help'),'Scegli chi assumere in Squadra.']
   ];
   const spot=priority.find(([k,when,el])=>when&&el&&!done(k));
   if(!spot)return;
@@ -241,6 +241,7 @@ const Room=(()=>{
   else Cue.mark('hang');
   pictures=[{layers:'',title:'Base'}];
   const add=(layers,title)=>{if(printable(layers)&&!pictures.some(a=>a.layers===layers))pictures.push({layers,title})};
+  Crew.prints.forEach((s,i)=>{if(state.opened.includes(17+i))add(s,giftName(17+i))});
   for(let a of state.portfolio||[])add(a.layers,a.title);
   jobs.forEach(([s,l],i)=>{if(state.stars[i])add(l,s)});
   add(state.picture,'In mostra');

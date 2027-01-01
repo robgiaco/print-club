@@ -420,23 +420,23 @@ function presentLevel(i,from){
 }
 function ribbon(big=false,canOpen=true,previous=state.cash){
  let i=goal();if(!i)return '<span class="pcFullShop">Stampe oro · '+gilt()+'/'+editions+'</span>';
- let [title,price]=item(i),gap=price-state.cash;
+ let [title,price]=item(i),gap=price-state.cash;if(isHire(i))title=Crew.label(i);
  let percent=v=>Math.max(0,Math.min(100,v*100/price)).toFixed(1)+'%';
  let ready=gap<=0;
- let label=ready?(isHire(i)?'Assumi':i>9?'Attiva':'Installa')+' · '+price+' G':('Mancano '+gap+' G');
+ let label=ready?(isHire(i)?(state.team.length?'Assumi':'Scegli'):i>9?'Attiva':'Installa')+' · '+price+' G':('Mancano '+gap+' G');
  let value='<span class="goalLabels"><b>'+title+'</b><span>'+label+(canOpen&&ready?' ›':'')+'</span></span><i><em style="--was:'+percent(previous)+';width:'+percent(state.cash)+'"></em></i>';
  let style='pcGrowth'+(ready?' pcReady':'')+(big?' pcWideGoal':'');
  return canOpen?btn(value,'equipment:'+i,style,'aria-label="'+title+' · '+label+'"'):'<div class="'+style+'">'+value+'</div>'
 }
 function nextPerk(i){
  if(i>=15)return gear[i][2];
- if(i===13)return 'Un indizio gratuito per ogni livello.';
- if(i===14)return '5 G extra per ogni nuovo livello.';
+ if(isHire(i))return people[i-13][3];
  if(i>9)return [null,'Un indizio gratuito nelle stampe.','Bersagli più ampi nelle prove al banco.','Una correzione in più in ogni livello.'][i-9];
  return aidByTool[i]
 }
 function seeTool(i){
  if(!active||!L||!R||i!==goal()||holding||R.failed||won&&L.k!==4)return;
+ if(isHire(i))return Crew.panel('level');
  if(i<10&&canBuy())Cue.mark('machine');
  let [name,cost]=item(i),ready=state.cash>=cost,one=i>=10,title=one?nextPerk(i):toolDescription(i);
  let header='<small>Laboratorio · '+state.cash+' G</small><h2>'+name+'</h2><p>'+title+'</p>';
@@ -444,17 +444,20 @@ function seeTool(i){
  let purchase=(model,label,info)=>'<button class="store pcBuy" onclick="Route.install('+i+','+model+')"><span>'+cost+' G</span>'+label+'<div>'+info+'</div></button>';
  show('<div class="toolTicket">'+header+msg+
   (!ready?'<p>Ancora <b>'+ (cost-state.cash)+' G</b> per '+name+'.</p>'+(one?'':'<p>Precisione · '+nextPerk(i)+'<br>Serie · 15 G in più per livello di '+names[benchType[i]].toLowerCase()+'.</p>'):
-   one?purchase(1,isHire(i)?'Assumi':'Attiva',name):
+   one?purchase(1,'Attiva',name):
    purchase(1,'Compra Precisione',nextPerk(i)+' +5 G a ogni nuovo livello di questo tipo.')+purchase(2,'Compra Serie','+15 G a ogni nuovo livello di questo tipo e +35 G al banco.'))+
   '<button class="'+(ready?'plain':'primary')+'" onclick="pop.close()">'+(ready?'Conserva i crediti':'Continua')+'</button></div>')
 }
 function install(i,model){
- if(!active||!L||!R||!pop.open||!Number.isInteger(i)||i!==goal()||![1,2].includes(model)||won&&L.k!==4)return;
+ if(!active||!L||!R||!pop.open||!Number.isInteger(i)||![1,2].includes(model)||won&&L.k!==4||L.daily||teamDemo||isPreview||R.failed||holding)return;
+ if(isHire(i)?!isHire(goal()):i!==goal())return;
  let [title,cost]=item(i),before=stage();
  if(state.cash<cost)return;
- if(isHire(i)){if(staff(i-13))return;state.team.push(i-13);state.cash-=cost}
- else if(!purchaseTool(i,model))return;
- sound.hit('buy');buzz(14);save();sceneDirty=true;
+ if(isHire(i)){if(!Crew.hire(i-13))return}
+ else{
+  if(!purchaseTool(i,model))return;
+  sound.hit('buy');buzz(14);save();sceneDirty=true
+ }
  if(!won){render();rememberRun()}
  else{
   let note=root.querySelector('.pcTicket .roomNote');
@@ -463,8 +466,9 @@ function install(i,model){
   if(el)el.outerHTML='<div class="pcEquipped">✓ '+title+' · Saldo '+state.cash+' G</div>';
   let cash=root.querySelector('.pcCash');if(cash)cash.textContent=state.cash+' G'
  }
+ if(isHire(i))return Crew.welcome(i-13);
  if(stage()>before){Moving.start();return}
- show('<div class="toolTicket"><small>'+stages[stage()]+'</small><h2>'+title+(isHire(i)?' è in squadra!':' in funzione!')+'</h2><canvas width="620" height="390" id="pcNewShop"></canvas><p>'+(i<10?presentLevel(i,total())+' · '+toolDescription(i):nextPerk(i))+'</p><button class="primary" onclick="pop.close()">Continua</button></div>');
+ show('<div class="toolTicket"><small>'+stages[stage()]+'</small><h2>' +title+' in funzione!'+'</h2><canvas width="620" height="390" id="pcNewShop"></canvas><p>'+(i<10?presentLevel(i,total())+' · '+toolDescription(i):nextPerk(i))+'</p><button class="primary" onclick="pop.close()">Continua</button></div>');
  diorama($('pcNewShop').getContext('2d'),620,390,stage(),state.owns.filter(k=>k<10));
  const panel=$('pcNewShop');
  setTimeout(()=>{if(pop.open&&panel.isConnected&&pop.contains(panel))pop.close()},2000)
@@ -568,9 +572,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>3.7</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
+ if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>3.8</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
  return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>3.7</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>3.8</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
 }
 function showPanel(){
@@ -584,7 +588,7 @@ function clearTimers(){
  clearTimeout(postTimer);clearTimeout(turnTimer);holding=null;sewing=null;stamp=null;note='';highlight=[];sel3=-1
 }
 function exit(){
- if(isPreview){location.replace('./');return}
+ if(isPreview||teamDemo){location.replace('./');return}
  if((calendarDay!==null||L?.daily)&&typeof location!=='undefined'&&new URLSearchParams(location.search).has('oggi'))window.history?.replaceState(null,'',location.pathname);
  clearTimers();active=false;root.hidden=true;root.innerHTML='';$('mainGame').inert=false;document.body.classList.remove('inValley');home()
 }
@@ -670,7 +674,8 @@ function dayFinish(){
  let info=L.daily,d=info.d;
  if(d!==DayClub.today())return daily('È passata mezzanotte. La nuova sfida è pronta.');
  let best=dayScore(d),points=score(),high=Math.max(points,best);
- let bonus=high===3&&best<3?10:0,reward=(best?0:info.fee)+bonus;
+ let crewReport=best?null:Crew.work(points,true,miaSaved());
+ let bonus=high===3&&best<3?10:0,reward=(best?0:info.fee)+bonus+(crewReport?.bonus||0);
  C.days??={};C.days[d]=high;C.dayRun=null;state.cash+=reward;
  let count=stamps(info),prize=best||!DayClub.seasonal?-1:DayClub.thresholds.indexOf(count);
  if(prize!==-1)archive(DayClub.productAt(info,prize),points);
@@ -687,7 +692,7 @@ function dayFinish(){
   let next=!DayClub.seasonal||info.day<6?'Domani · '+info.tomorrow:'Domani inizia «'+DayClub.schedule(d+1).title+'»';
   root.insertAdjacentHTML('beforeend','<div class="pcWin" role="status"><div class="pcTicket dayTicket"><small>'+info.title+'</small>'+
    (prize>=0?canvasTag('prize',420):'')+'<div class="pcStars">'+stars(points)+'</div><h2>'+header+'</h2><b>'+sub+'</b>'+
-   Room.goalNote()+weekRow(info)+(DayClub.seasonal?'<p>'+dayRibbon(info)+'</p>':'')+'<p class="dayNext">'+next+'</p>'+btn('Torna al laboratorio','exit','pcMain')+'</div></div>');
+   Crew.receipt(crewReport)+Room.goalNote()+weekRow(info)+(DayClub.seasonal?'<p>'+dayRibbon(info)+'</p>':'')+'<p class="dayNext">'+next+'</p>'+btn('Torna al laboratorio','exit','pcMain')+'</div></div>');
   if(prize>=0)drawPrize('prize',info,prize)
  },restful()?160:720)
 }
@@ -715,7 +720,7 @@ function setGarage(){
  Cue.garage(n)
 }
 function guide(){
- show('<small>Print Club 3.7</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi provare gli arredi, salvare un progetto e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
+ show('<small>Print Club 3.8</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi provare gli arredi, salvare un progetto e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Dal secondo laboratorio puoi assumere Mia o Teo. Con l’ufficio puoi averli entrambi. Dopo cinque nuovi lavori insieme ricevi un regalo personale.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
 }
 function more(){
  show('<small>Print Club · Laboratorio</small><h2>Altri giochi</h2><p>Qui trovi i lavori al banco e le sfide di stampa. I guadagni valgono anche per il nuovo capitolo.</p><button class="primary" onclick="pop.close();go()">Banco libero · '+doneCount()+'/28</button>'+(doneCount()||total()?sprintButton()+'<button onclick="editor(0)">Crea una maglietta</button><button onclick="board()">Bacheca</button>':'')+'<button onclick="pop.close()">Chiudi</button>')
@@ -776,9 +781,12 @@ function choose(k){
  if(k!==0&&k!==1)return;
  C.picks[L.b]=k;C.terms??=[];C.terms[L.b]=1;save();openLevel(L.index)
 }
-function allowance(){
+function regularAllowance(){
  return [0,2,2,0,1,0][L.t]+Number(!L.daily&&favor(L.b-1)==="undo")+Number(has(12))+freeMoves(L.t)+Number(!L.daily&&(L.b===1||L.b===5)&&helped(L.b-1))
 }
+// The score charges one star per two excess corrections. Mia covers only the first such star.
+function allowance(){return regularAllowance()+(staff(0)?2:0)}
+function miaSaved(){return staff(0)&&effort()>regularAllowance()&&score()>1}
 function effort(){return R.undo+(L.t===1||L.t===5?Math.max(0,R.hist.length-R.par):0)}
 function freeClues(){
  if(isPreview)return 1;
@@ -802,19 +810,21 @@ function commit(s,fx){
 }
 function back(){
  if(!R.hist.length||won)return;
- R.s=R.hist.pop();R.undo++;R.failed=false;sel3=-1;highlight=[];note='';stamp=null;sound.hit('tap');rememberRun();render()
+ let protectedBefore=miaSaved();
+ R.s=R.hist.pop();R.undo++;R.failed=false;sel3=-1;highlight=[];note=!protectedBefore&&miaSaved()?'Mia · Ho salvato una stella!':'';stamp=null;sound.hit('tap');rememberRun();render()
 }
 function restart(){
  if(won||!R)return;clearTimers();R=createRun();rememberRun();render()
 }
 function finish(){
  if(won)return;won=true;if(isPreview)return previewEnd();if(L.daily)return dayFinish();let n=L.index,fresh=n===total(),points=score(),reward=0,delivery=0,bonus=0,doubled=false;
- let previous=state.cash;
+ let previous=state.cash,crewReport=null;
  let old=C.scores[n]||0;C.scores[n]=Math.max(old,points);
  if(fresh){
   C.run=null;C.chain=hintPenalty()===0?C.chain+1:0;doubled=C.chain>0&&C.chain%3===0;
   let referral=L.b===4&&helped(3)?10:favor(L.b-1)==="share"?15:0;
-  bonus=(staff(1)?5:0)+gainFor(L.t)+referral;
+  crewReport=Crew.work(points,true,miaSaved());
+  bonus=crewReport.bonus+gainFor(L.t)+referral;
   reward=(24+4*points+L.b*4)*(doubled?2:1)+bonus;
   if(L.k===4){
    delivery=committed(L.b)?orderFee(L.b,Number(L.bet)):(L.bet?(points===3?90:10):45)+(L.hard?55:L.large?80:0);
@@ -835,12 +845,16 @@ function finish(){
  let products=madeToOrder();
  save();sound.hit('win');buzz(15);
  let bank=root.querySelector('.pcCash');if(bank)bank.textContent=state.cash+' G';
- let memo={n,fresh,points,reward,delivery,doubled,previous,products,bonus};
+ let memo={n,fresh,points,reward,delivery,doubled,previous,products,bonus,crewReport};
  postTimer=setTimeout(()=>celebrate(memo),restful()?210:[850,740,750,850,710,620][L.t])
 }
 function restful(){return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
 function celebrate(m){
  if(!L||L.index!==m.n||!active||!won)return;
+ if(teamDemo){
+  const help=staff(0)?(m.crewReport?.saved?'La correzione non ti è costata punti.':'Con Mia potevi annullare una mossa senza perdere una stella.'):(m.crewReport?.win?'Teo ha chiuso l’accordo.':'Teo ha tenuto i due timbri. Il prossimo lavoro da tre stelle chiuderà l’accordo.');
+  root.insertAdjacentHTML('beforeend','<div class="pcWin"><div class="pcTicket"><small>Fine della prova</small><h2>'+stars(m.points)+' · +'+m.reward+' G</h2><p>'+help+'</p>'+Crew.receipt(m.crewReport)+'<p>La tua partita è rimasta invariata.</p><button class="pcMain" onclick="location.reload()">Prova con '+(staff(0)?'Teo':'Mia')+'</button>'+btn('Torna al gioco','exit','pcPlain')+'</div></div>');return
+ }
  let last=L.k===4,end=m.n===size-1,i=L.b,chapterDone=m.fresh&&(m.n+1)%30===0;
  let sub=m.fresh?('+'+m.reward+' G'+(m.doubled?' · Paga base ×2':'')+(m.delivery?' · di cui '+m.delivery+' per la consegna':'') ):'Miglior risultato · '+stars(C.scores[m.n]);
  let label=L.t===0?'Stampa riuscita!':L.t===1?'Colori pronti!':L.t===2?'Taglio perfetto!':L.t===3?'Set completi!':L.t===4?'Ricamo riuscito!':'Smalto uniforme!';
@@ -853,7 +867,7 @@ function celebrate(m){
  let result='<div class="pcWin" role="status"><div class="pcTicket">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(face(i))+canvasTag('done',420)+'</div><small>'+client(i)[0]+' · '+client(i)[1]+'</small>':L.t===0?canvasTag('done',420):itemArt)+'<div class="pcStars" aria-label="'+m.points+' stelle">'+[1,2,3].map(n=>'<i class="'+(n<=m.points?'goldStar':'')+'">'+(n<=m.points?'★':'☆')+'</i>').join('')+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':chapterDone?'Capitolo completato!':'Ordine consegnato!'):label)+'</h2>'+
  (last&&m.fresh?'<p>«'+earned+'»</p>':'')+
  '<b>'+sub+'</b>'+(L.t===0&&has(17)&&m.points===3?'<div class="pcGoldNote">'+(gilt()===editions?'Collezione d’oro completa!':'Edizione in oro · '+gilt()+'/'+editions)+'</div>':'')+(piece?'<span class="pcGoods">'+goods.map(a=>types[a.productType]).join(' · ')+' in Creazioni</span>':'')+
- (end&&m.fresh?'<p>90 livelli completati · '+medals()+'/270 ★</p>':'')+received+growth+
+ (end&&m.fresh?'<p>90 livelli completati · '+medals()+'/270 ★</p>':'')+Crew.receipt(m.crewReport)+received+growth+
  (frameIt?btn(Cue.roller+'Prova questa stampa sulla parete · Gratis','hang','pcHang pcCue','id="hangOrder"'):last&&m.fresh?Room.goalNote():'')+
  (last||!m.fresh?btn(!m.fresh||end?'Mappa dei livelli':chapterDone?'Parti per '+(i===5?'il Garda':'la neve')+' →':'Continua con '+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn('Tocca per continuare','continue','pcForward'))+'</div></div>';
  root.insertAdjacentHTML('beforeend',result);
@@ -986,6 +1000,10 @@ function render(){
  let title=L.k===4&&committed(L.b)?(L.large?'Maxi ordine':L.hard?'Difficile':'Consegna')+' · '+orderFee(L.b,Number(L.bet))+' G':L.hard?'Difficile · +55 G':L.large?'Maxi ordine · +80 G':L.k===4?'Consegna':L.t===0?L.title:'Prova '+(L.k+1)+'/5';
  let extra=gainFor(L.t)+(L.b===4&&helped(3)?10:favor(L.b-1)==='share'?15:0);
  if(extra&&L.index===total()&&L.k!==4)title=(gainFor(L.t)?types[toolsFor(L.t)[0]]:'Bottega')+' · +'+extra+' G';
+ if(teamDemo){
+  title=staff(0)?'Mia · Stella protetta':'Teo · 2/3 perfetti';
+  trail='<div class="pcHead">'+Crew.face(staff(0)?0:1)+'<div><small>Prova di squadra</small><b>Stampa con '+people[state.team[0]][0]+'</b></div></div>'
+ }
  if(isPreview){
   title=L.t===4?'Ricamo':'Spilla';
   trail='<div class="pcHead">'+portrait(0)+'<div><small>Prova libera · Garda</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>'+(L.t===4?'1':'2')+' di 2</small></div></div>'
@@ -994,9 +1012,9 @@ function render(){
   let info=L.daily;title=dayScore(info.d)?'Rigioca':'Sfida di oggi';
   trail='<div class="pcHead">'+portrait(info.who)+'<div><small>'+info.title+'</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>'+DayClub.short(info.d)+'</small></div></div>'
  }
- mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore','aria-label="Punteggio e regole"')+(L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):isPreview?'<span class="pcDemo">La partita resta invariata</span>':ribbon())+'<span class="pcRun">'+(isPreview?'':L.daily?(DayClub.seasonal?stamps(L.daily)+'/7':DayClub.short(L.daily.d)):(L.index<total()?'Riprova':(C.chain%3===2&&hintPenalty()===0?'Paga ×2':'Serie '+(C.chain%3)+'/3')))+'</span></div></div>'+
+ mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore','aria-label="Punteggio e regole"')+(L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):teamDemo?'<span class="pcDemo">'+(staff(0)?'Prova ad annullare':'3 stelle per +60 G')+'</span>':isPreview?'<span class="pcDemo">La partita resta invariata</span>':ribbon())+'<span class="pcRun">'+(isPreview||teamDemo?'':L.daily?(DayClub.seasonal?stamps(L.daily)+'/7':DayClub.short(L.daily.d)):(L.index<total()?'Riprova':(C.chain%3===2&&hintPenalty()===0?'Paga ×2':'Serie '+(C.chain%3)+'/3')))+'</span></div></div>'+
  '<div class="pcAdvice" aria-live="polite" id="pcTip">'+(note||promptText())+'</div>'+
- '<div class="pcActions">'+btn(icon('undo')+'Annulla','back','',''+(!R.hist.length?'disabled':''))+btn(icon('restart')+'Riprova','reset')+btn(icon('hint')+'Indizio'+(R.help<freeClues()?' gratis':score()>1?' −1★':''),'hint','pcYellow')+'</div>'+
+ '<div class="pcActions">'+btn(icon('undo')+'Annulla','back','',''+(!R.hist.length?'disabled':''))+btn(icon('restart')+'Riprova','reset')+btn((staff(0)&&!R.help?Crew.face(0):icon('hint'))+'Indizio'+(R.help<freeClues()?' gratis':score()>1?' −1★':''),'hint','pcYellow')+'</div>'+
  (R.failed?'<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>'+btn('Riprova subito','reset','pcMain')+btn('Annulla la mossa','back','pcPlain')+btn(L.daily?'Sfida di oggi':'Mappa','map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
  if(!R.failed)Cue.suggest(L.t,root,R.hist,sel3,highlight);
  if(L.t===0){
@@ -1079,6 +1097,7 @@ function hint(){
   let a=patchPlan(R.s);if(a){highlight=[a[0]];note='Prendi la patch evidenziata.'}
   else note='Prova ad annullare una mossa per aprire un’altra strada.'
  }
+ if(staff(0)&&R.help===1)note='Mia · '+note;
  rememberRun();render()
 }
 function rules(){
@@ -1090,7 +1109,7 @@ function rules(){
  'Parti dal filo rosso. Trascina o tocca un foro alla volta, solo in orizzontale o verticale. Devi passarli tutti prima di chiudere sulla stella. Tocca il foro precedente per tornare indietro.',
  'La zona della stella cambia colore e assorbe le caselle dello stesso colore che toccano un suo lato. Unisci tutta la spilla. Il minimo è di '+R.par+' mosse.'
  ][L.t];
- show('<small>'+(L.daily?'Sfida di oggi':isPreview?'Prova libera':'Livello '+(L.index+1))+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p><p>Per tre stelle hai '+n+' correzioni gratuite.'+(L.t===1?' Ogni travaso oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella.</p><p>'+(L.daily?'La sfida non cambia la serie dei 90 livelli. Puoi riscuotere il premio una volta al giorno.':'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.')+'</p><button class="primary" onclick="pop.close()">Continua</button>')
+ show('<small>'+(L.daily?'Sfida di oggi':isPreview?'Prova libera':'Livello '+(L.index+1))+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p>'+(staff(0)?'<p>Mia · Un indizio gratis e una stella protetta sulle correzioni.</p>':'')+(staff(1)&&!teamDemo?'<p>Teo · +5 G per livello nuovo. Tre stelle in '+(Crew.stats(1).perfect%3)+'/3 nuovi livelli per altri 60 G.</p>':'')+'<p>Per tre stelle hai '+n+' correzioni gratuite.'+(L.t===1?' Ogni travaso oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella.</p><p>'+(L.daily?'La sfida non cambia la serie dei 90 livelli. Puoi riscuotere il premio una volta al giorno.':'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.')+'</p><button class="primary" onclick="pop.close()">Continua</button>')
 }
 function act(action){
  if(action==='continue'&&won&&L&&R&&L.index===total()-1&&L.k!==4){clearTimers();return next()}
