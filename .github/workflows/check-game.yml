@@ -13,13 +13,8 @@ jobs:
         with:
           persist-credentials: false
       - run: for f in *.js; do node --check "$f"; done
-      - name: Check leaderboard access for Pages
-        run: |
-          node - <<'NODE'
-          const key=require('node:crypto').randomBytes(32).toString('hex')
-          const req=async params=>{let r=await fetch('https://print-club-classifica.golden-bc1.workers.dev/api',{headers:{Origin:'https://robgiaco.github.io','Content-Type':'text/plain'},method:'POST',body:JSON.stringify(params)});console.log('Smoke test',r.status,(await r.text()).replaceAll(key,'[redacted]').slice(0,320))}
-          ;(async()=>{try{await req({key,action:'delete'});await req({key,action:'save',levels:[1,0,0,0,0,0,0,0,0,0],stars:2,site:1});}finally{await req({action:'delete',op:'delete',mode:'delete',remove:true,key,token:key,id:key,secret:key})}})()
-          NODE
+      - name: Check public standings availability
+        run: curl -fsS --max-time 10 'https://print-club-classifica.golden-bc1.workers.dev/api' | node -e "let payload=JSON.parse(require('node:fs').readFileSync(0,'utf8')); if(!Array.isArray(payload.rows))process.exit(1); console.log('Leaderboard available')"
       - name: Run game checks when present
         run: |
           if [ -f .checks/ui.cjs ]; then

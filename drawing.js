@@ -196,7 +196,7 @@ label(x+55,72,7,'COLLECTION',8,dark)
 if(t===4){rack(100);for(let i=0;i<3;i++){cube(9,ny-83+i*20,0,55,18,9+i*10,'#c2bbb1');pot(30,ny-74+i*20,9+i*10,8,22,i===1?gold:dark)}tree(63,ny-23,1.3)}
 if(t===1){carton(nx-47,10);carton(nx-40,32);tree(75,21,1)}
 // Keep the first two workshops usable for one more machine.
-let tight=t===0&&plan.length>=3,spread=t===1&&plan.length>=5;
+let tight=t===0&&plan.length>=2,spread=t===1&&plan.length>=4;
 let loc=t===0?(tight?[[78,80],[153,64],[144,134]]:[[104,111],[181,100]]):
  t===1?(spread?[[85,89],[176,76],[88,171],[211,151],[163,225]]:[[96,105],[190,89],[92,204],[202,195]]):[];
 if(t>=2){let cols=t===2?3: t===3?3:4;for(let row=0;row<3;row++)for(let col=0;col<cols;col++)loc.push([71+col*(nx-130)/(cols-1),153+row*(ny-196)/2])}
@@ -209,7 +209,20 @@ for(let i=0;i<5;i++)cube(340+i*16,370,37,14,24,2,[dark,gold,'#a94b26','#547369',
 cube(436,369,37,21,19,3,dark)
 for(let x of [361,425]){cube(x,413,3,6,6,17,dark);cube(x-9,405,20,23,20,6,gold)}
 }
-let layout=plan.map((id,k)=>[id,...loc[k]]);if(live)hits=[];
+let layout=plan.map((id,k)=>[id,...loc[k]]);if(live){
+ hits=[];
+ const slot=loc[plan.length];
+ if(slot&&plan.length<10){
+  const [x,y]=slot,[u,v]=pt(x,y,7),pos=g.getTransform();
+  g.save();
+  const corners=[[-33,-23],[33,-23],[33,23],[-33,23]];
+  g.beginPath();corners.forEach(([i,j],k)=>g[k?'lineTo':'moveTo'](...pt(x+i,y+j,2)));g.closePath();
+  g.fillStyle='rgba(20,54,46,.60)';g.fill();g.setLineDash([6,4]);g.strokeStyle='#ffedbe';g.lineWidth=2.3;g.stroke();g.setLineDash([]);
+  dot(g,u,v,15,'#17392f');dot(g,u,v,12,'#ffcb64');
+  g.strokeStyle='#17392f';g.lineWidth=3.1;g.lineCap='round';g.beginPath();g.moveTo(u-5,v);g.lineTo(u+5,v);g.moveTo(u,v-5);g.lineTo(u,v+5);g.stroke();g.restore();
+  hits.push([-1,u*pos.a+pos.e,v*pos.d+pos.f,Math.max(scale*35,w*.067)])
+ }
+}
 function unit([id,x,y]){
 let s=look.closeup?1:tight?.84:spread?.94:t===0&&id===0?1.19:t===2?.90:1;
 let [u,v]=pt(x,y,19),pos=g.getTransform();if(id===0&&typeof look.guidePin==='function')look.guidePin(u*pos.a+pos.e,(v-20)*pos.d+pos.f);if(live)hits.push([id,u*pos.a+pos.e,v*pos.d+pos.f,scale*s*49]);
@@ -261,10 +274,10 @@ if((look.keeps||state.keeps).includes('pine')){for(let k=0;k<3;k++)pot(nx-19,ny*
 if((look.keeps||state.keeps).includes('flag')){bar(nx-8,0,high,nx-8,0,high+49,3,dark);face(gold,[nx-8,0,high+49],[nx-56,0,high+13],[nx-8,0,high+20])}
 if((look.goldCount??state.valley?.gold?.length)){cube(8,5,12,70,3,21,gold,gold);label(43,9,17,tr('ORO ')+(look.goldCount??state.valley.gold.length),13,dark)}
 if((look.keeps||state.keeps).includes('plaque')){cube(nx-mark+7,5,12,mark-14,3,21,gold,gold);label(nx-mark/2,9,17,'28 / 28',14,dark)}
-if(live)animateShop({walks,g,nx,ny,cube,pot,bar,shadow,pt,gold,dark,paper});if(live&&hits.length){let active=hits.find(q=>q[0]===(fresh>=0?fresh:type))||hits[0];g.save();g.resetTransform();let r=w*(.022+.003*Math.sin(clock*4));let x=active[1],y=active[2]-active[3]*1.3;dot(g,x,y,r*1.15,dark);dot(g,x,y,r*.79,gold);g.restore()}
+if(live)animateShop({walks,g,nx,ny,cube,pot,bar,shadow,pt,gold,dark,paper});if(live&&hits.length){let active=hits.find(q=>q[0]===(fresh>=0?fresh:type))||hits.find(q=>q[0]===0)||hits[0];g.save();g.resetTransform();let r=w*(.022+.003*Math.sin(clock*4));let x=active[1],y=active[2]-active[3]*1.3;dot(g,x,y,r*1.15,dark);dot(g,x,y,r*.79,gold);g.restore()}
 g.restore()}
 function garage(){diorama(c,W,H,stage(),state.owns.filter(i=>i<10),true)}
-function hit(x,y){if(WorkshopLife.touch(x,y))return;let a=hits.map(([id,u,v,r])=>[id,Math.hypot(x-u,y-v)/r]).sort((a,b)=>a[1]-b[1])[0];if(a&&a[1]<1.16)enter(a[0])}
+function hit(x,y){if(WorkshopLife.touch(x,y))return;let a=hits.map(([id,u,v,r])=>[id,Math.hypot(x-u,y-v)/r]).sort((a,b)=>a[1]-b[1])[0];if(a&&a[1]<1.16){if(a[0]===-1)return Officina.stock();Officina.open(a[0])}}
 function mesh(){
 let a=lift*1.03,d=Math.cos(a),e=Math.sin(a),z=9,hinge=-92;
 let pt=(x,y,h=0)=>[x,hinge+y*d+h*e,z+y*e+h*d];

@@ -415,7 +415,7 @@ root.addEventListener('pointercancel',dropNeedle);root.addEventListener('lostpoi
 const benchType=[-1,1,2,0,3,0,3,2,1,0];
 const aidByTool=['',tr('Due travasi extra per le tre stelle.'),tr('Un indizio di posa gratuito e una correzione in più.'),tr('Un telaio da togliere senza perdere stelle.'),tr('Ottavo posto nel vassoio. Un indizio gratis per patch e filo.'),tr('Un indizio gratis per stampe e smalto. Una mossa extra nello smalto.'),tr('Una correzione in più nelle patch.'),tr('Due correzioni in più negli incastri.'),tr('Un indizio gratuito nei travasi.'),tr('Due correzioni in più sulle stampe.')];
 function precise(i){return has(i)&&state.models[i]===1}
-function slots(){return precise(4)?8:7}
+function slots(){if(L?.m===6)return Officina.slots(L);return precise(4)?8:7}
 function toolsFor(t){return state.owns.filter(i=>i>0&&i<10&&(benchType[i]===t||t===4&&i===4||t===5&&i===5))}
 function gainFor(t){return toolsFor(t).reduce((sum,i)=>sum+(state.models[i]===2?15:5),0)}
 function freeMoves(t){
@@ -435,17 +435,17 @@ function presentLevel(i,from){
  let t=benchType[i],k=codes.findIndex((kind,index)=>index>=from&&(kind===t||kind===4&&i===4||kind===5&&i===5));
  return k<0?tr('Al banco e nelle rigiocate'):tr('Dal livello ')+(k+1)
 }
-function ribbon(big=false,canOpen=true,previous=state.cash){
- let i=goal();if(!i)return tr('<span class="pcFullShop">Stampe oro · ')+gilt()+'/'+editions+'</span>';
- let [title,price]=item(i),gap=price-state.cash;if(isHire(i))title=Crew.label(i);
- let percent=v=>Math.max(0,Math.min(100,v*100/price)).toFixed(1)+'%';
- let ready=gap<=0;
- let label=ready?(isHire(i)?(state.team.length?tr('Assumi'):tr('Scegli')):i>9?tr('Attiva'):tr('Installa'))+' · '+price+' G':(English?gap+' G left':'Mancano '+gap+' G');
- let value='<span class="goalLabels"><b>'+title+'</b><span>'+label+(canOpen&&ready?' ›':'')+'</span></span><i><em style="--was:'+percent(previous)+';width:'+percent(state.cash)+'"></em></i>';
- if(big)value=Bench.equipment(i)+value;
- let style='pcGrowth'+(ready?' pcReady':'')+(big?' pcWideGoal':'');
- return canOpen?btn(value,'equipment:'+i,style,'aria-label="'+title+' · '+label+'"'):'<div class="'+style+'">'+value+'</div>'
-}
+function ribbon(){return '<span class="pcFullShop">'+tr('Livello ')+(L.index+1)+'</span>'}
+
+
+
+
+
+
+
+
+
+
 function nextPerk(i){
  if(i>=15)return gear[i][2];
  if(isHire(i))return people[i-13][3];
@@ -464,7 +464,7 @@ function seeTool(i){
  show('<div class="toolTicket">'+header+msg+missing+offers+
   '<button class="'+(ready?'plain':'primary')+'" onclick="pop.close()">'+(ready?tr('Conserva i crediti'):tr('Continua'))+'</button></div>')
 }
-function install(i,model){
+function install(i,model){if(i>0&&i<10)return;
  if(!active||!L||!R||!pop.open||!Number.isInteger(i)||![1,2].includes(model)||won&&L.k!==4||L.daily||teamDemo||isPreview||R.failed||holding)return;
  if(isHire(i)?!isHire(goal()):i!==goal())return;
  let [title,cost]=item(i),before=stage();
@@ -586,9 +586,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn(tr('Torna al gioco'),'home','exit')+tr('<div class="pcBrand">PRINT <span>CLUB</span><em>4.5</em></div><b class="pcCash">Prova</b>')+svgBtn(tr('Musica ed effetti'),'audio')+'</div>';
+ if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn(tr('Torna al gioco'),'home','exit')+tr('<div class="pcBrand">PRINT <span>CLUB</span><em>5.0</em></div><b class="pcCash">Prova</b>')+svgBtn(tr('Musica ed effetti'),'audio')+'</div>';
  return '<div class="pcBar">'+svgBtn(tr('Laboratorio'),'home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>4.5</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>5.0</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn(tr('Musica ed effetti'),'audio')+(map?'':svgBtn(tr('Mappa dei livelli'),'map'))+'</div>'
 }
 function showPanel(){
@@ -597,7 +597,7 @@ function showPanel(){
  pop.close();active=true;root.hidden=false;$('mainGame').inert=true;
  document.body.classList.add('inValley');return true
 }
-function clearTimers(){
+function clearTimers(){Officina.cancel();
  releaseHand();
  calendarDay=null;
  clearTimeout(postTimer);clearTimeout(turnTimer);holding=null;sewing=null;stamp=null;note='';highlight=[];sel3=-1
@@ -683,7 +683,7 @@ function playDay(d){
  sheet=L.t===2?makeSheet(L.cut,true):null;
  R=compatibleDay(d,L.t)?C.dayRun.run:createRun();
  if(L.t===3&&R.failed&&R.s.bar.length<slots())R.failed=false;
- rememberRun();render();root.querySelector('.pcWork')?.classList.add('pcUnfold')
+ rememberRun();render();root.querySelector('.pcWork')?.classList.add('pcUnfold');if(!Vault.preview()||openingDemo)Officina.teach(L,sheet?.rotation)
 }
 function dayFinish(){
  let info=L.daily,d=info.d;
@@ -723,27 +723,27 @@ function syncDay(){
 }
 document.addEventListener('visibilitychange',syncDay);window.addEventListener('pageshow',syncDay);setInterval(syncDay,30000);
 
-function setGarage(){
- if(!studio)return;
- let n=total(),i=Math.min(17,Math.floor(n/5));
- $('who').innerHTML=(C.picks[i]!=null||n>i*5?portrait(face(i)):n?portrait(face(i-1)):'')+tr('<small>Clienti</small>');
- $('go').className='primary';
- $('sub').textContent=stages[stage()]+' · ★ '+rep();$('name').textContent=state.labName||'Print Club';
- $('tip').textContent=n>=size?tr('Tre capitoli · ')+medals()+'/270 ★':client(i)[1]+' · '+(n%5)+'/5';
- Bench.lab(n,size,client(i)[0],codes,names,dayBadge(),C.run?.index===n);
- Cue.garage(n);
- if(state.team.some(Stories.ready)){
-  const name=people[state.team.find(Stories.ready)][0];
-  Bench.tip(tr('Tocca ')+name+tr(' per sentire la sua proposta.'))
- }
- if(tour40)$('sub').innerHTML=tr('<button class="leaveTour" onclick="location.replace(\'./\')">Esci dalla demo</button>')
-}
+function setGarage(){if(studio)Officina.lab()}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function guide(){show(Bench.guide())}
 function more(){
  show(Bench.extra(total()))
 }
 
-function map(c=Math.min(2,Math.floor(total()/30))){
+function map(c=Math.min(2,Math.floor(total()/30))){if(L?.m!=null)L=null;
  if(!showPanel())return;clearTimers();won=false;L=R=null;
  let n=total(),idx=Math.min(17,Math.floor(n/5)),low=c*30,unlocked=n>=low,group=C.scores.slice(low,low+30);
  let tabs=areas.map((a,v)=>btn(a,'region:'+v,'pcTab'+(v===c?' chosen':''),'aria-pressed="'+(v===c)+'"')).join('');
@@ -823,10 +823,16 @@ function anotherLeg(){
  postTimer=setTimeout(()=>{
   if(!active||L!==currentL||!won)return;
   clearTimers();L=following;sheet=newSheet;R=newR;won=false;
-  render();root.querySelector('.pcWork')?.classList.add('pcUnfold')
+  render();root.querySelector('.pcWork')?.classList.add('pcUnfold');if(!Vault.preview()||openingDemo)Officina.teach(L,sheet?.rotation)
  },restful()?180:1100)
 }
 function next(){if(total()>=size)return map();openLevel(total())}
+function station(l){
+ if(!showPanel())return;clearTimers();won=false;R=null;L=l;sheet=null;
+ if(L.t<0)return Officina.special(L,topBar(true));
+ setSheet();let book=Officina.books[L.m];R=book.run?.index===L.index?book.run:createRun();
+ rememberRun();render();Officina.teach(L,sheet?.rotation)
+}
 function openLevel(i){
  if(!Number.isInteger(i)||i<0||i>total()||i>=size||!showPanel())return;
  clearTimers();won=false;L=levelInfo(i);R=null;
@@ -839,7 +845,7 @@ function openLevel(i){
   note=tr('Prova libera · Completa la stampa con il telaio ')+inks[L.layers.at(-1)].name+'.'
  }
  if(L.t===3&&R.failed&&R.s.bar.length<slots())R.failed=false;
- rememberRun();render();root.querySelector('.pcWork')?.classList.add('pcUnfold')
+ rememberRun();render();root.querySelector('.pcWork')?.classList.add('pcUnfold');if(!Vault.preview()||openingDemo)Officina.teach(L,sheet?.rotation)
 }
 function createRun(){
  let initial=[()=>'',()=>(L.jars||sortLayouts[L.b]).slice(),()=>sheet.parts.map(()=>null),()=>({piles:(L.piles||patchLayouts[L.b]).slice(),bar:''}),()=>[spool()[1]],()=>L.enamel||blanks[L.b-6]][L.t]();
@@ -847,6 +853,7 @@ function createRun(){
  return {index:L.index,leg:L.leg,s:bad?L.layers[0]+bad+L.layers[1]:initial,hist:[],fixed:!!bad,undo:0,help:0,twists:sheet?sheet.parts.map(()=>0):[],par:L.t===1?sortPlan(initial).length:L.t===5?(L.par||floodPar[L.b-6]):0,failed:false}
 }
 function rememberRun(){
+ if(L.m!=null){let book=Officina.books[L.m];if(!won&&L.n===book.stars.length){book.run=R;save()}return}
  if(L.daily){if(!won){C.dayRun={d:L.daily.d,mode:L.t,layers:L.daily.layers,run:R};save()}return}
  if(L.index===total()){C.run=R;save()}
 }
@@ -855,14 +862,14 @@ function choose(k){
  if(k!==0&&k!==1)return;
  C.picks[L.b]=k;C.terms??=[];C.terms[L.b]=1;save();openLevel(L.index)
 }
-function regularAllowance(){
+function regularAllowance(){if(L.m!=null)return Math.max(0,Officina.corrections(L)-2*Number(staff(0))-1);
  return [0,2,2,0,1,0][L.t]+Number(!L.daily&&favor(L.b-1)==="undo")+Number(has(12))+freeMoves(L.t)+Number(!L.daily&&(L.b===1||L.b===5)&&helped(L.b-1))
 }
 // The score charges one star per two excess corrections. Mia covers only the first such star.
 function allowance(){return regularAllowance()+(staff(0)?2:0)}
 function miaSaved(){return staff(0)&&effort()>regularAllowance()&&score()>1}
 function effort(undo=false){return R.undo+Number(undo)+(L.t===1||L.t===5?Math.max(0,R.hist.length-Number(undo)-R.par):0)}
-function freeClues(){
+function freeClues(){if(L.m!=null)return Officina.clues(L);
  if(isPreview)return 1;
  return Stories.clue()+Number(!L.daily&&favor(L.b-1)==="clue")+Number(staff(0))+Number(has(10)&&L.t===0)+Number(precise([5,8,2,4,4,5][L.t]))+Number(L.b===2&&helped(1))
 }
@@ -870,28 +877,42 @@ function hintPenalty(){return Math.max(0,R.help-freeClues())}
 function score(undo=false){
  return Math.max(1,3-(R.fees||0)-hintPenalty()-Math.ceil(Math.max(0,effort(undo)-allowance())/2))
 }
+function check50(){
+ if(L.m==null||won)return false;
+ const tight=L.t===5||L.t===1;
+ if(R.undo>Officina.corrections(L)||tight&&R.hist.length+R.undo>=Officina.limit(L,R)){
+  won=true;Officina.fail(L);return true
+ }
+ return false
+}
 function commit(s,fx){
  if(won||R.failed)return;
  Cue.learn('game'+L.t);
  delete R.hintShown;R.hist.push(R.s);R.s=s;sel3=-1;note='';highlight=[];sound.hit(fx);buzz(6);
  let ok=L.t===0?s.length===L.layers.length&&matches(s,L.layers):L.t===1?sorted(s):L.t===2?s.every(Boolean):L.t===4?s.at(-1)===spool()[2]:L.t===5?new Set(s).size===1:s.piles.every(p=>!p)&&!s.bar;
  if(ok){note=[tr('Stampa riuscita!'),tr('Colori pronti!'),tr('Foglio completo!'),tr('Terne completate!'),tr('Ricamo riuscito!'),tr('Smalto uniforme!')][L.t];render();handFinish();return finish()}
- if(L.t===0&&s.length===L.layers.length)note=tr('Le stampe sono diverse. Annulla l’ultimo strato.');
+ if(check50())return;
+ if(L.t===0&&s.length===L.layers.length&&L.m!=null&&R.undo===Officina.corrections(L)){won=true;return Officina.fail(L)}
+  if(L.t===0&&s.length===L.layers.length)note=tr('Le stampe sono diverse. Annulla l’ultimo strato.');
  if(L.t===1&&!s.some((x,i)=>x&&s.some((y,j)=>i!==j&&(y||x!==x[0].repeat(x.length))&&pour(s,i,j))))note=tr('Nessun travaso utile. Annulla la mossa.');
  if(L.t===4&&!around(s.at(-1),spool()[0]).some(canStitch))note=tr("Filo bloccato. Torna indietro di un punto.");
- if(L.t===3&&s.bar.length===slots()){R.failed=true;if(L.index===total())C.chain=0;buzz(28)}
+ if(L.t===3&&s.bar.length===slots()){R.failed=true;if(L.m==null&&L.index===total())C.chain=0;buzz(28)}
  rememberRun();render()
 }
 function back(){
  if(!R.hist.length||won)return;
  let peel=L.t===2?R.s.findIndex((p,i)=>p&&!R.hist.at(-1)[i]):-1,removed=peel>=0?liftSticker(peel):null;
  let protectedBefore=miaSaved();
- delete R.hintShown;R.s=R.hist.pop();R.undo++;R.failed=false;sel3=-1;highlight=[];note=!protectedBefore&&miaSaved()?tr('Mia · Ho salvato una stella!'):'';stamp=null;sound.hit(peel>=0?'peel':'tap');rememberRun();render();showSticker(removed)
+ delete R.hintShown;R.s=R.hist.pop();R.undo++;R.failed=false;sel3=-1;highlight=[];note=!protectedBefore&&miaSaved()?tr('Mia · Ho salvato una stella!'):'';stamp=null;if(check50())return;sound.hit(peel>=0?'peel':'tap');rememberRun();render();showSticker(removed)
 }
 function restart(){
  if(won||!R)return;clearTimers();if(L.contract){L=legFor(L.index,0);setSheet()}R=createRun();rememberRun();render()
 }
 function finish(){
+ if(!won&&L.m!=null){
+  won=true;const completed=L;
+  postTimer=setTimeout(()=>{if(active&&won&&completed===L)Officina.finish(L,score(),miaSaved())},restful()?100:L.t===0?1050:650);return
+ }
  if(won)return;if(L.leg+1<L.parts)return anotherLeg();won=true;if(isPreview)return previewEnd();if(L.daily)return dayFinish();let n=L.index,fresh=n===total(),points=score(),reward=0,delivery=0,bonus=0,doubled=false;
  let previous=state.cash,crewReport=null;
  let old=C.scores[n]||0;C.scores[n]=Math.max(old,points);
@@ -947,9 +968,9 @@ function celebrate(m){
   const tally=L.t===3?(L.piles||patchLayouts[L.b]).join('').length/3:R.s.length;
   detail='<span class="frStat">'+Finish.caption(L.t,R.hist.length,R.par,tally)+'</span>'
  }
- let growth=m.fresh?ribbon(true,last||canBuy(),m.previous):'';
+ let growth='';
  let received=m.fresh&&m.n%10===9?tr('<small class="awardLine">Premio in Regali</small>'):'';
- const party=festa&&m.n===4&&m.fresh&&goal()===2&&canBuy();
+ const party=false;
  if(party)growth='';
  const frameIt=!party&&i===0&&last&&m.fresh&&!state.picture&&!state.roomWish&&!Cue.done('hang')&&L.t===0&&Room.printable(L.layers);
  const doneArt=L.t===0&&(last||!m.fresh)?btn(canvasTag('done',420)+tr('<span>↻ Ristampa</span>'),'reprint','reprintTicket'):canvasTag('done',420);
@@ -964,14 +985,14 @@ function celebrate(m){
  if(m.points===3)Finish.perfect(root.querySelector('.pcTicket'));
  if(last&&m.fresh&&!frameIt&&canBuy()&&goal()<10&&!Cue.done('machine'))root.querySelector('.pcTicket .pcGrowth')?.classList.add('pcCue');
  if(L.t===0)plot('done',L.layers+(has(17)&&m.points===3?'G':''),true);else if(piece)workPreview('pcsouvenir',piece);
- if(!last&&m.fresh&&m.n!==0){
-  let curtain=root.querySelector('.pcWin');
-  if(curtain?.dataset)curtain.dataset.act='continue';
-  postTimer=setTimeout(()=>{if(!L||!won||!active)return;
-   if(!restful())curtain?.classList.add('pcFadeAway');
-   turnTimer=setTimeout(next,restful()?0:320)
-  },L.t===0?2590:2160)
- }
+
+
+
+
+
+
+
+
 }
 
 // Animate just the affected item. Input and the saved board are never held up by an effect.
@@ -1042,7 +1063,7 @@ function promptText(){
  if(L.t===0)return R.s.length===L.layers.length?tr('Annulla uno strato e confronta le immagini.'):L.index<3?tr('Tocca un telaio o scorri in basso sul colore. Parti dallo sfondo.'):tr('Tocca un telaio o trascinalo in giù. Parti dallo sfondo.');
  if(L.t===1)return sel3<0?tr('Un colore per barattolo. Trascina da uno all’altro o toccali in ordine.'):tr('Scegli un barattolo vuoto o con lo stesso colore in cima.');
  if(L.t===2)return sel3<0?tr('Trascina tutti gli adesivi sul foglio.')+(sheet.rotation?tr(' Due tocchi per ruotarli.'):tr(' Oppure tocca un pezzo e poi il foglio.')):tr('Tocca una casella per posarlo.')+(sheet.rotation?tr(' Ritocca l’adesivo per ruotarlo.'):'');
- if(L.t===3&&slots()-R.s.bar.length===1)return tr('Un solo posto libero. Cerca una patch che completi una terna.');
+if(L.m===6)return bi('Tocca la cima delle pile. Tre magneti uguali liberano spazio.','Tap the tops of piles. Three matching magnets clear space.'); if(L.t===3&&slots()-R.s.bar.length===1)return tr('Un solo posto libero. Cerca una patch che completi una terna.');
  return tr('Forma terne di patch uguali.')+(slots()===8?tr(' La ricamatrice ti dà un ottavo posto.'):tr(' Hai solo sette posti sul vassoio.'))
 }
 function meterLine(){
@@ -1116,7 +1137,11 @@ function render(){
   let info=L.daily;title=dayScore(info.d)?tr('Rigioca'):tr('Sfida di oggi');
   trail='<div class="pcHead">'+portrait(info.who)+'<div><small>'+info.title+'</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>'+DayClub.short(info.d)+'</small></div></div>'
  }
- mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore',tr('aria-label="Punteggio e regole"'))+(L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):teamDemo?'<span class="pcDemo">'+(staff(0)?tr('Prova ad annullare'):tr('3 stelle per +60 G'))+'</span>':isPreview?tr('<span class="pcDemo">La partita resta invariata</span>'):ribbon())+'<span class="pcRun">'+(isPreview||teamDemo?'':L.daily?(DayClub.seasonal?stamps(L.daily)+'/7':DayClub.short(L.daily.d)):(L.index<total()?tr('Riprova'):(C.chain%3===2&&!R.usedHint&&hintPenalty()===0?tr('Paga ×2'):tr('Serie ')+(C.chain%3)+'/3')))+'</span></div></div>'+
+ if(L.m!=null){
+  trail='<div class="pcHead">'+portrait(L.who)+'<div><small>'+cast[L.who][0]+' · '+gear[L.m][0]+'</small><b>'+(L.t===3?tr('Magneti'):names[L.t])+'</b></div><div class="pcStage"><small>'+tr('Livello ')+n+'/100</small><div>'+segs+'</div></div></div>';
+  title=Officina.meter(L,R)
+ }
+ mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore',tr('aria-label="Punteggio e regole"'))+(L.m!=null?'<button class="pcFullShop" data-act="rules">'+bi('Come si gioca','How to play')+'</button>':L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):teamDemo?'<span class="pcDemo">'+(staff(0)?tr('Prova ad annullare'):tr('3 stelle per +60 G'))+'</span>':isPreview?tr('<span class="pcDemo">La partita resta invariata</span>'):ribbon())+'<span class="pcRun">'+(L.m!=null?(L.k+1)+'/5':isPreview||teamDemo?'':L.daily?(DayClub.seasonal?stamps(L.daily)+'/7':DayClub.short(L.daily.d)):(L.index<total()?tr('Riprova'):(C.chain%3===2&&!R.usedHint&&hintPenalty()===0?tr('Paga ×2'):tr('Serie ')+(C.chain%3)+'/3')))+'</span></div></div>'+
  '<div class="pcAdvice" aria-live="polite" id="pcTip">'+(note||promptText())+'</div>'+
  '<div class="pcActions">'+Bench.commands(btn,icon,staff(0)&&!R.help,R.hist.length,L.leg,R.hist.length&&score(true)<counter,R.help<freeClues()?0:counter>1?1:2,R.hintShown)+'</div>'+
  (R.failed?tr('<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>')+btn(L.leg?tr('Rifai la commessa'):tr('Riprova subito'),'reset','pcMain')+btn(tr('Annulla la mossa')+(score(true)<counter?' · −1★':''),'back','pcPlain')+btn(L.daily?tr('Sfida di oggi'):tr('Mappa'),'map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
@@ -1129,9 +1154,9 @@ function render(){
  }
 }
 function removeSpoil(i){
- if(!R.fixed||!R.s[i]||L.index!==9)return;
+ if(!R.fixed||!R.s[i]||!L.repair)return;
  if(L.layers.includes(R.s[i])){
-  R.undo++;note=tr('Questo strato serve. Cerca la forma che manca nel campione.');highlight=[];buzz(15);sound.hit('tap')
+  R.undo++;if(check50())return;note=tr('Questo strato serve. Cerca la forma che manca nel campione.');highlight=[];buzz(15);sound.hit('tap')
  }else{
   delete R.hintShown;R.fixed=false;R.s=R.s.slice(0,i)+R.s.slice(i+1);R.hist=['',R.s[0]];highlight=[];
   sound.hit('peel');buzz([7,24,9]);note=tr('Recuperata! Ora completa la stampa.')
@@ -1251,7 +1276,9 @@ function act(action){
   }
   return seeTool(i)
  }
- if(key==='exit')return exit();
+if(key==='exit')return exit();
+ if(L?.m!=null&&key==='map')return Officina.open(L.m);
+ if(L?.m!=null&&key==='rules'&&!won)return Officina.teach(L,sheet?.rotation,null,true);
  if(key==='preview2'&&won&&isPreview)return preview(1);
  if(key==='region'&&[0,1,2].includes(i))return map(i);
  if(key==='map'&&L?.daily)return daily();
@@ -1425,5 +1452,5 @@ function finalMedal(){
  let guides=helped(17);
  return '<svg class="tile" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#192d31" stroke="#e8aa37" stroke-width="5"/><circle cx="50" cy="50" r="40" fill="'+(guides?'#ffcd61':'#a4d6da')+'" stroke="#fff1ba" stroke-width="3"/><path fill="#16403d" d="'+(guides?'M14 66L40 31L48 43L60 23L88 66ZM40 70H60V78H40Z':'M50 12L60 39L88 39L66 56L74 82L50 65L26 82L34 56L12 39L40 39Z')+'"/></svg>'
 }
-return {daily,preview,install,toolDescription,nextPerk,gift:i=>i===16?finalMedal():badge([6,3,0,1,2,4,5,7][i-8]).replace('<svg','<svg class="tile"'),next,map,more,guide,active:()=>active,setGarage,total,medals,machineActivity,contractTitle:i=>commissions[i][0],postal:b=>levelInfo(5*b+4).layers}
+return {story:b=>briefs[b],station,leaveStation:exit,daily,preview,install,toolDescription,nextPerk,gift:i=>i===16?finalMedal():badge([6,3,0,1,2,4,5,7][i-8]).replace('<svg','<svg class="tile"'),next,map,more,guide,active:()=>active,setGarage,total,medals,machineActivity,contractTitle:i=>commissions[i][0],postal:b=>levelInfo(5*b+4).layers}
 })();

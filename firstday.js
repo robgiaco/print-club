@@ -57,12 +57,12 @@ const FirstDay=(()=>{
  }
  function render(){
   const n=state.lesson45,sheet=$('daySheet45'),view=$('dayScene45');
-  const label=(n===4&&state.tried45?bi('La sua prima cima','Her first summit'):bi('Prima di aprire','Before opening'))+' · '+(n===1?'1':n===4?'3':'2')+' / 3';
+  const label=(n===4&&state.tried45?bi('La prima tiratura','The first run'):bi('Prima di aprire','Before opening'))+' · '+(n===1?'1':n===4?'3':'2')+' / 3';
   view.classList.toggle('dayLabMode45',n===1);
   if(n===1){
    drawLab();
    sheet.innerHTML=title(label,bi('Il tuo garage','Your garage'),
-    bi('Un banco, una pressa usata e una pila di magliette. Ricordi la cima sulla tovaglietta? Prova a stamparla.','A workbench, a used press and a stack of T-shirts. Remember the peak on the placemat? Try printing it.'))+
+    bi('Un banco, una pressa usata e una pila di magliette. Ricordi la cima sullo scontrino? Prova a stamparla.','A workbench, a used press and a stack of T-shirts. Remember the peak on the receipt? Try printing it.'))+
     action(bi('Prova la pressa','Try a print'),'step(2)')+
     action(bi('Salta la prova','Skip practice'),'step(4)','daySkip45')
   }else if(n===2||n===3){
@@ -76,9 +76,9 @@ const FirstDay=(()=>{
    const cost=gear[4][1];
    if(state.tried45)drawSample('sm');else {drawLab();view.classList.add('dayLabMode45');view.querySelector('button').remove()}
    sheet.innerHTML=title(label,state.tried45?bi('La tua prima stampa','Your first print'):bi('Il primo traguardo','Your first goal'),
-    bi('Il primo ordine dura cinque livelli. Ogni nuovo livello superato ti fa guadagnare crediti.','Your first order lasts five levels. Earn credits the first time you finish each level.'))+
-    '<div class="dayGoal45"><b>'+bi('Prossimo acquisto','Next purchase')+'</b><span>'+gear[4][0]+' · '+cost+' G</span><div>'+bi('Con la ricamatrice puoi creare patch.','Make patches with your embroidery machine.')+'</div></div>'+
-    action(bi('Apri ai clienti →','Open for business →'),'customers()')+
+    bi('Qui si paga in lire. Ogni livello nuovo porta soldi in cassa. Completa cinque lavorazioni per incassare anche la consegna.','You get paid in lire. Each new level pays you. Finish five jobs to earn the delivery bonus too.'))+
+    '<div class="dayGoal45"><b>'+bi('La pressa usata','Used press')+'</b><span>₤ 500.000</span><div>'+bi('Già pagata con i risparmi. Reinvesti gli incassi in macchine, arredi e persone.','Already paid for with your savings. Reinvest your earnings in machines, furnishings and people.')+'</div></div>'+
+    action(bi('Scopri il laboratorio →','Tour the workshop →'),'customers()')+
     action(bi('Rivedi il garage','See the garage again'),'step(1)','daySkip45')
   }
   if($('day45').open)$('dayTitle45').focus({preventScroll:true});
@@ -106,7 +106,7 @@ const FirstDay=(()=>{
  function customers(){
   if(!pending()||openingDoor||printing||state.lesson45!==4||!$('day45').open)return;
   delete state.tried45;delete state.lesson45;save();
-  $('day45').close();$('day45').innerHTML='';sound.hit('ring');Route.next()
+  $('day45').close();$('day45').innerHTML='';Officina.tour(0,true)
  }
  return {open,pending,step,ink,customers}
 })();

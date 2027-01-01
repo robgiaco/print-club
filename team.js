@@ -81,7 +81,7 @@ const Crew=(()=>{
   show((shopView?shopHeader(2):'')+'<div class="crewPanel">'+
     (shopView?'':'<div class="crewIntro"><small>'+(demo?tr('Anteprima'):tr('Squadra · ')+state.cash+' G')+'</small><button onclick="'+close+'">'+(demo?tr('Esci dalla prova'):active?tr('Torna al gioco'):tr('Chiudi'))+'</button></div>')+
     '<h2>'+title+'</h2><p>'+line+'</p>'+cards+
-    (!vacancy()&&size<2&&!demo?tr('<button class="crewLater" onclick="shop()">Vedi i macchinari ›</button>'):'')+
+    (!vacancy()&&size<2&&!demo?tr('<button class="crewLater" onclick="home()">Torna al laboratorio</button>'):'')+
     (state.poster&&!demo&&!active?tr('<h3>Scegli il poster da appendere</h3>')+posters(false):'')+'</div>')
  }
  function welcome(i){

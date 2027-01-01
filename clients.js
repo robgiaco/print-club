@@ -132,6 +132,7 @@ function deal(i){let f=state.friends[i];return f&&f.visits===0?cast[i][4+f.choic
 function pending(){return Object.keys(state.friends).map(Number).filter(i=>deal(i))}
 function customerList(){
 if(busy)return;let cards=cast.map((p,i)=>{let f=state.friends[i],d=deal(i),job=state.stars.findIndex((v,k)=>v&&owner(k)===i);
+if(Officina.met.includes(i))return '<div class="client">'+portrait(i)+'<div><small>'+p[1]+'</small><b>'+p[0]+'</b>'+bi('Ordini in laboratorio','Workshop orders')+'</div></div>';
 if(job<0){
  const b=[i+12,i+6,i].find(b=>state.valley?.picks[b]!=null||Route.total()>5*b);
  if(b===undefined){

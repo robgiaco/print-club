@@ -66,11 +66,11 @@ function onward(){
  if(Route.total()<90)return tr('<button class="primary" onclick="home();Route.next()">Continua · Livello ')+(Route.total()+1)+' →</button>';
  return tr('<button class="primary" onclick="home()">Rientra in laboratorio →</button>')
 }
-function benchProgress(){
- let i=goal();if(!i)return '';
- let [name,cost]=item(i);
- return '<div class="benchGoal"><b>'+name+'</b> · '+(cost<=state.cash?tr('Disponibile in laboratorio'):tr('Mancano ')+(cost-state.cash)+' G')+'<div class="rail"><div style="width:'+Math.min(100,100*state.cash/cost)+'%"></div></div></div>'
-}
+function benchProgress(){return ''}
+
+
+
+
 function receipt(title,desc){
  let display=title.startsWith('★');
  show('<div class="result"><small>'+(display?tr('Ordine completato'):tr('Scelta confermata'))+tr(' · Saldo ')+state.cash+' G</small>'+(display?person(owner(lv),repeat?farewell(owner(lv)):scripts[lv][3]):'')+'<div class="summary">'+(display?pic('finalWork'):'')+'<div><b>'+title+'</b><div>'+desc+'</div></div></div>'+benchProgress()+onward()+'</div>');
@@ -93,15 +93,15 @@ let plan=state.owns.filter(i=>i<10);if(t!==stage())plan=[...new Set([...plan,...
 let canvas=$('tourpic');if(locked){canvas.width=24;canvas.height=20}
 diorama(canvas.getContext('2d'),canvas.width,canvas.height,t,plan)}
 function shopHeader(tab){
- const tabs=[tr('Macchine'),tr('Potenziamenti'),tr('Squadra')].map((name,k)=>
-  '<button aria-pressed="'+(k===tab)+'" onclick="shop('+k+')">'+name+'</button>'
+ const tabs=[tr('Potenziamenti'),tr('Squadra')].map((name,k)=>
+ '<button aria-pressed="'+(k+1===tab)+'" onclick="shop('+(k+1)+')">'+name+'</button>'
  ).join('');
  const heading=tr('<div class="shopHead"><h2>Il tuo laboratorio</h2><button onclick="pop.close()">Chiudi</button></div>')+
-  '<div class="shopStat"><b>'+state.cash+' G</b> · '+state.stars.filter(Boolean).length+tr(' lavori al banco · ')+Route.total()+tr(' livelli</div>');
- const target=tab===2||!goal()?'':'<button class="shopGoal" onclick="targetList()"><b>★ '+(canBuy()?tr('Obiettivo'):aim())+tr('</b><span>Cambia ›</span></button>')+rewardLink();
+ '<div class="shopStat"><b>'+Officina.money(state.cash)+'</b> · '+Officina.levels()+tr(' livelli</div>');
+ const target='';
  return heading+target+tr('<div class="tabBar" role="group" aria-label="Sezioni dello shop">')+tabs+'</div>'
 }
-function shop(tab=0){
+function shop(tab=1){if(!tab)tab=1;
  if(busy)return;
  if(tab===2)return team(true);
  const stock=order.filter(i=>i>0&&(tab?i>9:i<10)).sort((a,b)=>Number(has(a))-Number(has(b)));
@@ -114,7 +114,7 @@ function shop(tab=0){
  }).join('');
  const note=!tab&&state.valley?.voucher?tr('<p>Sconto materiali di ')+state.valley.voucher+tr(' G già incluso sui macchinari.</p>'):'';
  show(shopHeader(tab)+'<small class="shopCaption">'+(tab?tr('Bonus permanenti'):tr('Due nuovi ordini per macchina'))+'</small>'+note+
-  '<div class="shopList">'+cards+'</div>'+repeatOffer()+tr('<button onclick="pop.close()">Chiudi</button>'))
+  '<div class="shopList">'+cards+'</div>'+tr('<button onclick="pop.close()">Chiudi</button>'))
 }
 function machineOffers(i,atBench,ready=true){
  const price=item(i)[1],action=atBench?'buy':'Route.install';
@@ -131,11 +131,11 @@ function machineOffers(i,atBench,ready=true){
     '<span>'+price+' G</span><div>'+perk+'</div></button>'
  }).join('')+'</div>'
 }
-function compare(i){
+function compare(i){if(i<10)return home();
  if(i>9)return buy(i);
  show('<div class="toolTicket">'+Bench.equipment(i)+tr('<small>Acquisto definitivo')+(state.valley?.voucher?tr(' · sconto di ')+state.valley.voucher+tr(' G incluso'):'')+'</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p><p><b>'+Route.toolDescription(i)+'</b></p>'+machineOffers(i,true)+tr('<button onclick="shop()">Indietro</button></div>'))
 }
-function buy(i,model=1){let before=stage();if(!purchaseTool(i,model))return;sound.hit('buy');save();sceneDirty=true;pop.close();studio=true;zoomT=0;fresh=i;popScale=.12;if(i<10)start(8+i*2);else refresh();arrival(i,before)}
+function buy(i,model=1,bay=false){if(i<10&&!bay)return;let before=stage();if(!purchaseTool(i,model))return;sound.hit('buy');save();sceneDirty=true;pop.close();studio=true;zoomT=0;fresh=i;popScale=.12;if(i<10)start(8+i*2);else refresh();arrival(i,before)}
 // Reputation opens new commissions. Best campaign scores count once.
 state.chain??=0;state.commissions??=0;state.portfolio??=[];state.badges??=[];state.fame??=0;
 state.decor??=0;state.floor??=0;state.tourStep??=0;state.eventWins??=0;
@@ -165,11 +165,11 @@ function unlockNote(){
  return '<button class="bounty wide" onclick="home();board()">'+(n===5?tr('Novità · Crea su richiesta'):tr('Novità · Primo contratto'))+' →</button>'
 }
 function canBuy(){let i=goal();return i>0&&state.cash>=item(i)[1]}
-function rewardLink(){
- if(!canBuy())return '';
- let i=goal();
- return '<button class="primary claim" onclick="focusGoal()">'+(isHire(i)?Crew.label(i):(i>9?tr('Potenzia · '):tr('Sblocca '))+item(i)[0])+' · '+item(i)[1]+' G</button>'
-}
+function rewardLink(){return ''}
+
+
+
+
 
 const decor=[
  [tr('Originale'),'',''],[tr('Abete'),'#24554e','#78ad98'],['Terracotta','#9f4935','#e7a075'],[tr('Oltremare'),'#253753','#658cb2']
