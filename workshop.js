@@ -39,6 +39,22 @@ const jobs=[
 ['Pin del lago','bml','lmb',5],['Pin del passo','omf','fmo',5],['Luna piena','nump','um pn'.replace(' ','') ,6],['Costa Sud','beqt','qbet',6],['Portachiavi','mf','fm',7],['Segnalibro','xp','px',7],['Borraccia','beqt','tqeb',8],['Tazza','oxz','zox',8],['Linea Aurora','smf','fsm',9],['Linea Onda','sekw','wkse',9]];
 const types=['T-shirt','Shopper','Adesivo','Targhetta da bastone','Patch','Spilla in metallo','Magnete in metallo','Pelle','Gadget','Linea dedicata'];
 const gear=[['',0,''],['Piano tessile',240,'Allinea la tela e stampa le shopper.'],['Plotter',260,'Guida il taglio lungo il bordo degli adesivi.'],['Pressa curva',340,'Dosando la pressione, piega le targhette.'],['Ricamatrice',220,'Guida l’ago lungo il bordo delle patch.'],['Banco smalti',425,'Riempi a mano gli spazi delle spille.'],['Stampo magneti',490,'Sm alta e monta il retro magnetico.'.replace('Sm alta','Smalta')],['Punzone',580,'Imprimi un marchio a caldo sulla pelle.'],['Pressa cilindrica',675,'Centra il transfer sulla superficie curva.'],['Atelier',790,'Componi due linee coordinate per un cliente.'],['Luce di registro',160,'Prova il telaio in trasparenza prima di stampare.'],['Guida assistita',220,'Allarga la zona precisa di taglio, cucitura e pressione.'],['Racla di recupero',240,'Annulla una mossa senza perdere una stella.']];
+// The save keeps the numeric variant. Commercial names are only presentation.
+const machineModels=[
+ null,
+ ['TexAlign 40','TexAlign Duo'],
+ ['Precision 5.0','Serie III Custom'],
+ ['Forma 35 Pro','Forma 35 Twin'],
+ ['Stitch 12 Pro','Stitch 4 Teste'],
+ ['MicroDose 2.0','MicroDose Trio'],
+ ['MagPress 50','MagPress Duo'],
+ ['HotMark 30','HotMark Auto'],
+ ['RollPress 360','RollPress Twin'],
+ ['Studio Pro 24','Studio Multi 48']
+];
+function machineModel(i,variant=state.models?.[i]){
+ return machineModels[i]?.[variant-1]||''
+}
 const isHire=i=>i===13||i===14;
 gear[15]=['Ago laser',1300,'Nel filo continuo il laser evita i punti che portano a un vicolo cieco.'];
 gear[16]=['Vasca a doppio bagno',1800,'Due mosse in più per le tre stelle sullo smalto.'];

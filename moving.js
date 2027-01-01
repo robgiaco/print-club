@@ -60,7 +60,7 @@ const Moving=(()=>{
   const [where,time,title,line,action,path]=book[t];
   const titleBar=source==='demo'||festa?'Anteprima':source==='replay'?'Ricordi':'Nuova sede';
   const next=source==='demo'||festa?'Torna al gioco':source==='replay'?'Torna alle sedi':Route.active()?'Continua l’ordine':'Entra in laboratorio';
-  const detail=source==='replay'?'':gear[id][0]+' · '+(state.models[id]===2?'Serie':'Precisione');
+  const detail=source==='replay'?'':gear[id][0]+' · '+machineModel(id);
   const memory=source==='replay'?state.openingShots?.[site]:null;
   const photo=source!=='replay'||memory;
   host.className='mvSite'+t+(parcel?' frBoxFirst':'');

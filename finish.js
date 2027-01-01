@@ -106,12 +106,11 @@ const Finish=(()=>{
 
 // Parcel presentation is independent from payment. Once a tool is bought, closing is always safe.
 const Parcel=(()=>{
- const model=i=>state.models[i]===2?'Serie':'Precisione';
  function shell(i,context){
   const n=String(count()).padStart(2,'0'),lab=Finish.name(),k=8+i*2,move=context==='move',local=context==='lab';
-  const lesson=state.models[i]===2?'+15 G nei livelli dedicati e +35 G al banco.':Route.nextPerk(i);
+  const lesson=state.models[i]===2?'+15 G per ogni nuovo livello di '+Route.machineActivity(i)+' e +35 G al banco.':Route.nextPerk(i);
   return '<div class="frBox" role="region" aria-label="Consegna macchinario">'+
-   '<div class="frKicker">Consegna n° '+n+' · '+model(i)+'</div><h2>'+gear[i][0]+'</h2>'+
+   '<div class="frKicker">Consegna n° '+n+' · '+machineModel(i)+'</div><h2>'+gear[i][0]+'</h2>'+
    '<div class="frStage"><div class="frSun"></div><canvas id="frUnit" width="550" height="550" aria-label="'+gear[i][0]+'"></canvas>'+
     '<button class="frParcel" aria-label="Scarta '+gear[i][0]+'">'+
      '<span class="frLid frUp"><span class="frAddress"><i>'+Imprint.icon(Imprint.index())+'</i><span>CONSEGNA PER<b>'+lab+'</b></span></span><i class="frCargo">↑ ↑</i></span>'+
@@ -119,7 +118,7 @@ const Parcel=(()=>{
      '<span class="frTape"><i></i><b>STRAPPA</b></span><span class="frTab">››</span>'+
     '</button></div>'+
    '<div class="frInstruction" aria-live="polite">Scorri sul nastro o tocca il pacco.</div>'+
-   '<div class="frUnwrapped" hidden><p><b>'+model(i)+'</b> · '+lesson+'</p>'+
+   '<div class="frUnwrapped" hidden><p><b>'+machineModel(i)+'</b> · '+lesson+'</p>'+
    (local?'<div class="duo">'+[k,k+1].map(n=>'<div>'+pic('preview'+n)+jobs[n][0]+'</div>').join('')+'</div><button class="primary" onclick="studio=false;start('+k+')">Prova subito · '+jobs[k][0]+'</button>':
     move?'<p class="frRoomNote">Qui non ci stiamo più. Le chiavi della nuova sede sono arrivate insieme alla macchina.</p>':'<p class="frRoomNote">'+Route.toolDescription(i)+'</p>')+
    '</div><button class="frLeave" type="button">'+(move?'Salta alla nuova sede':local?'Torna al laboratorio':'Continua senza scartare')+'</button></div>'

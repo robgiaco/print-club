@@ -178,3 +178,29 @@
  #mainGame.bnLab footer button{font-size:11px}
  #mainGame.bnLab nav #room{font-size:11px;padding:6px}
 }
+
+/* Match the two finishes used on the installed machines. */
+#pop .pcModels{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:15px auto 12px}
+#pop .pcModels button.store.pcModel{
+ --trim:#46b9ac;--ink:#226257;display:grid;align-items:center;
+ grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:6px;min-width:0;
+ margin:0;padding:13px 12px 13px 14px;text-align:left;overflow-wrap:normal;
+ border-left:5px solid var(--trim);border-radius:12px;color:#223a31;
+ background:#fffaf0;box-shadow:0 2px 0 #c5ac783b
+}
+#pop .pcModels button.store.pcModel:nth-child(2){--trim:#ed963f;--ink:#914513}
+#pop .pcModels button.store.pcModel:disabled{opacity:1;cursor:default;box-shadow:none;background:#fffdf57a}
+#pop .pcModels .pcModel b{font:850 clamp(16px,4.7vw,19px)/1.14 system-ui;letter-spacing:-.03em}
+#pop .pcModel b i{display:block;color:var(--ink);font:730 12px/1.26 system-ui;letter-spacing:0;margin-bottom:2px}
+#pop .pcModels .pcModel span{float:none;margin:0;padding:5px 8px;white-space:nowrap;font:860 14px/1.15 system-ui;font-variant-numeric:tabular-nums;border-radius:8px;background:#f6ebce;color:#63401c}
+#pop .pcModel div{grid-column:1/-1;margin:0;color:#3e5045;font:560 13px/1.35 system-ui}
+#pop .pcModels .pcModel:enabled:active{transform:translateY(2px);box-shadow:none}
+#pop .shopList .pcOwnedModel{display:block;margin-top:3px;font:730 13px/1.2 system-ui;color:#316554}
+@media (max-width:350px),(max-height:660px){
+ #pop .pcModels{gap:7px;margin:9px auto}
+ #pop .pcModels button.store.pcModel{padding:9px 8px;gap:4px 6px}
+ #pop .pcModels .pcModel span{padding:5px 6px;font-size:13px}
+ #pop .pcModel div{font-size:12px}
+ #pop .toolTicket:has(.pcModels)>.bnMachine{width:55px;height:44px;margin-bottom:3px}
+ #pop .toolTicket:has(.pcModels) p,#pop .toolTicket:has(.pcModels) .pcToolNote{margin:6px 0;font-size:13px}
+}

@@ -147,7 +147,7 @@ const Bench=(()=>{
  function guide(){
   const hints=[
    ['Come guadagno di più?', 'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Tocca le stelle durante un livello per vedere le correzioni gratuite rimaste.'],
-   ['Cosa compro con i crediti?', 'Tocca la macchina sotto il gioco. Precisione aiuta nei puzzle, Serie aumenta la paga. Entrambe aggiungono prodotti alle Creazioni.'],
+   ['Cosa compro con i crediti?', 'Tocca il macchinario sotto il gioco. Il primo modello ti aiuta nei livelli, il secondo ti fa guadagnare di più. Entrambi aggiungono prodotti a Creazioni.'],
    ['Come faccio mio il laboratorio?', 'Apri Personalizza. Puoi cambiare gratis nome, simbolo, pareti e pavimento. Prova gli arredi e appendi le Creazioni. Con il trasloco porti tutto con te.'],
    ['Quando posso assumere?', 'Dal secondo laboratorio puoi assumere Mia o Teo, con l’ufficio entrambi. Ricevi un regalo dopo cinque lavori insieme. Mia ha un progetto dopo otto lavori, Teo dopo dodici. Tocca il loro volto per parlarne.'],
    ['Cosa sono le grandi commesse?', 'Ogni dieci livelli arriva una commessa speciale. Le stelle valgono per tutte le prove. Dopo la consegna trovi le cartoline in Regali.']

@@ -421,6 +421,9 @@ function gainFor(t){return toolsFor(t).reduce((sum,i)=>sum+(state.models[i]===2?
 function freeMoves(t){
  return [Number(precise(3))+2*Number(precise(9)),2*Number(precise(1)),Number(precise(2))+2*Number(precise(7)),Number(precise(6)),0,Number(precise(5))+2*Number(has(16))][t]
 }
+function machineActivity(i){
+ return i===4?'patch o filo continuo':i===5?'stampa o smalto':names[benchType[i]].toLowerCase()
+}
 function toolDescription(i){
  let t=benchType[i];
  if(i===4)return 'Con le patch e il filo continuo ricami una toppa per Creazioni.';
@@ -456,11 +459,9 @@ function seeTool(i){
  let [name,cost]=item(i),ready=state.cash>=cost,one=i>=10,title=one?nextPerk(i):toolDescription(i);
  let header=Bench.equipment(i)+'<small>Laboratorio · '+state.cash+' G</small><h2>'+name+'</h2><p>'+title+'</p>';
  let msg=i<10?'<div class="pcToolNote">'+presentLevel(i,total())+' · '+(state.valley.voucher?'sconto di '+state.valley.voucher+' G incluso':'due nuovi lavori al banco')+'</div>':'';
- let purchase=(model,label,info)=>'<button class="store pcBuy" onclick="Route.install('+i+','+model+')"><span>'+cost+' G</span>'+label+'<div>'+info+'</div></button>';
- show('<div class="toolTicket">'+header+msg+
-  (!ready?'<p>Ancora <b>'+ (cost-state.cash)+' G</b> per '+name+'.</p>'+(one?'':'<p>Precisione · '+nextPerk(i)+'<br>Serie · 15 G in più per livello di '+names[benchType[i]].toLowerCase()+'.</p>'):
-   one?purchase(1,'Attiva',name):
-   purchase(1,'Compra Precisione',nextPerk(i)+' +5 G a ogni nuovo livello di questo tipo.')+purchase(2,'Compra Serie','+15 G a ogni nuovo livello di questo tipo e +35 G al banco.'))+
+ const missing=ready?'':'<p>Ti mancano ancora <b>'+(cost-state.cash)+' G</b>.</p>';
+ const offers=!one?machineOffers(i,false,ready):!ready?'':'<button class="store pcBuy" onclick="Route.install('+i+',1)"><span>'+cost+' G</span>Attiva<div>'+name+'</div></button>';
+ show('<div class="toolTicket">'+header+msg+missing+offers+
   '<button class="'+(ready?'plain':'primary')+'" onclick="pop.close()">'+(ready?'Conserva i crediti':'Continua')+'</button></div>')
 }
 function install(i,model){
@@ -478,7 +479,7 @@ function install(i,model){
   let note=root.querySelector('.pcTicket .roomNote');
   if(note&&state.roomWish)note.outerHTML=Room.goalNote();
   let el=root.querySelector('.pcTicket .pcGrowth');
-  if(el)el.outerHTML='<div class="pcEquipped">✓ '+title+' · Saldo '+state.cash+' G</div>';
+  if(el)el.outerHTML='<div class="pcEquipped">✓ '+title+(machineModel(i)?' '+machineModel(i):'')+' · Saldo '+state.cash+' G</div>';
   let cash=root.querySelector('.pcCash');if(cash)cash.textContent=state.cash+' G'
  }
  if(isHire(i))return Crew.welcome(i-13);
@@ -585,9 +586,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>4.3</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
+ if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>4.3.1</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
  return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>4.3</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>4.3.1</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
 }
 function showPanel(){
@@ -1422,5 +1423,5 @@ function finalMedal(){
  let guides=helped(17);
  return '<svg class="tile" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#192d31" stroke="#e8aa37" stroke-width="5"/><circle cx="50" cy="50" r="40" fill="'+(guides?'#ffcd61':'#a4d6da')+'" stroke="#fff1ba" stroke-width="3"/><path fill="#16403d" d="'+(guides?'M14 66L40 31L48 43L60 23L88 66ZM40 70H60V78H40Z':'M50 12L60 39L88 39L66 56L74 82L50 65L26 82L34 56L12 39L40 39Z')+'"/></svg>'
 }
-return {daily,preview,install,toolDescription,nextPerk,gift:i=>i===16?finalMedal():badge([6,3,0,1,2,4,5,7][i-8]).replace('<svg','<svg class="tile"'),next,map,more,guide,active:()=>active,setGarage,total,medals,contractTitle:i=>commissions[i][0],postal:b=>levelInfo(5*b+4).layers}
+return {daily,preview,install,toolDescription,nextPerk,gift:i=>i===16?finalMedal():badge([6,3,0,1,2,4,5,7][i-8]).replace('<svg','<svg class="tile"'),next,map,more,guide,active:()=>active,setGarage,total,medals,machineActivity,contractTitle:i=>commissions[i][0],postal:b=>levelInfo(5*b+4).layers}
 })();

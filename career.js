@@ -109,16 +109,31 @@ function shop(tab=0){
   const [name,price,desc]=item(i),own=has(i);
   const action=own?(i<10?'onclick="pop.close();studio=true;enter('+i+')"':'disabled'):price>state.cash?'disabled':'onclick="compare('+i+')"';
   const label=own?(i<10?'Apri':'Attivo'):price+' G';
-  const model=state.models[i]===1?' · Precisione':state.models[i]===2?' · Serie':'';
+  const installed=own&&machineModel(i),model=installed?' <em class="pcOwnedModel">'+installed+'</em>':'';
   return '<button class="store bnItem" '+action+'>'+Bench.equipment(i)+'<b>'+name+model+'</b><span>'+label+'</span><div>'+(own&&i<10?'Apri i lavori al banco':desc)+'</div></button>'
  }).join('');
  const note=!tab&&state.valley?.voucher?'<p>Sconto materiali di '+state.valley.voucher+' G già incluso sui macchinari.</p>':'';
  show(shopHeader(tab)+'<small class="shopCaption">'+(tab?'Bonus permanenti':'Due nuovi ordini per macchina')+'</small>'+note+
   '<div class="shopList">'+cards+'</div>'+repeatOffer()+'<button onclick="pop.close()">Chiudi</button>')
 }
+function machineOffers(i,atBench,ready=true){
+ const price=item(i)[1],action=atBench?'buy':'Route.install';
+ const earning=' G per ogni nuovo livello di '+Route.machineActivity(i);
+ const perks=[
+  Route.nextPerk(i)+' +5'+earning+'.'+(atBench?' Al banco hai bersagli più larghi e un aiuto extra.':''),
+  '+15'+earning+' e +35 G al banco.'
+ ];
+ return '<div class="pcModels">'+perks.map((perk,k)=>{
+  const version=k+1,model=machineModel(i,version);
+  const control=ready?'onclick="'+action+'('+i+','+version+')"':'disabled';
+  return '<button type="button" class="store pcBuy pcModel" '+control+'>'+
+    '<b><i>'+(ready?'Compra la versione':'Versione')+'</i> '+model+'</b>'+
+    '<span>'+price+' G</span><div>'+perk+'</div></button>'
+ }).join('')+'</div>'
+}
 function compare(i){
  if(i>9)return buy(i);
- show(Bench.equipment(i)+'<small>'+item(i)[1]+' G · Acquisto definitivo'+(state.valley?.voucher?' · sconto di '+state.valley.voucher+' G incluso':'')+'</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p><p><b>'+Route.toolDescription(i)+'</b></p><button class="store" style="border-left:7px solid #45c7c0" onclick="buy('+i+',1)">Precisione<div>'+Route.nextPerk(i)+' +5 G nei livelli dedicati. Al banco hai bersagli più larghi e un aiuto extra.</div></button><button class="store" style="border-left:7px solid #ff962e" onclick="buy('+i+',2)">Serie<div>+15 G nei livelli dedicati e +35 G al banco.</div></button><button onclick="shop()">Indietro</button>')
+ show('<div class="toolTicket">'+Bench.equipment(i)+'<small>Acquisto definitivo'+(state.valley?.voucher?' · sconto di '+state.valley.voucher+' G incluso':'')+'</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p><p><b>'+Route.toolDescription(i)+'</b></p>'+machineOffers(i,true)+'<button onclick="shop()">Indietro</button></div>')
 }
 function buy(i,model=1){let before=stage();if(!purchaseTool(i,model))return;sound.hit('buy');save();sceneDirty=true;pop.close();studio=true;zoomT=0;fresh=i;popScale=.12;if(i<10)start(8+i*2);else refresh();arrival(i,before)}
 // Reputation opens new commissions. Best campaign scores count once.
@@ -189,7 +204,7 @@ function arrival(i,before){
  if(Finish.quiet()){fresh=-1;refresh();installed(i);return}
  let a=$('arrival');
  a.hidden=false;
- a.innerHTML='<div class="delivery"><svg viewBox="0 0 160 83" width="136" aria-hidden="true"><rect x="4" y="6" width="97" height="60" rx="5" fill="#ffb628"/><path d="M104 21h23l25 26v20h-48" fill="#fcf1d8"/><path d="M110 27h14l16 17h-30" fill="#296762"/><path d="M4 63h151v6H4" stroke="#191d20" stroke-width="4"/><text x="14" y="43" font-size="18" font-weight="900">PRINT CO.</text><g stroke="#191d20" stroke-width="8" fill="#fff8e4"><circle cx="32" cy="69" r="10"/><circle cx="126" cy="69" r="10"/></g></svg></div><b>'+gear[i][0]+' in arrivo</b>';
+ a.innerHTML='<div class="delivery"><svg viewBox="0 0 160 83" width="136" aria-hidden="true"><rect x="4" y="6" width="97" height="60" rx="5" fill="#ffb628"/><path d="M104 21h23l25 26v20h-48" fill="#fcf1d8"/><path d="M110 27h14l16 17h-30" fill="#296762"/><path d="M4 63h151v6H4" stroke="#191d20" stroke-width="4"/><text x="14" y="43" font-size="18" font-weight="900">PRINT CO.</text><g stroke="#191d20" stroke-width="8" fill="#fff8e4"><circle cx="32" cy="69" r="10"/><circle cx="126" cy="69" r="10"/></g></svg></div><b>'+gear[i][0]+' '+machineModel(i)+' in arrivo</b>';
  sound.hit('lift');
  anim(1650,p=>{let k=cl((p-.36)*2);popScale=.04+.96*k+.19*Math.sin(pi*k);clock+=.04},()=>{
   fresh=-1;a.hidden=true;refresh();sound.hit('tap');buzz(10);
