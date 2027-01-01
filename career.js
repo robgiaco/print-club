@@ -84,7 +84,7 @@ if(state.story!==null)sample('won');if(navigator.vibrate)navigator.vibrate([22,3
 pop.oncancel=e=>{if(runCash){e.preventDefault();return bankRun()}if(lessonOpen){e.preventDefault();return backToWork()}if(pop.innerHTML.includes('class="cover"')){e.preventDefault();return liftDoor()}if(state.story!==null||needsReply())e.preventDefault();else if(pop.innerHTML.includes('briefArt'))acceptBrief()};
 function employ(i){if(staff(i)||state.cash<people[i][2])return;sound.hit('buy');state.team.push(i);state.cash-=people[i][2];save();home();say(people[i][0]+' è in squadra! '+people[i][3])}
 function decorate(i){state.poster=i;save();home()}
-function team(){show('<small>Squadra · Hai '+state.cash+' G</small><h2>'+(state.team.length===2?'La tua squadra':'Chi vuoi assumere?')+'</h2><p>Paghi una sola volta. Il bonus resta attivo in ogni sede.</p>'+people.map(([name,job,cost,desc],i)=>'<div class="hire"><small>'+job+'</small><b>'+name+'</b><p>'+desc+'</p>'+(staff(i)?'<div class="bond">In squadra · Bonus attivo</div>':'<button '+(state.cash<cost?'disabled':'onclick="employ('+i+')"')+'>Assumi '+name+' · '+cost+' G</button>'+(state.cash<cost?'<small>Ti mancano '+(cost-state.cash)+' G</small>':''))+'</div>').join('')+(state.poster?'<h3>Scegli il poster da appendere</h3>'+posters(false):'')+'<p><button onclick="home()">Torna al laboratorio</button></p>')}
+function team(fromShop=false){show((fromShop?shopHeader(2):'<small>Squadra · Hai '+state.cash+' G</small>')+'<h2>'+(state.team.length===2?'La tua squadra':'Chi vuoi assumere?')+'</h2><p>Paghi una sola volta. Il bonus resta attivo in ogni sede.</p>'+people.map(([name,job,cost,desc],i)=>'<div class="hire"><small>'+job+'</small><b>'+name+'</b><p>'+desc+'</p>'+(staff(i)?'<div class="bond">In squadra · Bonus attivo</div>':'<button '+(state.cash<cost?'disabled':'onclick="employ('+i+')"')+'>Assumi '+name+' · '+cost+' G</button>'+(state.cash<cost?'<small>Ti mancano '+(cost-state.cash)+' G</small>':''))+'</div>').join('')+(state.poster?'<h3>Scegli il poster da appendere</h3>'+posters(false):'')+'<p><button onclick="home()">Torna al laboratorio</button></p>')}
 function tour(t=stage(),award=false){
 let n=steps[t]-count(),locked=n>0,info=['Una pressa e il primo ordine.','Più spazio per le lavorazioni.','Una parete di vetro separa i progetti dalla produzione.','Le tue collezioni entrano in vetrina.','Un tavolo per comporre le linee dedicate.'];
 let tabs=stages.map((a,i)=>'<button aria-label="'+(i>stage()?'Sede bloccata '+(i+1):a)+'" class="'+(i===t?'on ':'')+(i>stage()?'future':'')+'" onclick="tour('+i+')">0'+(i+1)+'</button>').join('');
@@ -92,7 +92,30 @@ show('<small>'+(locked?'Da sbloccare':award?'Nuova sede sbloccata':t===stage()?'
 let plan=state.owns.filter(i=>i<10);if(t!==stage())plan=[...new Set([...plan,...order])].slice(0,steps[t]+1);
 let canvas=$('tourpic');if(locked){canvas.width=24;canvas.height=20}
 diorama(canvas.getContext('2d'),canvas.width,canvas.height,t,plan)}
-function shop(tab=0){if(busy)return;show('<button style="float:right" onclick="pop.close()">Chiudi</button><small>'+state.cash+' G · '+state.stars.filter(Boolean).length+' lavori al banco · '+Route.total()+' livelli</small><h2>Il tuo laboratorio</h2>'+(state.valley?.voucher?'<p>Sconto materiali di '+state.valley.voucher+' G già incluso sui macchinari.</p>':'')+(goal()?'<button onclick="targetList()">★ '+aim()+' · Cambia</button> ':'')+rewardLink()+'<div class="tabBar">'+['Macchine','Potenziamenti','Squadra'].map((n,k)=>'<button class="'+(k===tab?'on':'')+'" onclick="'+(k===2?'team()':'shop('+k+')')+'">'+n+'</button>').join('')+'<small>'+(tab?'Bonus permanenti':'Due nuovi ordini per macchina')+'</small>'+order.filter(i=>tab?i>9:i<10).sort((a,b)=>Number(has(a))-Number(has(b))).map(i=>{let [name,price,desc]=item(i);return i?'<button class="store" '+(has(i)?(i<10?'onclick="pop.close();studio=true;enter('+i+')" ':'disabled'):price>state.cash?'disabled':'onclick="compare('+i+')"')+'><span>'+(has(i)?i<10?'Apri':'Attivo':price+' G')+'</span>'+name+(state.models[i]===1?' · Precisione':state.models[i]===2?' · Serie':'')+'<div>'+desc+'</div></button>':''}).join('')+repeatOffer()+'<button onclick="pop.close()">Chiudi</button>')}
+function shopHeader(tab){
+ const tabs=['Macchine','Potenziamenti','Squadra'].map((name,k)=>
+  '<button aria-pressed="'+(k===tab)+'" onclick="shop('+k+')">'+name+'</button>'
+ ).join('');
+ const heading='<div class="shopHead"><h2>Il tuo laboratorio</h2><button onclick="pop.close()">Chiudi</button></div>'+
+  '<div class="shopStat"><b>'+state.cash+' G</b> · '+state.stars.filter(Boolean).length+' lavori al banco · '+Route.total()+' livelli</div>';
+ const target=tab===2||!goal()?'':'<button class="shopGoal" onclick="targetList()"><b>★ '+(canBuy()?'Obiettivo':aim())+'</b><span>Cambia ›</span></button>'+rewardLink();
+ return heading+target+'<div class="tabBar" role="group" aria-label="Sezioni dello shop">'+tabs+'</div>'
+}
+function shop(tab=0){
+ if(busy)return;
+ if(tab===2)return team(true);
+ const stock=order.filter(i=>i>0&&(tab?i>9:i<10)).sort((a,b)=>Number(has(a))-Number(has(b)));
+ const cards=stock.map(i=>{
+  const [name,price,desc]=item(i),own=has(i);
+  const action=own?(i<10?'onclick="pop.close();studio=true;enter('+i+')"':'disabled'):price>state.cash?'disabled':'onclick="compare('+i+')"';
+  const label=own?(i<10?'Apri':'Attivo'):price+' G';
+  const model=state.models[i]===1?' · Precisione':state.models[i]===2?' · Serie':'';
+  return '<button class="store" '+action+'><b>'+name+model+'</b><span>'+label+'</span><div>'+desc+'</div></button>'
+ }).join('');
+ const note=!tab&&state.valley?.voucher?'<p>Sconto materiali di '+state.valley.voucher+' G già incluso sui macchinari.</p>':'';
+ show(shopHeader(tab)+'<small class="shopCaption">'+(tab?'Bonus permanenti':'Due nuovi ordini per macchina')+'</small>'+note+
+  '<div class="shopList">'+cards+'</div>'+repeatOffer()+'<button onclick="pop.close()">Chiudi</button>')
+}
 function compare(i){
  if(i>9)return buy(i);
  show('<small>'+item(i)[1]+' G · Acquisto definitivo'+(state.valley?.voucher?' · sconto di '+state.valley.voucher+' G incluso':'')+'</small><h2>'+gear[i][0]+'</h2><p>'+gear[i][2]+'</p><p><b>'+Route.toolDescription(i)+'</b></p><button class="store" style="border-left:7px solid #45c7c0" onclick="buy('+i+',1)">Precisione<div>'+Route.nextPerk(i)+' +5 G nei livelli dedicati. Al banco hai bersagli più larghi e un aiuto extra.</div></button><button class="store" style="border-left:7px solid #ff962e" onclick="buy('+i+',2)">Serie<div>+15 G nei livelli dedicati e +35 G al banco.</div></button><button onclick="shop()">Indietro</button>')

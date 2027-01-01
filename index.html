@@ -105,9 +105,27 @@ button,#pop{border-radius:11px}button{transition:background .16s,transform .15s}
 #pop .me small{margin:3px auto;font-size:11px}
 #tray .meter{overflow:hidden}
 #pop .version{color:#1f5141}
-#pop .tabBar{display:flex;gap:5px;margin:9px 0}
-#pop .tabBar button{width:100%;font-size:13px;padding:8px 6px}
-#pop .tabBar button.on{background:#154c43;color:white}
+#pop .shopHead,#pop .shopGoal{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+#pop .shopHead h2{margin:0;font:850 clamp(18px,5.6vw,24px)/1.14 system-ui;letter-spacing:-.04em}
+#pop .shopHead button{flex:none;padding:8px 11px;font-size:13px;min-height:38px;margin:0}
+#pop .shopStat{text-align:left;margin:6px 0 11px;color:#516058;font:650 clamp(11px,3.2vw,13px)/1.45 system-ui}
+#pop .shopStat b{color:#174939;font-size:1.13em}
+#pop .shopStat~button.shopGoal:not(.store){width:100%;margin:0;padding:8px 1px;min-height:38px;border-radius:0;background:transparent;box-shadow:none;border-top:1px solid #d5c9ad;font-size:13px;overflow-wrap:normal}
+#pop .shopGoal span{white-space:nowrap;color:#1b604f;text-decoration:underline;text-underline-offset:3px}
+#pop .shopGoal+.claim{margin:3px 0 17px;font-size:clamp(13px,3.6vw,15px);overflow-wrap:normal}
+#pop .tabBar{display:grid;grid-template-columns:1fr 1.42fr 1fr;gap:4px;margin:10px 0 14px}
+#pop .tabBar>button{margin:0;min-width:0;padding:7px 2px;font:800 clamp(11px,3.15vw,13px)/1.22 system-ui;letter-spacing:-.03em;min-height:42px;overflow-wrap:normal}
+#pop .tabBar[role="group"]>button[aria-pressed=true]{background:#184e43;color:#fff9e7;box-shadow:0 3px #0f332c}
+#pop .shopCaption{display:block;font-size:10px;letter-spacing:.065em;margin:0 0 9px;overflow-wrap:normal}
+#pop .shopList{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 10px}
+#pop .shopList button.store{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;padding:12px;margin:0;min-width:0;color:#253f37;overflow-wrap:normal;line-height:1.22}
+#pop .shopList .store b{font-size:15px;letter-spacing:-.02em}
+#pop .shopList .store span{float:none;white-space:nowrap;line-height:1.2;padding:4px 8px;margin:0;border-radius:8px;background:#f9e7bd;color:#773716;font-weight:850;font-size:13px}
+#pop .shopList .store div{grid-column:1/-1;margin:0;color:#43554c;font-size:13px;line-height:1.35;font-weight:580}
+#pop .shopList button.store:disabled{opacity:1;background:#eee9dc;color:#5a6259}
+#pop .shopList button.store:disabled span{background:#e2dac7;color:#665434}
+@media(max-width:350px){#pop .shopList button.store{padding:10px}#pop .tabBar{gap:3px}#pop .tabBar>button{font-size:11px}#pop .shopHead button{padding-inline:7px}}
+
 @media(min-height:526px){html,body{overflow:hidden}}
 #tray .goal{padding:10px 5px}
 @media(max-height:650px){#sample{width:18%;font-size:8px}#tray canvas{height:min(8vh,14vw)}#rank{bottom:4px}#labActions{top:4px}}
@@ -135,21 +153,21 @@ button,#pop{border-radius:11px}button{transition:background .16s,transform .15s}
 #rank{pointer-events:none}
 @media(max-height:700px){#tray .rack canvas{height:6dvh}#labActions .sprint{min-height:30px;font-size:11px}}
 @media(orientation:landscape) and (max-height:600px){#tray .rack canvas{height:9vh}#labActions .sprint{font-size:11px}}
-</style><link rel="stylesheet" href="./valley.css?v=20270101.43"><link rel="stylesheet" href="./room.css?v=20270101.43">
+</style><link rel="stylesheet" href="./valley.css?v=20270101.45"><link rel="stylesheet" href="./room.css?v=20270101.45">
 <main id="mainGame"><header><strong>PRINT <span>CLUB</span><em>3.6</em></strong><button id="cash" onclick="shop()"></button><button id="audioBtn" data-mute onclick="sound.settings()" aria-label="Musica ed effetti"></button><button onclick="full()" aria-label="Schermo intero">⛶</button><button id="joy" hidden onclick="Cue.mark('gift');prize()" aria-label="Regali"></button></header>
 <nav><button id="who" aria-label="Clienti" onclick="if(!busy){if(project&&!studio)zoom();else if(repeat&&!paid&&!studio)hello(owner(lv));else if(!studio&&!paid)present(true);else customerList()}"></button><div><small id="sub"></small><b id="name"></b></div><button id="auto" onclick="switchControl()">Auto</button><button id="room" onclick="runJobNow()?rulesSprint():studio?tour():toggle()">Sede</button></nav>
 <section><button id="newBuild" hidden onclick="location.replace('./?v='+Date.now())">Aggiorna Print Club</button><canvas id="scene"></canvas><div id="labActions"></div><div id="rank" hidden></div><div id="flash" hidden></div><div id="arrival" hidden></div><button id="how" hidden onclick="studio?customize():lesson(true)">Guida</button><aside onclick="zoom()" id="sample">CAMPIONE<canvas id="target" width="420" height="420"></canvas>Ingrandisci</aside><div id="tip"></div></section>
 <div id="precision" hidden></div><div id="msg" aria-live="polite"></div><div id="tray"></div><footer><button id="undo" onclick="if(studio)Cue.mark('works');undo()">Annulla</button><button class="primary" id="go" onclick="studio?Route.next():go()"></button><button id="help" onclick="if(studio)Cue.mark('hire');help()">Aiuto</button></footer><div id="shutter" hidden></div></main><div id="valley" hidden></div><img hidden id="atlas" alt=""><dialog id="audioPanel" data-mute><small>Print Club</small><h2>Audio</h2><div><label for="mv">Musica</label><button id="switchmusic" onclick="sound.togglePref('music')"></button></div><input id="mv" type="range" min="0" max="100" oninput="sound.volume('mv',value)"><div><label for="fv">Effetti sonori</label><button id="switchfx" onclick="sound.togglePref('fx')"></button></div><input id="fv" type="range" min="0" max="100" oninput="sound.volume('fv',value)" onchange="sound.hit('ink')"><button class="primary" onclick="$('audioPanel').close()">Fatto</button></dialog><dialog id="pop"></dialog><dialog id="roomEditor" aria-label="Personalizza il laboratorio"></dialog>
-<script src="./workshop.js?v=20270101.43"></script>
-<script src="./clients.js?v=20270101.43"></script>
-<script src="./drawing.js?v=20270101.43"></script>
-<script src="./audio.js?v=20270101.43"></script>
-<script src="./play.js?v=20270101.43"></script>
-<script src="./career.js?v=20270101.43"></script>
-<script src="./design.js?v=20270101.43"></script>
-<script src="./challenge.js?v=20270101.43"></script>
-<script src="./calendar.js?v=20270101.43"></script>
-<script src="./valley.js?v=20270101.43"></script>
-<script src="./room.js?v=20270101.43"></script>
-<script src="./boot.js?v=20270101.43"></script>
+<script src="./workshop.js?v=20270101.45"></script>
+<script src="./clients.js?v=20270101.45"></script>
+<script src="./drawing.js?v=20270101.45"></script>
+<script src="./audio.js?v=20270101.45"></script>
+<script src="./play.js?v=20270101.45"></script>
+<script src="./career.js?v=20270101.45"></script>
+<script src="./design.js?v=20270101.45"></script>
+<script src="./challenge.js?v=20270101.45"></script>
+<script src="./calendar.js?v=20270101.45"></script>
+<script src="./valley.js?v=20270101.45"></script>
+<script src="./room.js?v=20270101.45"></script>
+<script src="./boot.js?v=20270101.45"></script>
 </html>
