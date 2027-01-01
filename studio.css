@@ -1,0 +1,95 @@
+#pop .postLetter,.pc .pcTicket button.postLetter{display:flex;align-items:center;text-align:left;gap:12px;width:100%;margin:7px 0;padding:7px 10px;border:1px solid #d5bd8b;border-radius:12px;background:#fff9eb;color:#213e34;box-shadow:0 2px #ddccac;line-height:1.28;font-size:14px}
+#pop .postLetter small,.pc .pcTicket button.postLetter small{display:block;color:#805830;font:650 12px/1.35 system-ui;text-transform:none;letter-spacing:0;margin:2px 0 0}
+#pop .postLetter canvas,.pc .pcTicket button.postLetter canvas{width:53px;height:53px;margin:0;transform:rotate(-5deg);box-shadow:0 1px 5px #66351152;border-radius:0}
+.postLetter i{margin-left:auto;font:800 21px system-ui}
+#pop .postSolo canvas{display:block;width:min(34dvh,91%);height:auto;margin:18px auto 16px;box-shadow:1px 4px 13px #643f2257;transform:rotate(-3deg)}
+#pop .postSolo h2{font:italic 800 24px Georgia;margin:5px 0 14px}
+#pop .postSolo p{margin:8px auto 0;max-width:37ch}
+#mainGame .leaveTour{padding:3px 8px;min-height:22px;font-size:11px;background:#1f5145;color:#fff4d5;box-shadow:none;margin:0}
+@media(min-width:570px){.postGallery{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}}
+@media(max-height:700px){.pc .pcTicket button.postLetter canvas{width:38px;height:38px}}
+.pc .pcHead.specialJob{background:linear-gradient(112deg,#fff1ce,#fce0a4);border-bottom:3px solid #ca7938}
+.pc .pcHead.specialJob b{font-size:clamp(13px,4vw,18px);white-space:normal;line-height:1.04}
+.pc .pcHead.specialJob small{font-size:clamp(9px,2.6vw,12px);letter-spacing:.04em}
+.pc .specialJob .pcStage{text-align:center;min-width:50px}
+.pc .pcNodes button.contractNode{outline:2px solid #e29a2d;outline-offset:-3px}
+.pc .pcAdvice.phaseDone{color:#145143;background:#d0f0ce;font-weight:900}
+#pop .crewStory>.crewFace{width:93px;height:93px;display:block;margin:3px auto 10px}
+#pop .crewStory p{max-width:37ch;margin:12px auto;font:570 16px/1.35 system-ui}
+#pop .crewStory .storyOption{display:block;width:100%;margin:12px auto;padding:13px;text-align:left;background:#f7ecd5;border:1px solid #c8b699;color:#243b33}
+#pop .crewStory .storyOption span{display:block;font:560 14px/1.25 system-ui;margin-top:3px}
+#pop .crewStory .storyOption:first-of-type{background:#dcece0;border-color:#acc4ac}
+#pop .crewStory .storyClose{font-size:13px;box-shadow:none;background:none;text-decoration:underline;margin:9px auto 0}
+#pop .storyLink,.pc .pcTicket button.storyLink{display:flex;align-items:center;text-align:left;gap:8px;font-size:14px;background:#fffaec;color:#193e37;width:100%;box-shadow:none;border:1px solid #d5c9b0;border-radius:12px;padding:8px;margin:6px auto}
+#pop .storyLink.waiting,.pc .pcTicket button.storyLink.waiting{background:#fce0a4;border-color:#dfa23d}
+#pop .storyLink .crewFace,.pc .storyLink .crewFace{width:36px;height:36px;flex-shrink:0;display:block;margin:0}
+#pop .storyLink small,.pc .pcTicket button.storyLink small{display:block;margin:0;font:650 12px system-ui;letter-spacing:0;text-transform:none;color:#715231}
+.storyLink i{margin-left:auto}
+
+.pc .pcSlots .stripPick{position:relative;display:grid;place-items:center;aspect-ratio:1;width:min(11vw,9cqh);min-width:0;padding:0;border-radius:8px;background:var(--sheet);border:2px solid #ffc45a;box-shadow:0 2px 0 #af752c}
+.pc .pcSlots .stripPick b{position:absolute;top:-9px;left:-4px;background:#ffca58;font:900 11px/18px system-ui;color:#423118;width:18px;border-radius:50%}
+.pc .pcSlots .stripPick.pcHinted{box-shadow:0 0 0 4px #fff,0 0 14px #ffbd23}
+.pc .pcSlots.findSpoil{border-radius:8px;padding:3px}
+#pop .postSolo{background:transparent}
+.pc .pcTicket .mailRow{width:100%;display:flex;gap:6px;justify-content:center;align-items:stretch}
+.pc .mailRow>#storyPrompt:empty{display:none}
+.pc .mailRow>*{flex:1;min-width:0}
+.pc .pcTicket .mailRow button{height:100%;gap:6px;margin:0;padding:7px;line-height:1.15;font-size:13px;font-weight:840}
+.pc .pcTicket .mailRow button i{display:none}
+.pc .pcTicket .mailRow button.postLetter canvas{width:39px;height:39px}
+.pc .pcTicket .mailRow button span small{display:none}
+.pc .pcTicket:has(.mailRow){gap:8px;padding:18px}
+.pc .pcTicket:has(.mailRow) .pcDelivered #pcdone{width:min(27vw,13dvh,113px)}
+.pc .pcTicket:has(.mailRow) .pcDelivered .portrait{width:min(19vw,10dvh);height:min(19vw,10dvh)}
+.pc .pcTicket:has(.mailRow) .pcStars{font-size:27px}
+.pc .pcTicket .awardLine{font-size:10px}
+.pc .pcTicket .pcMain{position:sticky;bottom:2px;z-index:2}
+@media(max-height:710px){.pc .pcTicket:has(.mailRow){gap:5px;padding:13px}.pc .pcTicket:has(.mailRow) h2{font-size:22px}.pc .pcTicket:has(.mailRow) .pcStars{font-size:22px}.pc .pcTicket:has(.mailRow) .pcGoods{font-size:11px}}
+
+.pc .pcFrames .pcFrame,.pc .pcBoard button{touch-action:none;user-select:none;-webkit-touch-callout:none}
+.pc .pcPrintArea{overflow:visible;perspective:460px}
+.pcPrintArea .pullStroke{position:absolute;inset:0;pointer-events:none}
+.pcPrintArea .pullStroke canvas{position:absolute;inset:0;clip-path:inset(0 0 calc(100% - var(--sweep)) 0)}
+.pcPrintArea .pullStroke .pcPass{transform:translateY(var(--sweep));animation:none}
+.pc .pcPrintArea .pcPass{height:100%;width:100%;left:0;opacity:0;animation-name:screenSweep}
+.pc .pcPrintArea .pullStroke .pcPass{animation:none;opacity:1}
+.pc .pcPrintArea .pcPass:before{height:14%;background:linear-gradient(to bottom,#edc484 1%,#98633b 32%,#c88a50 48%,#664020 52%,#e0c49a 56%,#423c2c 60%,#1c322f 77%,var(--pcInk) 80%,var(--pcInk) 96%,#f9dfa5);box-shadow:0 3px 4px #23190966;border-radius:4px}
+.pc .pressLid{pointer-events:none;position:absolute;z-index:2;inset:-3%;border:5px solid #d59b60;border-radius:6px;box-shadow:inset 0 0 0 2px #714523,0 3px 0 #744a26,0 7px 8px #4221184a;background:repeating-linear-gradient(45deg,#3d2c1311 0 1px,transparent 1px 3px),linear-gradient(130deg,#eac28438,#dfbd7d1c);transform-origin:center top;animation:openScreen .55s .52s cubic-bezier(.39,.01,.28,1) both}
+.pc .pressLid.byHand{animation-delay:0s}
+.pc .pressLid i{position:absolute;width:27%;height:9%;bottom:-8%;border-radius:4px;background:linear-gradient(#e9aa4d,#6e3d16);left:36%;box-shadow:0 1px 2px #442b14}
+@keyframes openScreen{0%{opacity:1;transform:rotateX(0)}40%{opacity:1;transform:rotateX(27deg)}90%,100%{opacity:0;transform:rotateX(85deg) translateZ(8px)}}
+@keyframes screenSweep{0%{transform:translateY(4%) scaleX(.9);opacity:0}12%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translateY(108%)}}
+.pc .pcBoard .liftSticker{transform-origin:top;pointer-events:none;z-index:5}
+.pc .pcBoard.vinylDone button{background:#ffefd0;transition:background .3s}
+.pc .peelSheet{pointer-events:none;position:absolute;z-index:3;inset:-1%;border-radius:6px;overflow:hidden}
+.pc .peelSheet:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#2c271622 41%,#fffbddcc 48%,white 50%,#ffe4b371 51%,#fff5da40 61%,transparent 65%);animation:shineMetal .81s .14s cubic-bezier(.43,.11,.21,.9) both}
+.pc .pcCloth .snip{position:absolute;pointer-events:none;left:-9%;width:135%;aspect-ratio:1.25;top:-19%;filter:drop-shadow(1px 3px 3px #643f2487);z-index:4;animation:trimThread .82s ease-in-out both}
+.pc .snip .snipA,.pc .snip .snipB{transform-origin:43px 40px;animation:closeShears .57s ease-in-out both}
+.pc .snip .snipB{--tilt:-1}
+@keyframes trimThread{0%,100%{opacity:0;transform:translate(20%,-30%) rotate(-18deg)}25%,60%{opacity:1;transform:translate(0,0) rotate(-23deg)}}
+@keyframes closeShears{0%,33%,100%{transform:rotate(calc(var(--tilt,1)*18deg))}53%,76%{transform:rotate(calc(var(--tilt,1)*-4deg))}}
+.pc .polished{position:relative;overflow:hidden;animation:polishTip .72s ease-out both}
+.pc .polished:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 31%,#fff6 40%,#fff2 44%,#fff9 50%,transparent 62%);animation:shineMetal .63s .13s ease-out both}
+@keyframes shineMetal{from{transform:translateX(-104%)}to{transform:translateX(105%)}}
+@keyframes polishTip{0%,100%{transform:none}47%{transform:perspective(520px) rotateY(-12deg) rotateZ(2deg) scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.pc .pressLid,.pc .snip,.pc .peelSheet{display:none!important}}
+
+.parcelPlace{isolation:isolate;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:12px;width:100%}
+#pop .parcelPlace .duo{width:100%}
+#pop button.newParcel,#premiere button.newParcel{position:absolute;touch-action:none;display:flex;justify-content:center;align-items:center;margin:auto;inset:0;isolation:isolate;z-index:5;width:min(78%,270px);height:min(78%,166px);border:0;background:none;box-shadow:none;padding:0;transform:rotate(-3deg);filter:drop-shadow(2px 6px 6px #401f136b);animation:boxLands .37s cubic-bezier(.12,.67,.29,1.3) both}
+.newParcel .parcelSide{position:absolute;width:50%;height:100%;inset:0 auto 0 0;background:var(--pcFiber),repeating-linear-gradient(90deg,#84542510 0 1px,transparent 1px 5px),linear-gradient(115deg,#c9945d,#f8d499 52%,#cf9962);box-shadow:inset 0 0 0 2px #96552c,inset 0 4px 0 #f7c483,0 6px #855437;transform-origin:left center}
+.newParcel .parcelSide.rightWing{left:50%;transform-origin:right center}
+.newParcel .parcelSide i{position:absolute;inset:17% auto auto 18%;width:43%;transform:rotate(-12deg)}
+.newParcel .parcelSide i svg{width:100%;height:auto}
+.newParcel .parcelSide b,.newParcel .parcelSide em{position:absolute;left:22%;top:18%;text-align:left;font:1000 clamp(12px,4vw,20px)/.95 system-ui;letter-spacing:-.04em;color:#583c26}
+.newParcel .parcelSide em{font-size:13px;top:56%}
+.newParcel .parcelStrip{position:absolute;top:-3px;left:44%;width:12%;height:104%;background:repeating-linear-gradient(50deg,#ffcd69 0 7px,#ce722b 7px 13px);border-inline:2px solid #fff3c965;box-shadow:0 2px 4px #65432155;transform-origin:top;transform:scaleY(calc(1 - var(--tear,0)*.75))}
+.newParcel strong{position:absolute;bottom:8%;background:#213b33;color:#fff4d2;padding:6px 12px;border-radius:8px;font:800 13px/1.2 system-ui}
+.newParcel.torn{pointer-events:none}
+.newParcel.torn .parcelStrip{animation:ripTape .27s ease-in both}
+.newParcel.torn strong{opacity:0}
+.newParcel.torn .parcelSide{animation:foldOpen .6s .16s ease-in-out both}
+.newParcel.torn .rightWing{--side:-1}
+@keyframes boxLands{from{transform:translateY(-28px) rotate(4deg) scale(.8);opacity:0}}
+@keyframes ripTape{to{transform:translateY(-68%) rotate(9deg) scaleY(.1);opacity:0}}
+@keyframes foldOpen{60%{opacity:1}to{opacity:0;transform:perspective(350px) rotateY(calc(var(--side,1)*112deg))}}

@@ -329,7 +329,7 @@ function showBrief(){
   if(b===17&&q)cost='8 telai e la stella del sentiero.';
   return btn(canvasTag('offer'+q,420)+'<b>'+answer+'</b><strong>+'+orderFee(b,q)+' G</strong><span>'+(q?cost:impact)+'</span>','pick:'+q)
  }).join('');
- mount(topBar()+'<div class="pcBrief"><div class="pcStory pcDecision"><small>'+areas[chapter(b)]+' · Livelli '+(i+1)+'–'+(i+5)+'</small><h1>'+title+'</h1>'+person(face(b),memory+line)+(thanks?'<div class="pcEcho">'+thanks+'</div>':'')+'<div class="pcOffers">'+offers+'</div><p>Il premio si somma alla paga dei cinque livelli.</p></div></div>','pcTalk pcLand'+chapter(b));
+ mount(topBar()+'<div class="pcBrief"><div class="pcStory pcDecision"><small>'+areas[chapter(b)]+' · Livelli '+(i+1)+'–'+(i+5)+'</small><h1>'+title+'</h1>'+person(face(b),memory+line)+(thanks?'<div class="pcEcho">'+thanks+'</div>':'')+'<div class="pcOffers">'+offers+'</div><p>'+(b%2?'Grande commessa al livello '+(i+5)+' · '+commissions[Math.floor(b/2)][0]:'Il premio si somma alla paga dei cinque livelli.')+'</p></div></div>','pcTalk pcLand'+chapter(b));
  for(let k=0;k<2;k++)plot('offer'+k,artworkFor(b,k),true)
 }
 
@@ -345,12 +345,21 @@ function sew(k){
  if(!canStitch(k))return status(k===spool()[2]?'Chiudi sulla stella dopo tutti gli altri punti.':'Scegli un foro vicino, in orizzontale o verticale.');
  let extended=[...R.s,k];
  if(has(15)&&!stitchPlan(spool(),extended))return status('Il laser ha visto un vicolo cieco. Prova un altro foro.');
- commit(extended,'sew')
+ commit(extended,'sew');
+ if(!restful())root.querySelectorAll('.pcCloth polyline').forEach((el,i)=>{
+  if(i<2&&el.getTotalLength){
+   const n=el.getTotalLength();moveArt(el,[{strokeDasharray:(n-50)+' '+n},{strokeDasharray:n+' '+n}],170)
+  }
+ })
 }
 function tint(color){
  let {group,edge}=pool(R.s);
  if(!edge.has(color))return status('Scegli un colore a contatto con la zona in alto a sinistra.');
- commit(dip(R.s,color,group),'drop')
+ const before=R.s;
+ commit(dip(before,color,group),'drop');
+ if(!restful())root.querySelectorAll('.pcEnamel i').forEach((el,k)=>{
+  if(before[k]!==R.s[k])moveArt(el,[{backgroundColor:jarColors[before[k]],transform:'scale(.94)'},{backgroundColor:jarColors[color],transform:'scale(1.09)',offset:.56},{transform:'scale(1)'}],240,14*((k%Math.sqrt(R.s.length))+Math.floor(k/Math.sqrt(R.s.length))))
+ })
 }
 function stitchView(){
  let [w,st,end,holes]=spool(),path=R.s,tail=path.at(-1);
@@ -468,10 +477,10 @@ function install(i,model){
  }
  if(isHire(i))return Crew.welcome(i-13);
  if(stage()>before){Moving.start();return}
- show('<div class="toolTicket"><small>'+stages[stage()]+'</small><h2>' +title+' in funzione!'+'</h2><canvas width="620" height="390" id="pcNewShop"></canvas><p>'+(i<10?presentLevel(i,total())+' · '+toolDescription(i):nextPerk(i))+'</p><button class="primary" onclick="pop.close()">Continua</button></div>');
+ show('<div class="toolTicket"><small>'+stages[stage()]+'</small><h2>' +title+' in funzione!'+'</h2><div class="parcelPlace"><canvas width="620" height="390" id="pcNewShop"></canvas></div><p>'+(i<10?presentLevel(i,total())+' · '+toolDescription(i):nextPerk(i))+'</p><button class="primary" onclick="pop.close()">Continua</button></div>');
  diorama($('pcNewShop').getContext('2d'),620,390,stage(),state.owns.filter(k=>k<10));
- const panel=$('pcNewShop');
- setTimeout(()=>{if(pop.open&&panel.isConnected&&pop.contains(panel))pop.close()},2000)
+ const panel=$('pcNewShop');Parcel.wrap(panel.parentElement,i);
+ setTimeout(()=>{if(pop.open&&panel.isConnected&&pop.contains(panel))pop.close()},i<10?3400:2000)
 }
 function madeToOrder(){
  let results=[];
@@ -572,9 +581,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>3.9</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
+ if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>4.0</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
  return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>3.9</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>4.0</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
 }
 function showPanel(){
@@ -584,6 +593,7 @@ function showPanel(){
  document.body.classList.add('inValley');return true
 }
 function clearTimers(){
+ releaseHand();
  calendarDay=null;
  clearTimeout(postTimer);clearTimeout(turnTimer);holding=null;sewing=null;stamp=null;note='';highlight=[];sel3=-1
 }
@@ -593,7 +603,7 @@ function exit(){
  clearTimers();active=false;root.hidden=true;root.innerHTML='';$('mainGame').inert=false;document.body.classList.remove('inValley');home()
 }
 function mount(html,kind){
- root.className='pc '+kind;root.innerHTML=html;root.scrollTop=0
+ releaseHand();root.className='pc '+kind;root.innerHTML=html;root.scrollTop=0
 }
 
 // The date and the chapter are independent. A saved Friday puzzle never
@@ -675,7 +685,7 @@ function dayFinish(){
  if(d!==DayClub.today())return daily('È passata mezzanotte. La nuova sfida è pronta.');
  let best=dayScore(d),points=score(),high=Math.max(points,best);
  let crewReport=best?null:Crew.work(points,true,miaSaved());
- let bonus=high===3&&best<3?10:0,reward=(best?0:info.fee)+bonus+(crewReport?.bonus||0);
+ let bonus=high===3&&best<3?10:0,reward=(best?0:info.fee)+bonus+(crewReport?.bonus||0)+(crewReport?.project||0);
  C.days??={};C.days[d]=high;C.dayRun=null;state.cash+=reward;
  let count=stamps(info),prize=best||!DayClub.seasonal?-1:DayClub.thresholds.indexOf(count);
  if(prize!==-1)archive(DayClub.productAt(info,prize),points);
@@ -710,17 +720,19 @@ document.addEventListener('visibilitychange',syncDay);window.addEventListener('p
 function setGarage(){
  if(!studio)return;
  let n=total(),i=Math.min(17,Math.floor(n/5));
- $('who').innerHTML=portrait(face(i))+'<small>Clienti</small>';
+ $('who').innerHTML=(C.picks[i]!=null||n>i*5?portrait(face(i)):n?portrait(face(i-1)):'')+'<small>Clienti</small>';
  $('go').textContent=n>=size?'Mappa · 90/90':(C.run?'Riprendi · ':'Gioca · ')+(n+1)+'/90';
  $('go').className='primary';
  $('sub').textContent=stages[stage()]+' · ★ '+rep();$('name').textContent=state.labName||'Print Club';
  $('tip').textContent=n>=size?'Tre capitoli · '+medals()+'/270 ★':client(i)[1]+' · '+(n%5)+'/5';
  $('labActions').innerHTML='<div class="actions"><button id="studioStyle" onclick="customize()">'+Cue.roller+'Personalizza'+Room.tag()+'</button><button onclick="Route.guide()" aria-label="Guida">?</button></div><div class="actions"><button onclick="Route.more()">Altri giochi</button><button class="teal" onclick="Route.map()">Mappa</button></div>'+dayBadge();
  say(n>=size?'18 collezioni consegnate · Migliora le tue stelle':n?'Ordine di '+client(i)[0]+' · consegna fra '+(5-n%5)+(n%5===4?' livello':' livelli'):'Il primo ordine di Ada · 5 livelli di fila');
- Cue.garage(n)
+ Cue.garage(n);
+ if(state.team.some(Stories.ready))say('Tocca '+people[state.team.find(Stories.ready)][0]+' in laboratorio per una proposta.');
+ if(tour40)$('sub').innerHTML='<button class="leaveTour" onclick="location.replace(\'./\')">Esci dalla demo</button>'
 }
 function guide(){
- show('<small>Print Club 3.9</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi cambiare gratis il simbolo che compare sulla parete, sulle chiavi e sulle consegne. Puoi anche provare gli arredi e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Dal secondo laboratorio puoi assumere Mia o Teo. Con l’ufficio puoi averli entrambi. Dopo cinque nuovi lavori insieme ricevi un regalo personale.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
+ show('<small>Print Club 4.0</small><h2>Tre capitoli, 90 livelli</h2><p>Dalle Dolomiti al Garda e ritorno sulla neve. Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti da spendere nel laboratorio.</p><p>In Personalizza puoi cambiare gratis il simbolo che compare sulla parete, sulle chiavi e sulle consegne. Puoi anche provare gli arredi e appendere le tue Creazioni. Gli acquisti restano tuoi anche quando cambi sede.</p><p>Dal secondo laboratorio puoi assumere Mia o Teo. Con l’ufficio puoi averli entrambi. Dopo cinque lavori insieme ricevi un regalo. Mia ha un progetto dopo 8 lavori, Teo dopo 12. Tocca chi lavora con te per parlarne.</p><p>Ogni 10 livelli c’è una grande commessa. Le stelle valgono per tutte le prove. Le cartoline che arrivano dopo le consegne si trovano in Regali.</p><p>Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Gli obiettivi a tre stelle sono facoltativi.</p><p>Tocca il nome della macchina sotto il gioco. Puoi comprarla appena hai i crediti. Precisione aiuta nei puzzle, Serie paga di più. Entrambe aggiungono prodotti a Creazioni.</p><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button><button onclick="pop.close()">Chiudi</button>')
 }
 function more(){
  show('<small>Print Club · Laboratorio</small><h2>Altri giochi</h2><p>Qui trovi i lavori al banco e le sfide di stampa. I guadagni valgono anche per il nuovo capitolo.</p><button class="primary" onclick="pop.close();go()">Banco libero · '+doneCount()+'/28</button>'+(doneCount()||total()?sprintButton()+'<button onclick="editor(0)">Crea una maglietta</button><button onclick="board()">Bacheca</button>':'')+'<button onclick="pop.close()">Chiudi</button>')
@@ -734,7 +746,7 @@ function map(c=Math.min(2,Math.floor(total()/30))){
   let i=c*6+j,locked=i*5>n;
   return '<div class="pcStop '+(i===idx?'pcCurrent':'')+(locked?' pcLocked':'')+'"><div class="pcCustomer">'+(locked?'<i>?</i>':portrait(j))+'<div><small>'+id2(i+1)+' · '+(locked?'Dopo il livello '+(5*i):client(i)[0]+' / '+client(i)[1])+'</small><b>'+(locked?'Prossima tappa':name)+'</b></div></div><div class="pcNodes">'+[0,1,2,3,4].map(k=>{
    let z=i*5+k,s=C.scores[z];
-   return btn((z+1)+'<span>'+(s?stars(s):z===n?'▶':k===4?'◆':'·')+'</span>','open:'+z,(s?(C.gold?.includes(z)?'pDone pGold':'pDone'):z===n?'pCurrent':''),'aria-label="Livello '+(z+1)+' · '+names[codes[z]]+(C.gold?.includes(z)?' oro':'')+(s?' · '+s+' stelle':'')+'" '+(n<z?'disabled':''))
+   return btn((z+1)+'<span>'+(s?stars(s):z===n?'▶':k===4?'◆':'·')+'</span>','open:'+z,(z%10===9?'contractNode ':'')+(s?(C.gold?.includes(z)?'pDone pGold':'pDone'):z===n?'pCurrent':''),'aria-label="Livello '+(z+1)+' · '+(z%10===9?commissions[Math.floor(z/10)][0]:names[codes[z]])+(C.gold?.includes(z)?' oro':'')+(s?' · '+s+' stelle':'')+'" '+(n<z?'disabled':''))
   }).join('')+'</div></div>'
  }).join('');
  let incomplete=group.findIndex(s=>s<3);
@@ -758,19 +770,66 @@ function previewEnd(){
  root.insertAdjacentHTML('beforeend','<div class="pcWin" role="status"><div class="pcTicket"><small>Prova '+(first?'1':'2')+' di 2</small><div class="pcStars">'+stars(score())+'</div><h2>'+name+'</h2><p>'+explanation+'</p>'+btn(first?'Prova lo smalto →':'Torna a Print Club',first?'preview2':'exit','pcMain')+'</div></div>')
  },restful()?150:650)
 }
+// Only a contract's last phase pays. Save progress during every phase.
+function reverseHoop(n){
+ const [w,a,b,holes]=hoops[n],flip=x=>w*w-1-x;
+ return {t:4,hoop:[w,flip(b),flip(a),holes.map(flip)]}
+}
+const commissions=[
+ ['La maglia sbagliata',[]],
+ ['Il grande festival',[{t:0,layers:'omil',title:'Maglia dello staff'}]],
+ ['L’ultimo rotolo',[{t:2,cut:['AABBC','ADBBC','ADDEC','FFDEE','FGGGE']}]],
+ ['Il giro del lago',[reverseHoop(2),{t:5,enamel:'bcaabcbbabbababc',par:4}]],
+ ['I colori del molo',[{t:1,jars:['bbae','ecdf','cbfd','bdae','adae','ccff','','']}]],
+ ['Vedette al vento',[{t:3,piles:['dea','cac','adb','bde','bec']},reverseHoop(4)]],
+ ['L’ultima pista',[{t:2,cut:['AAABBC','ADDBBC','EEDBBC','FEDHHG','FFFGHG','FGGGHH']},{t:0,layers:'bmifBY',rack:'FmbYiBfds',title:'Divisa di prova'}]],
+ ['Le luci del mercato',[{t:5,enamel:'cdecceabcbdacabadaebabdee',par:9},{t:1,jars:['dfdc','aede','ebab','dfba','fabc','ccfe','','']}]],
+ ['La notte delle guide',[reverseHoop(11),{t:2,cut:['AAABCC','ADBBCC','DDDBEE','DFFGEH','FFGGHH','FGGHHH']},{t:5,enamel:'adadcecbebebecdbbbaeaceecabdbcdbbcde',par:11}]]
+];
+function legFor(i,leg){
+ const base=levelInfo(i);if(i%10!==9)return base;
+ const id=Math.floor(i/10),[contract,steps]=commissions[id];
+ if(leg<0||leg>steps.length||!Number.isInteger(leg))leg=0;
+ const sub=steps[leg],out={...base,...sub,contract,leg,parts:steps.length+1,repair:id===0};
+ if(id===1){
+  const first=steps[0].layers;
+  out.rack=[...new Set(base.rack.concat(first))].filter(ch=>first.includes(ch)||base.layers.includes(ch)).join('');
+  if(!sub)out.title='Maglia degli ospiti'
+ }
+ return out
+}
+function setSheet(){sheet=L.t===2?makeSheet(L.cut||sheetLayouts[L.b],!!L.cut||L.b>=2):null}
+function anotherLeg(){
+ const leg=L.leg+1,fees=3-score(),usedHint=!!(R.usedHint||hintPenalty()),assist=!!(R.assist||miaSaved());
+ const following=legFor(L.index,leg);
+ const currentL=L,currentR=R,currentSheet=sheet;
+ L=following;setSheet();
+ const newR={...createRun(),fees,usedHint,assist},newSheet=sheet;
+ L=currentL;R=currentR;sheet=currentSheet;won=true;
+ if(L.index===total()){C.run=newR;save()}
+ const tip=$('pcTip');tip.textContent='✓ '+leg+'/'+L.parts+' · Ora '+names[following.t].toLowerCase();
+ tip.classList.add('phaseDone');sound.hit('ring');
+ postTimer=setTimeout(()=>{
+  if(!active||L!==currentL||!won)return;
+  clearTimers();L=following;sheet=newSheet;R=newR;won=false;
+  render();root.querySelector('.pcWork')?.classList.add('pcUnfold')
+ },restful()?180:1100)
+}
 function next(){if(total()>=size)return map();openLevel(total())}
 function openLevel(i){
  if(!Number.isInteger(i)||i<0||i>total()||i>=size||!showPanel())return;
  clearTimers();won=false;L=levelInfo(i);R=null;
  if(C.picks[L.b]==null)return showBrief();
- sheet=L.t===2?makeSheet(sheetLayouts[L.b],L.b>=2):null;
- R=i===total()&&C.run?.index===i?C.run:createRun();
+ const saved=i===total()&&C.run?.index===i?C.run:null;
+ if(!saved||saved.leg!=null)L=legFor(i,saved?.leg||0);
+ setSheet();R=saved||createRun();
  if(L.t===3&&R.failed&&R.s.bar.length<slots())R.failed=false;
  rememberRun();render();root.querySelector('.pcWork')?.classList.add('pcUnfold')
 }
 function createRun(){
  let initial=[()=>'',()=>(L.jars||sortLayouts[L.b]).slice(),()=>sheet.parts.map(()=>null),()=>({piles:(L.piles||patchLayouts[L.b]).slice(),bar:''}),()=>[spool()[1]],()=>L.enamel||blanks[L.b-6]][L.t]();
- return {index:L.index,s:initial,hist:[],undo:0,help:0,twists:sheet?sheet.parts.map(()=>0):[],par:L.t===1?sortPlan(initial).length:L.t===5?(L.par||floodPar[L.b-6]):0,failed:false}
+ const bad=L.repair?L.rack.split('').find(id=>!L.layers.includes(id)):null;
+ return {index:L.index,leg:L.leg,s:bad?L.layers[0]+bad+L.layers[1]:initial,hist:[],fixed:!!bad,undo:0,help:0,twists:sheet?sheet.parts.map(()=>0):[],par:L.t===1?sortPlan(initial).length:L.t===5?(L.par||floodPar[L.b-6]):0,failed:false}
 }
 function rememberRun(){
  if(L.daily){if(!won){C.dayRun={d:L.daily.d,mode:L.t,layers:L.daily.layers,run:R};save()}return}
@@ -790,18 +849,18 @@ function miaSaved(){return staff(0)&&effort()>regularAllowance()&&score()>1}
 function effort(){return R.undo+(L.t===1||L.t===5?Math.max(0,R.hist.length-R.par):0)}
 function freeClues(){
  if(isPreview)return 1;
- return Number(!L.daily&&favor(L.b-1)==="clue")+Number(staff(0))+Number(has(10)&&L.t===0)+Number(precise([5,8,2,4,4,5][L.t]))+Number(L.b===2&&helped(1))
+ return Stories.clue()+Number(!L.daily&&favor(L.b-1)==="clue")+Number(staff(0))+Number(has(10)&&L.t===0)+Number(precise([5,8,2,4,4,5][L.t]))+Number(L.b===2&&helped(1))
 }
 function hintPenalty(){return Math.max(0,R.help-freeClues())}
 function score(){
- return Math.max(1,3-hintPenalty()-Math.ceil(Math.max(0,effort()-allowance())/2))
+ return Math.max(1,3-(R.fees||0)-hintPenalty()-Math.ceil(Math.max(0,effort()-allowance())/2))
 }
 function commit(s,fx){
  if(won||R.failed)return;
  Cue.learn('game'+L.t);
  R.hist.push(R.s);R.s=s;sel3=-1;note='';highlight=[];sound.hit(fx);buzz(6);
  let ok=L.t===0?s.length===L.layers.length&&matches(s,L.layers):L.t===1?sorted(s):L.t===2?s.every(Boolean):L.t===4?s.at(-1)===spool()[2]:L.t===5?new Set(s).size===1:s.piles.every(p=>!p)&&!s.bar;
- if(ok){note=['Stampa riuscita!','Colori pronti!','Foglio completo!','Terne completate!','Ricamo riuscito!','Smalto uniforme!'][L.t];render();return finish()}
+ if(ok){note=['Stampa riuscita!','Colori pronti!','Foglio completo!','Terne completate!','Ricamo riuscito!','Smalto uniforme!'][L.t];render();handFinish();return finish()}
  if(L.t===0&&s.length===L.layers.length)note='Le stampe sono diverse. Annulla l’ultimo strato.';
  if(L.t===1&&!s.some((x,i)=>x&&s.some((y,j)=>i!==j&&(y||x!==x[0].repeat(x.length))&&pour(s,i,j))))note='Nessun travaso utile. Annulla la mossa.';
  if(L.t===4&&!around(s.at(-1),spool()[0]).some(canStitch))note="Filo bloccato. Torna indietro di un punto.";
@@ -810,21 +869,22 @@ function commit(s,fx){
 }
 function back(){
  if(!R.hist.length||won)return;
+ let peel=L.t===2?R.s.findIndex((p,i)=>p&&!R.hist.at(-1)[i]):-1,removed=peel>=0?liftSticker(peel):null;
  let protectedBefore=miaSaved();
- R.s=R.hist.pop();R.undo++;R.failed=false;sel3=-1;highlight=[];note=!protectedBefore&&miaSaved()?'Mia · Ho salvato una stella!':'';stamp=null;sound.hit('tap');rememberRun();render()
+ R.s=R.hist.pop();R.undo++;R.failed=false;sel3=-1;highlight=[];note=!protectedBefore&&miaSaved()?'Mia · Ho salvato una stella!':'';stamp=null;sound.hit(peel>=0?'peel':'tap');rememberRun();render();showSticker(removed)
 }
 function restart(){
- if(won||!R)return;clearTimers();R=createRun();rememberRun();render()
+ if(won||!R)return;clearTimers();if(L.contract){L=legFor(L.index,0);setSheet()}R=createRun();rememberRun();render()
 }
 function finish(){
- if(won)return;won=true;if(isPreview)return previewEnd();if(L.daily)return dayFinish();let n=L.index,fresh=n===total(),points=score(),reward=0,delivery=0,bonus=0,doubled=false;
+ if(won)return;if(L.leg+1<L.parts)return anotherLeg();won=true;if(isPreview)return previewEnd();if(L.daily)return dayFinish();let n=L.index,fresh=n===total(),points=score(),reward=0,delivery=0,bonus=0,doubled=false;
  let previous=state.cash,crewReport=null;
  let old=C.scores[n]||0;C.scores[n]=Math.max(old,points);
  if(fresh){
-  C.run=null;C.chain=hintPenalty()===0?C.chain+1:0;doubled=C.chain>0&&C.chain%3===0;
+  C.run=null;C.chain=!R.usedHint&&hintPenalty()===0?C.chain+1:0;doubled=C.chain>0&&C.chain%3===0;
   let referral=L.b===4&&helped(3)?10:favor(L.b-1)==="share"?15:0;
-  crewReport=Crew.work(points,true,miaSaved());
-  bonus=crewReport.bonus+gainFor(L.t)+referral;
+  crewReport=Crew.work(points,true,R.assist||miaSaved());
+  bonus=crewReport.bonus+(crewReport.project||0)+gainFor(L.t)+referral;
   reward=(24+4*points+L.b*4)*(doubled?2:1)+bonus;
   if(L.k===4){
    delivery=committed(L.b)?orderFee(L.b,Number(L.bet)):(L.bet?(points===3?90:10):45)+(L.hard?55:L.large?80:0);
@@ -842,11 +902,17 @@ function finish(){
   archive(a,points);
   if(gold){C.gold??=[];if(!C.gold.includes(n))C.gold.push(n);sceneDirty=true}
  }
+ // The same purchase applies to every completed phase, but pays once per level.
+ if(L.contract&&L.leg>0)for(let k=0;k<L.leg;k++){
+  const part=legFor(n,k);
+  if(!part.t)archive({title:part.title,layers:part.layers,tray:part.layers,fabric:'#fff6df',valley:true},points);
+  else for(const i of toolsFor(part.t))archive({title:types[i]+' · '+L.contract,layers:L.layers,tray:L.layers,productType:i,fabric:null,valley:true},points)
+ }
  let products=madeToOrder();
  save();sound.hit('win');buzz(15);
  let bank=root.querySelector('.pcCash');if(bank)bank.textContent=state.cash+' G';
  let memo={n,fresh,points,reward,delivery,doubled,previous,products,bonus,crewReport};
- postTimer=setTimeout(()=>celebrate(memo),restful()?210:[850,740,750,850,710,620][L.t])
+ postTimer=setTimeout(()=>celebrate(memo),restful()?210:[1080,795,980,840,885,815][L.t])
 }
 function restful(){return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
 function celebrate(m){
@@ -862,15 +928,15 @@ function celebrate(m){
  if(last&&m.fresh&&i===2&&helped(2)&&!C.voucher)earned='Ho venduto i ritagli. Ho incluso i 65 G nella consegna.';
  let itemArt=!last&&piece&&L.t!==0?canvasTag('souvenir',420):'';
  let growth=m.fresh?ribbon(true,last,m.previous):'';
- let received=m.fresh&&m.n%10===9?'<small>Un regalo ti aspetta in laboratorio</small>':'';
- const frameIt=last&&m.fresh&&!state.picture&&!state.roomWish&&!Cue.done('hang')&&L.t===0&&Room.printable(L.layers);
+ let received=m.fresh&&m.n%10===9?'<small class="awardLine">Premio in Regali</small>':'';
+ const frameIt=i===0&&last&&m.fresh&&!state.picture&&!state.roomWish&&!Cue.done('hang')&&L.t===0&&Room.printable(L.layers);
  let result='<div class="pcWin" role="status"><div class="pcTicket">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(face(i))+canvasTag('done',420)+Imprint.delivery()+'</div><small>'+client(i)[0]+' · '+client(i)[1]+'</small>':L.t===0?canvasTag('done',420):itemArt)+'<div class="pcStars" aria-label="'+m.points+' stelle">'+[1,2,3].map(n=>'<i class="'+(n<=m.points?'goldStar':'')+'">'+(n<=m.points?'★':'☆')+'</i>').join('')+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':chapterDone?'Capitolo completato!':'Ordine consegnato!'):label)+'</h2>'+
  (last&&m.fresh?'<p>«'+earned+'»</p>':'')+
  '<b>'+sub+'</b>'+(L.t===0&&has(17)&&m.points===3?'<div class="pcGoldNote">'+(gilt()===editions?'Collezione d’oro completa!':'Edizione in oro · '+gilt()+'/'+editions)+'</div>':'')+(piece?'<span class="pcGoods">'+goods.map(a=>types[a.productType]).join(' · ')+' in Creazioni</span>':'')+
- (end&&m.fresh?'<p>90 livelli completati · '+medals()+'/270 ★</p>':'')+Crew.receipt(m.crewReport)+received+growth+
+ (end&&m.fresh?'<p>90 livelli completati · '+medals()+'/270 ★</p>':'')+Crew.receipt(m.crewReport)+received+(last&&m.fresh&&i>0?'<div class="mailRow">'+Post.link(i-1,'inTicket')+(end?Post.link(i,'inTicket'):'<div id="storyPrompt">'+Stories.prompt()+'</div>')+'</div>':'')+growth+
  (frameIt?btn(Cue.roller+'Prova questa stampa sulla parete · Gratis','hang','pcHang pcCue','id="hangOrder"'):last&&m.fresh?Room.goalNote():'')+
  (last||!m.fresh?btn(!m.fresh||end?'Mappa dei livelli':chapterDone?'Parti per '+(i===5?'il Garda':'la neve')+' →':'Continua con '+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn('Tocca per continuare','continue','pcForward'))+'</div></div>';
- root.insertAdjacentHTML('beforeend',result);
+ root.insertAdjacentHTML('beforeend',result);Post.fill(root);
  if(last&&m.fresh&&!frameIt&&canBuy()&&goal()<10&&!Cue.done('machine'))root.querySelector('.pcTicket .pcGrowth')?.classList.add('pcCue');
  if(L.t===0)plot('done',L.layers+(has(17)&&m.points===3?'G':''),true);else if(piece)workPreview('pcsouvenir',piece);
  if(!last&&m.fresh){
@@ -941,10 +1007,13 @@ function status(txt,bad=false){
  note=txt;let el=$('pcTip');if(el){el.textContent=txt;el.classList.toggle('pcWarn',bad)}
 }
 function promptText(){
+ if(L.repair&&R.fixed)return 'Uno dei tre strati è di un altro ordine. Toccalo nella fila numerata per toglierlo.';
+ if(L.contract&&L.t===2&&sel3<0)return 'Usa tutto il foglio, senza scarti. Due tocchi per ruotare il pezzo.';
+ if(L.index===19&&L.contract&&!R.hist.length)return L.leg?'Stessi telai, nuova grafica. Ora stampa per gli ospiti.':'Prima la maglia dello staff, poi quella degli ospiti con gli stessi telai.';
  if(L.t===4)return 'Dal rosso alla stella. Tocca o trascina su ogni foro una volta, senza diagonali.';
  if(L.t===5)return 'Parti dalla stella. Usa i colori qui sotto per unire tutta la spilla.';
  if(L.t===0&&!L.daily&&has(17)&&L.index<total()&&R.s.length!==L.layers.length)return 'Ricrea il campione con tre stelle per la versione in oro.';
- if(L.t===0)return R.s.length===L.layers.length?'Annulla uno strato e confronta le immagini.':'Tocca i telai dal fondo ai dettagli. Copia il campione.';
+ if(L.t===0)return R.s.length===L.layers.length?'Annulla uno strato e confronta le immagini.':L.index<3?'Tocca un telaio o scorri in basso sul colore. Parti dallo sfondo.':'Tocca i telai dal fondo ai dettagli. Copia il campione.';
  if(L.t===1)return sel3<0?'Un colore per barattolo. Tocca prima quello da versare.':'Scegli un barattolo vuoto o con lo stesso colore in cima.';
  if(L.t===2)return sel3<0?'Trascina tutti gli adesivi sul foglio.'+(sheet.rotation?' Due tocchi per ruotarli.':' Oppure tocca un pezzo e poi il foglio.'):'Tocca una casella per posarlo.'+(sheet.rotation?' Ritocca l’adesivo per ruotarlo.':'');
  return 'Forma terne di patch uguali.'+(slots()===8?' La ricamatrice ti dà un ottavo posto.':' Hai solo sette posti sul vassoio.')
@@ -963,9 +1032,9 @@ function flagged(id){return highlight.includes(id)?' pcHinted':''}
 function rackView(){
  let items=[...L.rack].map((id,i)=>{
   let at=R.s.indexOf(id);
-  return btn(canvasTag('ink'+i,200)+'<span>'+inks[id].name+'</span>'+(at<0?'':'<b>'+(at+1)+'</b>'),'ink:'+id,'pcFrame'+('iurowFYJD'.includes(id)?' pcPale':'')+(at>=0?' printed':'')+flagged(id),at>=0||R.s.length===L.layers.length?'disabled':'')
+  return btn(canvasTag('ink'+i,200)+'<span>'+inks[id].name+'</span>'+(at<0?'':'<b>'+(at+1)+'</b>'),'ink:'+id,'pcFrame'+('iurowFYJD'.includes(id)?' pcPale':'')+(at>=0?' printed':'')+flagged(id),R.fixed||at>=0||R.s.length===L.layers.length?'disabled':'')
  }).join('');
- let slots=Array.from(L.layers,(_,i)=>'<span class="'+(R.s[i]?('iurowFYJD'.includes(R.s[i])?'pcFull pcPale':'pcFull'):'')+'">'+(R.s[i]?canvasTag('slot'+i,100):i+1)+'</span>').join('');
+ let slots=Array.from(L.layers,(_,i)=>R.fixed&&R.s[i]?btn(canvasTag('slot'+i,100)+'<b>'+(i+1)+'</b>','strip:'+i,'stripPick'+flagged('strip'+i),'aria-label="Togli strato '+(i+1)+' · '+inks[R.s[i]].name+'"'):'<span class="'+(R.s[i]?('iurowFYJD'.includes(R.s[i])?'pcFull pcPale':'pcFull'):'')+'">'+(R.s[i]?canvasTag('slot'+i,100):i+1)+'</span>').join('');
  return '<div class="pcProof"><div><small>Campione</small><div class="pcSample">'+canvasTag('goal')+'</div></div><div class="pcActual"><small>La tua stampa</small><div class="pcPrintArea">'+canvasTag('proof')+(stamp?'<div class="pcReveal">'+canvasTag('newInk')+'</div><div class="pcPass" style="--pcInk:'+inks[stamp].v+'"></div>':'')+'</div></div></div><div class="pcSlots">'+slots+'</div><div class="pcFrames" style="--cols:'+Math.ceil(L.rack.length/2)+'">'+items+'</div>'
 }
 function jarView(){
@@ -1000,6 +1069,10 @@ function render(){
  let title=L.k===4&&committed(L.b)?(L.large?'Maxi ordine':L.hard?'Difficile':'Consegna')+' · '+orderFee(L.b,Number(L.bet))+' G':L.hard?'Difficile · +55 G':L.large?'Maxi ordine · +80 G':L.k===4?'Consegna':L.t===0?L.title:'Prova '+(L.k+1)+'/5';
  let extra=gainFor(L.t)+(L.b===4&&helped(3)?10:favor(L.b-1)==='share'?15:0);
  if(extra&&L.index===total()&&L.k!==4)title=(gainFor(L.t)?types[toolsFor(L.t)[0]]:'Bottega')+' · +'+extra+' G';
+ if(L.contract){
+  trail='<div class="pcHead specialJob">'+portrait(face(L.b))+'<div><small>Grande commessa · '+client(L.b)[0]+'</small><b>'+L.contract+'</b></div><div class="pcStage"><small>Liv. '+n+'</small><b>'+ (L.leg+1)+' / '+L.parts+'</b></div></div>';
+  title=(L.t?names[L.t]:L.index===19?L.title:'Stampa')+(L.leg===L.parts-1&&committed(L.b)?' · '+orderFee(L.b,Number(L.bet))+' G':'')
+ }
  if(teamDemo){
   title=staff(0)?'Mia · Stella protetta':'Teo · 2/3 perfetti';
   trail='<div class="pcHead">'+Crew.face(staff(0)?0:1)+'<div><small>Prova di squadra</small><b>Stampa con '+people[state.team[0]][0]+'</b></div></div>'
@@ -1012,20 +1085,32 @@ function render(){
   let info=L.daily;title=dayScore(info.d)?'Rigioca':'Sfida di oggi';
   trail='<div class="pcHead">'+portrait(info.who)+'<div><small>'+info.title+'</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>'+DayClub.short(info.d)+'</small></div></div>'
  }
- mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore','aria-label="Punteggio e regole"')+(L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):teamDemo?'<span class="pcDemo">'+(staff(0)?'Prova ad annullare':'3 stelle per +60 G')+'</span>':isPreview?'<span class="pcDemo">La partita resta invariata</span>':ribbon())+'<span class="pcRun">'+(isPreview||teamDemo?'':L.daily?(DayClub.seasonal?stamps(L.daily)+'/7':DayClub.short(L.daily.d)):(L.index<total()?'Riprova':(C.chain%3===2&&hintPenalty()===0?'Paga ×2':'Serie '+(C.chain%3)+'/3')))+'</span></div></div>'+
+ mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore','aria-label="Punteggio e regole"')+(L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):teamDemo?'<span class="pcDemo">'+(staff(0)?'Prova ad annullare':'3 stelle per +60 G')+'</span>':isPreview?'<span class="pcDemo">La partita resta invariata</span>':ribbon())+'<span class="pcRun">'+(isPreview||teamDemo?'':L.daily?(DayClub.seasonal?stamps(L.daily)+'/7':DayClub.short(L.daily.d)):(L.index<total()?'Riprova':(C.chain%3===2&&!R.usedHint&&hintPenalty()===0?'Paga ×2':'Serie '+(C.chain%3)+'/3')))+'</span></div></div>'+
  '<div class="pcAdvice" aria-live="polite" id="pcTip">'+(note||promptText())+'</div>'+
- '<div class="pcActions">'+btn(icon('undo')+'Annulla','back','',''+(!R.hist.length?'disabled':''))+btn(icon('restart')+'Riprova','reset')+btn((staff(0)&&!R.help?Crew.face(0):icon('hint'))+'Indizio'+(R.help<freeClues()?' gratis':score()>1?' −1★':''),'hint','pcYellow')+'</div>'+
- (R.failed?'<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>'+btn('Riprova subito','reset','pcMain')+btn('Annulla la mossa','back','pcPlain')+btn(L.daily?'Sfida di oggi':'Mappa','map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
- if(!R.failed)Cue.suggest(L.t,root,R.hist,sel3,highlight);
+ '<div class="pcActions">'+btn(icon('undo')+'Annulla','back','',''+(!R.hist.length?'disabled':''))+btn(icon('restart')+(L.leg?'Da capo':'Riprova'),'reset')+btn((staff(0)&&!R.help?Crew.face(0):icon('hint'))+'Indizio'+(R.help<freeClues()?' gratis':score()>1?' −1★':''),'hint','pcYellow')+'</div>'+
+ (R.failed?'<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>'+btn(L.leg?'Rifai la commessa':'Riprova subito','reset','pcMain')+btn('Annulla la mossa','back','pcPlain')+btn(L.daily?'Sfida di oggi':'Mappa','map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
+ if(R.fixed)root.querySelector('.pcSlots')?.classList.add('findSpoil');
+ if(!R.failed&&!L.repair)Cue.suggest(L.t,root,R.hist,sel3,highlight);
  if(L.t===0){
   plot('goal',L.layers);plot('proof',stamp?R.s.slice(0,-1):R.s);if(stamp){plot('newInk',stamp);$('pcslot'+(R.s.length-1))?.classList.add('justSet')}
   [...L.rack].forEach((id,i)=>plot('ink'+i,id));[...R.s].forEach((id,i)=>plot('slot'+i,id));
   stamp=null
  }
 }
+function removeSpoil(i){
+ if(!R.fixed||!R.s[i]||L.index!==9)return;
+ if(L.layers.includes(R.s[i])){
+  R.undo++;note='Questo strato serve. Cerca la forma che manca nel campione.';highlight=[];buzz(15);sound.hit('tap')
+ }else{
+  R.fixed=false;R.s=R.s.slice(0,i)+R.s.slice(i+1);R.hist=['',R.s[0]];highlight=[];
+  sound.hit('peel');buzz([7,24,9]);note='Recuperata! Ora completa la stampa.'
+ }
+ rememberRun();render()
+}
 function selectFrame(id){
+ if(R.fixed)return;
  if(!L.rack.includes(id)||R.s.includes(id)||R.s.length>=L.layers.length)return;
- stamp=id;commit(R.s+id,'ink')
+ stamp=manualStroke?null:id;commit(R.s+id,manualStroke?'tap':'ink')
 }
 function jar(i){
  highlight=[];note='';
@@ -1051,12 +1136,12 @@ function selectPiece(i){
  sel3=i;rememberRun();render()
 }
 function place(i,z){
- let s=R.s.slice();s[i]=z;commit(s,'cut');landPiece(i)
+ let s=R.s.slice();s[i]=z;commit(s,'stick');landPiece(i)
 }
 function cell(k){
  let old=R.s.findIndex(p=>p?.cells.includes(k));
  if(old>=0){
-  let a=R.s.slice();a[old]=null;R.undo++;commit(a,'tap');sel3=old;render();return
+  let lifted=liftSticker(old),a=R.s.slice();a[old]=null;R.undo++;commit(a,'peel');sel3=old;render();showSticker(lifted);return
  }
  let i=sel3;if(i<0)return status('Tocca prima uno degli adesivi qui sotto.');
  let choices=[],r=R.twists[i];
@@ -1076,7 +1161,10 @@ function hint(){
  if(R.failed||won)return;
  let undoMsg='Da qui non si chiude. Annulla una mossa e riprova.';
  highlight=[];sel3=-1;R.help++;
- if(L.t===0){
+ if(R.fixed){
+  let x=[...R.s].findIndex(id=>!L.layers.includes(id));
+  note='Togli lo strato '+(x+1)+' · '+inks[R.s[x]].name;highlight=['strip'+x]
+ }else if(L.t===0){
   let i=0;while(i<R.s.length&&R.s[i]===L.layers[i])i++;
   if(i<R.s.length)note='Per la sequenza suggerita torna a '+i+' telai.';
   else{highlight=[L.layers[i]];note='Prossimo telaio · '+inks[L.layers[i]].name}
@@ -1109,14 +1197,15 @@ function rules(){
  'Parti dal filo rosso. Trascina o tocca un foro alla volta, solo in orizzontale o verticale. Devi passarli tutti prima di chiudere sulla stella. Tocca il foro precedente per tornare indietro.',
  'La zona della stella cambia colore e assorbe le caselle dello stesso colore che toccano un suo lato. Unisci tutta la spilla. Il minimo è di '+R.par+' mosse.'
  ][L.t];
- show('<small>'+(L.daily?'Sfida di oggi':isPreview?'Prova libera':'Livello '+(L.index+1))+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p>'+(staff(0)?'<p>Mia · Un indizio gratis e una stella protetta sulle correzioni.</p>':'')+(staff(1)&&!teamDemo?'<p>Teo · +5 G per livello nuovo. Tre stelle in '+(Crew.stats(1).perfect%3)+'/3 nuovi livelli per altri 60 G.</p>':'')+'<p>Per tre stelle hai '+n+' correzioni gratuite.'+(L.t===1?' Ogni travaso oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella.</p><p>'+(L.daily?'La sfida non cambia la serie dei 90 livelli. Puoi riscuotere il premio una volta al giorno.':'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.')+'</p><button class="primary" onclick="pop.close()">Continua</button>')
+ show('<small>'+(L.daily?'Sfida di oggi':isPreview?'Prova libera':'Livello '+(L.index+1))+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p>'+(L.contract?'<p>'+L.contract+' · '+L.parts+' '+(L.parts>1?'prove con stelle condivise. Da capo ricomincia tutta la commessa.':'prova. Tocca lo strato estraneo per toglierlo gratis.')+'</p>':'')+(staff(0)?'<p>Mia · Un indizio gratis e una stella protetta sulle correzioni.</p>':'')+(staff(1)&&!teamDemo?'<p>Teo · +5 G per livello nuovo. Tre stelle in '+(Crew.stats(1).perfect%3)+'/3 nuovi livelli per altri 60 G.</p>':'')+'<p>Per tre stelle hai '+n+' correzioni gratuite.'+(L.t===1?' Ogni travaso oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella.</p><p>'+(L.daily?'La sfida non cambia la serie dei 90 livelli. Puoi riscuotere il premio una volta al giorno.':'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.')+'</p><button class="primary" onclick="pop.close()">Continua</button>')
 }
 function act(action){
+ if(hand)return;
  if(action==='continue'&&won&&L&&R&&L.index===total()-1&&L.k!==4){clearTimers();return next()}
  let [key,idx]=action.split(':'),i=Number(idx);
  if(key==='today')return playDay(i);
  if(key==='daily')return daily();
- if(key==='equipment')return seeTool(i);
+ if(key==='equipment'&&!(won&&L?.leg+1<L?.parts))return seeTool(i);
  if(key==='exit')return exit();
  if(key==='preview2'&&won&&isPreview)return preview(1);
  if(key==='region'&&[0,1,2].includes(i))return map(i);
@@ -1130,6 +1219,7 @@ function act(action){
  if(!L||!R||won||holding)return;
  if(key==='sew'&&L.t===4)sew(i);
  else if(key==='dip'&&L.t===5)tint(idx);
+ else if(key==='strip')removeSpoil(i);
  else if(key==='ink')selectFrame(idx);
  else if(key==='jar')jar(i);
  else if(key==='take')take(i);
@@ -1147,6 +1237,90 @@ root.addEventListener('click',e=>{
  act(button.dataset.act)
 });
 
+// Touch, pointer and button input commit the same moves. Visual layers never enter the save.
+let hand=null,manualStroke=false;
+function releaseHand(){
+ if(hand){hand.target.style.removeProperty('transform');hand.target.style.removeProperty('filter');hand.skin?.remove();hand=null}
+}
+root.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||!active||!R||won||hand||pop.open||R.failed)return;
+ const el=e.target.closest('button[data-act]');if(!el||el.disabled)return;
+ let [type,id]=el.dataset.act.split(':'),target;
+ if(type==='ink'&&L.t===0&&!R.fixed)target=root.querySelector('.pcPrintArea');
+ else if(type==='cell'&&L.t===2){
+  const piece=R.s.findIndex(p=>p?.cells.includes(+id));if(piece<0)return;
+  target=root.querySelector('[data-glue="'+piece+'"]')
+ }else return;
+ if(!target)return;
+ hand={id,type,target,el,y:e.clientY,x:e.clientX,pid:e.pointerId,height:Math.max(58,Math.min(116,target.clientHeight*.65)),p:0};
+ el.setPointerCapture?.(e.pointerId)
+});
+root.addEventListener('pointermove',e=>{
+ const h=hand;if(!h||h.pid!==e.pointerId||won)return;
+ const dy=e.clientY-h.y,dx=e.clientX-h.x,print=h.type==='ink';
+ if(!h.dragging&&Math.hypot(dx,dy)<8)return;
+ h.p=cl((print?dy:Math.hypot(dx,dy))/h.height);
+ if(!h.dragging){
+  h.dragging=true;
+  if(print){
+   h.target.querySelectorAll('.pcPass,.pressLid').forEach(el=>el.remove());
+   plot('proof',R.s);
+   h.target.querySelector('.pcReveal')?.remove();
+   h.skin=document.createElement('div');h.skin.className='pullStroke';
+   h.skin.innerHTML='<canvas width="300" height="300"></canvas><div class="pcPass" style="--pcInk:'+inks[h.id].v+'"></div>';
+   h.target.appendChild(h.skin);h.skin.querySelector('canvas').getContext('2d').drawImage(inks[h.id].a,0,0)
+  }
+  buzz(5);sound.hit(print?'ink':'peel')
+ }
+ if(print){
+  h.skin.style.setProperty('--sweep',h.p*100+'%')
+ }else if(!restful()){
+  h.target.style.transform='perspective(450px) translate('+(dx*.2)+'px,'+dy*.25+'px) rotateX('+h.p*42+'deg) rotate('+h.p*-9+'deg)';
+  h.target.style.filter='drop-shadow(0 '+(h.p*14+1)+'px 5px #5434126b) brightness('+(1+h.p*.14)+')'
+ }
+ if(!h.notch&&h.p>=.45){h.notch=true;buzz(8)}
+});
+root.addEventListener('pointerup',e=>{
+ let h=hand;if(!h||h.pid!==e.pointerId)return;releaseHand();
+ if(!h.dragging||won)return;
+ e.preventDefault();
+ if(h.p<.45){render();return}
+ if(h.type==='ink'){manualStroke=true;selectFrame(h.id);manualStroke=false}
+ else cell(+h.id)
+});
+root.addEventListener('pointercancel',e=>{if(hand?.pid===e.pointerId){releaseHand();if(active&&!won)render()}});
+function handFinish(){
+ const b=root.querySelector(['.pcPrintArea','.pcJars','.pcBoard','.pcBox','.pcCloth','.pcEnamel'][L.t]);
+ if(!b||!b.insertAdjacentHTML)return;
+ if(L.t===0){
+  if(restful())return;
+  b.insertAdjacentHTML('beforeend','<div aria-hidden="true" class="pressLid '+(manualStroke?'byHand':'')+'"><i></i></div>');
+  sound.hit(manualStroke?'hinge':'liftScreen');buzz(manualStroke?[9,90,12]:[5,410,12])
+ }
+ if(L.t===1){sound.hit('cork');if(!restful())root.querySelectorAll('.pcSealed .pcGlass').forEach((el,i)=>moveArt(el,[{transform:'translateY(0)'},{transform:'translateY(-5px)'},{transform:'translateY(0)'}],300,280+i*43))}
+ if(L.t===2){
+  sound.hit('strip');buzz([6,48,8,56,11]);if(restful())return;
+  b.classList.add('vinylDone');
+  b.insertAdjacentHTML('beforeend','<div aria-hidden="true" class="peelSheet"></div>');
+  moveArt(b,[{transform:'none'},{transform:'perspective(600px) rotateX(7deg) rotateZ(-2deg) scale(1.02)'},{transform:'none'}],770,130)
+ }
+ if(L.t===3){sound.hit('pressSnap');if(!restful())moveArt(b,[{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],320,390)}
+ if(L.t===4){
+  sound.hit('snip');buzz([6,185,18]);if(restful())return;
+  const last=b.querySelector('.pcPin.head');if(!last)return;
+  last.insertAdjacentHTML('beforeend','<span class="snip" aria-hidden="true"><svg viewBox="0 0 100 80"><path d="M37 39Q13 1 4 25T7 77" stroke="#ad4021" stroke-width="3" fill="none"/><g class="snipA"><path d="M64 45L3 38Q11 46 63 51" fill="#435457" stroke="#ffd889" stroke-width="2"/><circle cx="76" cy="50" r="13" stroke="#d88a25" stroke-width="7" fill="none"/></g><g class="snipB"><path d="M63 37L3 43Q19 31 64 31Z" fill="#ecf1de" stroke="#4f5b52" stroke-width="2"/><circle cx="76" cy="29" r="13" fill="none" stroke="#eeb43b" stroke-width="7"/></g><circle cx="43" cy="40" r="4" fill="#392f26"/></svg></span>')
+ }
+ if(L.t===5){sound.hit('polish');buzz([8,74,7]);if(!restful())b.classList.add('polished')}
+}
+function liftSticker(index){
+ const el=root.querySelector('[data-glue="'+index+'"]');if(restful()||!el?.cloneNode)return;
+ const layer=el.cloneNode(true);layer.removeAttribute('data-glue');layer.classList.add('liftSticker');return layer
+}
+function showSticker(layer){
+ if(!layer)return;const board=$('pcBoard');board?.appendChild(layer);
+ const a=moveArt(layer,[{transform:'none'},{transform:'perspective(450px) rotateX(33deg) translateY(-14%) rotateZ(-9deg)',opacity:1,filter:'drop-shadow(0 10px 6px #4e391e88)',offset:.52},{transform:'perspective(450px) rotateX(68deg) translateY(-92%) rotate(-12deg)',opacity:0}],440);
+ if(a)a.onfinish=()=>layer.remove();else layer.remove()
+}
 // Touch and mouse move the entire piece. Keep the end point visible above the fingertip.
 root.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||won||L?.t!==2||!R)return;
@@ -1185,5 +1359,5 @@ function finalMedal(){
  let guides=helped(17);
  return '<svg class="tile" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#192d31" stroke="#e8aa37" stroke-width="5"/><circle cx="50" cy="50" r="40" fill="'+(guides?'#ffcd61':'#a4d6da')+'" stroke="#fff1ba" stroke-width="3"/><path fill="#16403d" d="'+(guides?'M14 66L40 31L48 43L60 23L88 66ZM40 70H60V78H40Z':'M50 12L60 39L88 39L66 56L74 82L50 65L26 82L34 56L12 39L40 39Z')+'"/></svg>'
 }
-return {daily,preview,install,toolDescription,nextPerk,gift:i=>i===16?finalMedal():badge([6,3,0,1,2,4,5,7][i-8]).replace('<svg','<svg class="tile"'),next,map,more,guide,active:()=>active,setGarage,total,medals}
+return {daily,preview,install,toolDescription,nextPerk,gift:i=>i===16?finalMedal():badge([6,3,0,1,2,4,5,7][i-8]).replace('<svg','<svg class="tile"'),next,map,more,guide,active:()=>active,setGarage,total,medals,contractTitle:i=>commissions[i][0],postal:b=>levelInfo(5*b+4).layers}
 })();

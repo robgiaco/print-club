@@ -43,17 +43,25 @@ const isHire=i=>i===13||i===14;
 gear[15]=['Ago laser',1300,'Nel filo continuo il laser evita i punti che portano a un vicolo cieco.'];
 gear[16]=['Vasca a doppio bagno',1800,'Due mosse in più per le tre stelle sullo smalto.'];
 gear[17]=['Pressa a foglia d’oro',2750,'Ogni stampa a tre stelle crea un’edizione con alloro dorato. Vale anche nelle rigiocate.'];
+const tour40=typeof location!=='undefined'&&new URLSearchParams(location.search).get('studio')==='1';
 const moveDemo=typeof location!=='undefined'&&new URLSearchParams(location.search).get('trasloco')==='1';
 const keyDemo=!moveDemo&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('chiavi')==='1';
 const teamDemo=keyDemo||!moveDemo&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('squadra')==='1';
 const isPreview=moveDemo||typeof location!=='undefined'&&new URLSearchParams(location.search).get('prova')==='1';
-let state={cash:0,stars:jobs.map(()=>0),owns:[0],claimed:0,last:0,models:{},team:[],opened:[],due:3,keeps:[],poster:0,bonus:0,shield:0,story:null,deck:[],tips:0};if(!isPreview&&!teamDemo)try{let r=JSON.parse(localStorage.printClubStories);if(r?.stars?.length===jobs.length)state=r}catch{}
+let state={cash:0,stars:jobs.map(()=>0),owns:[0],claimed:0,last:0,models:{},team:[],opened:[],due:3,keeps:[],poster:0,bonus:0,shield:0,story:null,deck:[],tips:0};if(!isPreview&&!teamDemo&&!tour40)try{let r=JSON.parse(localStorage.printClubStories);if(r?.stars?.length===jobs.length)state=r}catch{}
 if(moveDemo||teamDemo){
  state.owns=[0,4,1,2];state.models={4:1,1:2,2:1};state.intro=true;
  try{state.sound=JSON.parse(localStorage.printClubStories||'{}').sound}catch{}
 }
 if(teamDemo){state.cash=320;state.valley={scores:[],chain:0,run:null,picks:[0]}}
-const has=i=>state.owns.includes(i),hearts=()=>state.stars.reduce((s,n)=>s+n,0),save=()=>{if(isPreview||teamDemo)return;try{localStorage.printClubStories=JSON.stringify(state)}catch{}};
+if(tour40&&!teamDemo&&!isPreview){
+ const n=Number(new URLSearchParams(location.search).get('ordine'));
+ const done=(n>=10&&n<=90&&n%10===0?n:10)-1;
+ Object.assign(state,{cash:540,owns:[0,4,1,2,3,5],models:{1:1,2:2,3:1,4:2,5:2},emblem:2,team:[0,1],intro:true,labName:'Due chiavi',
+ partners:[{jobs:9,saves:2,coins:0,perfect:0},{jobs:12,saves:0,coins:120,perfect:6}],
+ valley:{scores:Array(done).fill(3),picks:Array.from({length:Math.ceil(done/5)},(_,i)=>i%2),terms:Array(18).fill(1),chain:0,run:null}})
+}
+const has=i=>state.owns.includes(i),hearts=()=>state.stars.reduce((s,n)=>s+n,0),save=()=>{if(isPreview||teamDemo||tour40)return;try{localStorage.printClubStories=JSON.stringify(state)}catch{}};
 let lv=0,j=jobs[0],type=0,seq='',sel='',pct=0,lift=1,studio=true,zoomT=0,rot=-.29,drag=null,mode='print',busy=false,errors=0,aids=0,progress=0,choice=[],painted={},past=[],guide=false,stamp=0,phase=0,frameId=0;
 const art=tex(300),ac=art.getContext('2d',{willReadFrequently:true});
 for(let id in inks)inks[id].mask=inks[id].a.getContext('2d').getImageData(0,0,300,300).data;

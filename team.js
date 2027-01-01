@@ -16,7 +16,8 @@ const Crew=(()=>{
  const lock='<svg class="crewLock" width="13" height="15" viewBox="0 0 16 18" aria-hidden="true"><path d="M4 8V5a4 4 0 018 0v3" stroke="currentColor" stroke-width="2.3" fill="none"/><rect x="1" y="7" width="14" height="10" rx="2" fill="currentColor"/><circle cx="8" cy="12" r="1.6" fill="#fff6e3"/></svg>';
  function button(){
   const el=$('help');
-  if(!capacity()&&!state.team.length)el.innerHTML=lock+' Squadra';
+  if(state.team.some(Stories.ready))el.innerHTML='Squadra <i class="crewDot" aria-hidden="true"></i>';
+  else if(!capacity()&&!state.team.length)el.innerHTML=lock+' Squadra';
   else if(vacancy()&&state.cash>=people[0][2])el.innerHTML='Squadra <i class="crewDot" aria-hidden="true"></i>'
  }
  function hire(i){
@@ -31,7 +32,7 @@ const Crew=(()=>{
   const report={bonus:0,win:false,gift:[],saved:false};
   for(let i of state.team){
    const current=stats(i);state.partners??={};state.partners[i]=current;
-   current.jobs++;
+   current.jobs++;Stories.advance(i,points,level,report);
    if(current.jobs===5)report.gift.push(people[i][0]);
    if(i===0&&saved){current.saves++;report.saved=true}
    if(i===1){
@@ -58,7 +59,7 @@ const Crew=(()=>{
  function card(i,where){
   const [name,role,price]=people[i],mine=staff(i),blocked=!mine&&!canJoin(i),gap=price-state.cash;
   const choose=where==='level'?'Route.install('+(13+i)+',1)':'employ('+i+')';
-  let action=mine?mission(i):blocked?'<div class="crewWait">'+lock+' '+(state.team.length?'Dal terzo laboratorio':'Dal secondo laboratorio')+'</div>':
+  let action=mine?Stories.link(i)+mission(i):blocked?'<div class="crewWait">'+lock+' '+(state.team.length?'Dal terzo laboratorio':'Dal secondo laboratorio')+'</div>':
     '<button class="crewPick" '+(gap>0?'disabled':'onclick="'+choose+'"')+'>'+(gap>0?'Mancano '+gap+' G':'Assumi '+name+' · '+price+' G')+'</button>';
   return '<section class="crewCard crewMember'+i+'">'+
    '<div class="crewIdentity">'+face(i)+'<div><small>'+role+'</small><strong>'+name+'</strong></div>'+
@@ -97,6 +98,8 @@ const Crew=(()=>{
  function receipt(report){
   if(!report)return '';
   let msg=[];
+  if(report.project)msg.push('Progetto di squadra · +'+report.project+' G');
+  if(report.finished)msg.push(report.finished.join(' e ')+' · Stampa pronta in Squadra');
   if(report.saved)msg.push(face(0)+'Mia · ★ salvata');
   if(report.bonus)msg.push(face(1)+(report.win?'Teo · +5 G e +60 G!':'Teo · +5 G · '+(stats(1).perfect%3)+'/3'));
   if(report.gift.length)msg.push('Regalo di '+report.gift.join(' e ')+' in laboratorio');

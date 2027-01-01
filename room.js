@@ -53,7 +53,7 @@ const Cue=(()=>{
 // The same paint routines drive both the catalog samples and the live diorama.
 const Room=(()=>{
  const host=$('roomEditor'),place=t=>['INK','DOCK','ALPINE','CASA','NEON'][t];
- const printable=s=>typeof s==='string'&&s.length>0&&[...s].every(id=>!!inks[id]?.a);
+ const printable=s=>Post.valid(s)||Post.medal(s)||typeof s==='string'&&s.length>0&&[...s].every(id=>!!inks[id]?.a);
  decor.push(['Baita','#774331','#d8a268'],['Riviera','#216462','#95ccba'],['Aurora','#303052','#965774']);
  floors.push(['Larice','#ca814a','#e8ac69'],['Scacchi','#275956','#fae6b6'],['Maiolica','#307a92','#fff2da']);
  const catalog={
@@ -199,7 +199,7 @@ const Room=(()=>{
    if(i>=4)tiles(g,i,90,54,.58);
    else for(let j=0;j<3;j++)for(let k=0;k<5;k++)box(g,k*18,j*18,17,17,0,floors[i][1+(j+k)%2]||['#c8af8f','#eadbc7'][(j+k)%2])
   }else if(!i){box(g,19,7,52,40,2,'#efa41f');txt(g,'0'+(stage()+1),45,35,23,'#19352f')}
-  else{box(g,21,3,48,48,2,'#613a25');box(g,24,6,42,42,1,'#fff4d8');g.drawImage(compose(pictures[i].layers),26,8,38,38)}
+  else{box(g,21,3,48,48,2,'#613a25');box(g,24,6,42,42,1,'#fff4d8');g.drawImage(Post.art(pictures[i].layers),26,8,38,38)}
   g.restore()
  }
  // Purchases and the saved project are separate. A preview never changes the save.
@@ -241,6 +241,9 @@ const Room=(()=>{
   else Cue.mark('hang');
   pictures=[{layers:'',title:'Base'}];
   const add=(layers,title)=>{if(printable(layers)&&!pictures.some(a=>a.layers===layers))pictures.push({layers,title})};
+  for(let i of state.team)add(Stories.print(i),'Progetto di '+people[i][0]);
+  for(let i of state.opened)if(Post.medal('#'+i))add('#'+i,'Commessa '+(i-7)*10);
+  for(let b of Post.all())add(Post.key(b),Post.name(b)+' · '+Post.where(b));
   Crew.prints.forEach((s,i)=>{if(state.opened.includes(17+i))add(s,giftName(17+i))});
   for(let a of state.portfolio||[])add(a.layers,a.title);
   jobs.forEach(([s,l],i)=>{if(state.stars[i])add(l,s)});
@@ -297,8 +300,8 @@ const Room=(()=>{
   $('roomTabs').hidden=n<0||n===5;
   if(framed){
    $('studioPages').innerHTML='';
-   $('roomShelf').innerHTML='<div class="frameSummary"><canvas id="framedPrint" width="180" height="180"></canvas><div><b>La tua stampa in cornice</b><span>Puoi cambiarla gratis quando vuoi.</span></div></div>';
-   $('framedPrint').getContext('2d').drawImage(compose(draft.picture),0,0,180,180);
+   $('roomShelf').innerHTML='<div class="frameSummary"><canvas id="framedPrint" width="180" height="180"></canvas><div><b>'+(Post.valid(draft.picture)?'Cartolina in cornice':Post.medal(draft.picture)?'Commessa in cornice':'La tua stampa in cornice')+'</b><span>Puoi cambiarla gratis quando vuoi.</span></div></div>';
+   $('framedPrint').getContext('2d').drawImage(Post.art(draft.picture),0,0,180,180);
    return update()
   }
   drawStudioPages();
@@ -380,7 +383,7 @@ const Room=(()=>{
    if(state.roomWish&&(state.roomWish.picture||'')===old)state.roomWish.picture=state.picture;
    sceneDirty=true;save();close();sound.hit('buy');buzz(14);
    if(Route.active()){
-    let btn=$('hangOrder');if(btn){btn.textContent='✓ Stampa appesa in laboratorio';btn.disabled=true;btn.classList.remove('pcCue')}
+    let btn=$('hangOrder');if(btn&&!Post.valid(state.picture)){btn.textContent='✓ Stampa appesa in laboratorio';btn.disabled=true;btn.classList.remove('pcCue')}
    }else{home();flash('Stampa appesa in laboratorio')}
    return
   }

@@ -17,7 +17,7 @@ const Moving=(()=>{
    'Dalle finestre vedi tutta la città. Sul tavolo, una collezione intera. E lì, in un angolo, la vecchia pressa usata. Le hai tenuto il posto migliore.',
    'Accendi lo studio','M12 2v10M6.5 5.8a9 9 0 1 0 11 0']
  ];
- let site=0,mode='',phase='',timer=0;
+ let crate=-1,site=0,mode='',phase='',timer=0;
  const pending=()=>state.siteEntry?.site===stage()&&stage()>0&&has(state.siteEntry?.machine);
  const reduce=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const icon=d=>'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
@@ -54,7 +54,7 @@ const Moving=(()=>{
  }
  function open(t,id,source){
   if(host.open||!book[t])return;
-  site=t;mode=source;phase='story';
+  crate=id;site=t;mode=source;phase='story';
   if(pop.open)pop.close();
   const [where,time,title,line,action,path]=book[t];
   const titleBar=source==='demo'?'Anteprima':source==='replay'?'Ricordi':'Nuova sede';
@@ -93,6 +93,7 @@ const Moving=(()=>{
   timer=setTimeout(()=>{
    if(!host.open||phase!=='reveal')return;
    phase='arrived';host.classList.add('settled');sound.hit('win');buzz([14,60,22]);
+   if(mode==='first')Parcel.wrap(host.querySelector('.mvBack'),crate);
    $('mvNext').focus?.({preventScroll:true})
   },reduce()?0:1580)
  }

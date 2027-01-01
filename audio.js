@@ -45,6 +45,32 @@ if(!prefs.fx||!ac||document.hidden)return;
 const t=ac.currentTime;
 let tap=(x,v=1)=>{hiss(foley,x,1200,.08,v*.39);tone(foley,x,231,.12,v*.23,'triangle',84)};
 // Mechanical sounds use the existing effects bus and mute setting.
+if(name==='liftScreen'||name==='hinge'){
+ const x=t+(name==='liftScreen' ? .52 : 0);
+ tap(x,.42);hiss(foley,x+.014,650,.28,.25,1.1,.02,1830);tone(foley,x+.016,114,.25,.055,'triangle',166);tap(x+.29,.38)
+}
+if(name==='peel'||name==='strip'||name==='tear'){
+ const long=name!=='peel',base=t+(name==='strip' ? .17 : 0),qty=long?15:7;
+ for(let j=0;j<qty;j++){
+  const x=base+j*.022+Math.random()*.008;
+  hiss(foley,x,(name==='tear'?580:1550)+j*110,.048,.12+Math.random()*.11,.85,.003,3350)
+ }
+ tap(base+qty*.022,.32)
+}
+if(name==='snip'){
+ const x=t+.23;
+ hiss(foley,x,5100,.11,.34,1.15,.011,2020);tap(x+.06,.57);
+ tone(foley,x+.055,2240,.095,.044,'sine',1800);hiss(foley,x+.17,3720,.05,.09)
+}
+if(name==='stick'||name==='pressSnap'){
+ const x=name==='stick'?t:t+.34;
+ hiss(foley,x+.01,1850,.12,.19,.68,.007,575);tap(x+.11,.68)
+}
+if(name==='cork'||name==='polish'){
+ const x=t+(name==='cork' ? .44 : .12);
+ if(name==='cork')tone(foley,x,184,.16,.12,'triangle',422);
+ else hiss(foley,x,1350,.42,.18,1.2,.07,4800);tap(x+.14,.26)
+}
 if(name==='ring'){
  for(const [at,freq,v] of [[0,2840,.038],[.041,4210,.022],[.093,2080,.026]]){
   hiss(foley,t+at,5400,.036,.13,1.5);

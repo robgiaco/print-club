@@ -132,9 +132,17 @@ function deal(i){let f=state.friends[i];return f&&f.visits===0?cast[i][4+f.choic
 function pending(){return Object.keys(state.friends).map(Number).filter(i=>deal(i))}
 function customerList(){
 if(busy)return;let cards=cast.map((p,i)=>{let f=state.friends[i],d=deal(i),job=state.stars.findIndex((v,k)=>v&&owner(k)===i);
-if(job<0&&state.valley?.picks[i]!=null){let b=state.valley.picks[i+12]!=null?i+12:state.valley.picks[i+6]!=null?i+6:i;return '<button class="client" onclick="Route.map()">'+portrait(i)+'<div><small>'+p[1]+'</small><b>'+p[0]+'</b><div>'+['Dolomiti','Garda','Inverno'][Math.floor(b/6)]+' · '+Math.min(5,Route.total()-5*b)+'/5 livelli</div></div></button>'}
-return '<button class="client" '+(job<0?'disabled':'onclick="invitation('+i+')"')+'>'+portrait(i)+'<div><small>'+p[1]+'</small><b>'+p[0]+'</b><div>'+(job<0?'Ancora da incontrare':d?d[0]+' · '+perks[d[2]]:'Riordina · 75 G'+(f?' · '+f.visits+' '+(f.visits===1?'ritorno':'ritorni'):''))+'</div>'+bondNote(i)+'</div></button>'}).join('');
-show('<small>Rubrica · '+pending().length+' proposte speciali</small><h2>I tuoi clienti</h2>'+cards+'<button onclick="pop.close()">Chiudi</button>')}
+if(job<0){
+ const b=[i+12,i+6,i].find(b=>state.valley?.picks[b]!=null||Route.total()>5*b);
+ if(b===undefined){
+  const spoke=Object.keys(state.replies||{}).some(k=>owner(+k)===i&&state.replies[k]!=null);
+  if(!spoke&&!f)return '';
+  return '<div class="client">'+portrait(i)+'<div><small>'+p[1]+'</small><b>'+p[0]+'</b>Primo incontro al banco</div></div>'
+ }
+ return '<button class="client" onclick="Route.map('+Math.floor(b/6)+')">'+portrait(i)+'<div><small>'+p[1]+'</small><b>'+p[0]+'</b><div>'+['Dolomiti','Garda','Inverno'][Math.floor(b/6)]+' · '+cl(Route.total()-5*b,0,5)+'/5 livelli</div></div></button>'}
+return '<button class="client" onclick="invitation('+i+')">'+portrait(i)+'<div><small>'+p[1]+'</small><b>'+p[0]+'</b><div>'+(d?d[0]+' · '+perks[d[2]]:'Riordina · 75 G'+(f?' · '+f.visits+' '+(f.visits===1?'ritorno':'ritorni'):''))+'</div>'+bondNote(i)+'</div></button>'}).join('');
+const offers=pending().length;
+show('<small>Rubrica'+(offers?' · '+offers+(offers===1?' proposta speciale':' proposte speciali'):'')+'</small><h2>I tuoi clienti</h2>'+(cards||'<p>Qui ritroverai i clienti dopo il primo incontro.</p>')+'<button onclick="pop.close()">Chiudi</button>')}
 function repeatIndex(i){if(i!==undefined&&deal(i)&&state.friends[i].original!=null)return state.friends[i].original;let ids=jobs.map((a,k)=>k).filter(k=>state.stars[k]&&(i===undefined||owner(k)===i));return ids[state.runs%ids.length]}
 function invitation(i){let k=repeatIndex(i),d=deal(i);if(k===undefined)return;show((d?'<small>Qualche giorno dopo · '+d[0]+'</small>'+exchange(i,d[1],'Ripartiamo da '+jobs[k][0]+'?', ['Sì, è quello che hanno scelto.','Sì, è il preferito della squadra.','Sì, stavolta alla scatola ci penso io.','Esatto. È quello che si abbina meglio alla suite.','Sì. È quello che ha fatto colpo.','Quello. Lo riconoscerei anche nella nebbia.'][i]):person(i,cast[i][2]))+callback(i)+'<h2>'+jobs[k][0]+'</h2><p>'+types[jobs[k][3]]+' · '+(d?perks[d[2]]:'Riordino · 75 G')+'</p><button class="primary" onclick="repeatOrder('+i+')">Accetta l’ordine</button><button onclick="customerList()">Altri clienti</button> <button onclick="home()">Torna al laboratorio</button>')}
 function repeatOffer(){if(!doneCount())return '';let i=pending()[0]??owner(repeatIndex()),d=deal(i);return '<button class="client hot" onclick="invitation('+i+')">'+portrait(i)+'<div><small>'+cast[i][1]+'</small><b>'+cast[i][0]+' torna →</b><div>'+(d?perks[d[2]]:'Riordino · 75 G')+'</div>'+bondNote(i)+'</div></button>'}

@@ -28,11 +28,11 @@ const namesOfGifts=['Buono materiali','Lente','Ordine speciale','Abete di Natale
 function giftName(i){return i===16?(state.valley.picks[17]===0?'Oro delle guide':'Stella del sentiero'):namesOfGifts[i]}
 function presentArt(i){if(i>=17)return Crew.art(i-17);if(i>7)return Route.gift(i);return i===7?'<svg class="tile" viewBox="0 0 120 120" aria-label="Targa dorata"><rect width="120" height="120" fill="#fbedd1"/><rect x="8" y="21" width="104" height="80" rx="6" fill="#a57426"/><rect x="10" y="19" width="100" height="78" rx="5" fill="#ffcc57" stroke="#996719"/><path d="M21 57L42 33 55 48 69 29 99 57Z" fill="#185351"/><text x="60" y="82" text-anchor="middle" fill="#44340b" font-size="17" font-weight="bold">28 / 28</text></svg>':artwork([3,4,5,6,2,7,8][i])}
 function prize(){
-if(busy)return;let wait=available(),received=state.opened.slice().reverse();if(!wait.length&&!received.length)return;
-show('<div class="giftHead"><h2>Regali</h2><button onclick="pop.close()">Chiudi</button></div><small>'+received.length+' ricevuti · '+hearts()+' ♥</small>'+
+if(busy)return;let wait=available(),received=state.opened.slice().reverse();if(!wait.length&&!received.length&&!Post.all().length)return;
+show('<div class="giftHead"><h2>Regali</h2><button onclick="pop.close()">Chiudi</button></div><small>'+received.length+' ricevuti · '+hearts()+' ♥</small>'+Post.gallery()+
 (wait.length?'<h3>Da scartare</h3>'+wait.map(i=>'<button class="parcelRow" onclick="claim('+i+')">'+giftIcon+'<span>Da '+gifts[i][0]+'</span><b>Scarta</b></button>').join(''):'')+
-(received.length?'<h3>La tua collezione</h3><div class="collection">'+received.map(i=>'<button onclick="giftDetail('+i+')">'+presentArt(i)+'<b>'+giftName(i)+'</b><span>Da '+gifts[i][0]+'</span></button>').join('')+'</div>':'')+'<p>'+buffs()+'</p>')}
-function giftDetail(i,fresh=false){if(!state.opened.includes(i))return;let [from,title,note,desc]=gifts[i];show('<small>'+title+'</small><div class="keepsake">'+presentArt(i)+'</div><h2>'+giftName(i)+'</h2><b>Da '+from+'</b><p>«'+note+'»</p><div class="bond">'+desc+'</div>'+(i>=17?Crew.frameButton(i-17):fresh?rewardLink():'')+(fresh&&available().length?'<button class="wide" onclick="claim()">Scarta il prossimo</button>':'')+'<button onclick="prize()">Tutti i regali</button> <button onclick="pop.close()">Chiudi</button>')}
+(received.length?'<h3>La tua collezione</h3><div class="collection">'+received.map(i=>'<button onclick="giftDetail('+i+')">'+presentArt(i)+'<b>'+giftName(i)+'</b><span>Da '+gifts[i][0]+'</span></button>').join('')+'</div>':'')+'<p>'+buffs()+'</p>');Post.fill(pop)}
+function giftDetail(i,fresh=false){if(!state.opened.includes(i))return;let [from,title,note,desc]=gifts[i];show('<small>'+title+'</small><div class="keepsake">'+presentArt(i)+'</div><h2>'+giftName(i)+'</h2><b>Da '+from+'</b><p>«'+note+'»</p><div class="bond">'+desc+'</div>'+(i>=17?Crew.frameButton(i-17):Post.medal('#'+i)?'<button class="primary" onclick="pop.close();Room.open(\'#'+i+'\')">Appendi la stampa n° '+(i-7)*10+'</button>':fresh?rewardLink():'')+(fresh&&available().length?'<button class="wide" onclick="claim()">Scarta il prossimo</button>':'')+'<button onclick="prize()">Tutti i regali</button> <button onclick="pop.close()">Chiudi</button>')}
 function claim(i=available()[0]){if(!available().includes(i))return;let [from,title,_,desc,key,n]=gifts[i];sound.hit('gift');state.opened.push(i);if(key==='shield'||key==='bonus')state[key]+=n;else{state.cash+=n;state.keeps.push(key)}if(key==='violet')state.poster=3;save();refresh();giftDetail(i,true)}
 function buffs(){return [state.shield?state.shield+' pass Aiuto disponibili':'',state.bonus?'Prossima novità +'+state.bonus+' G':'',state.tips?'Bonus 3 stelle +'+state.tips+' G':''].filter(Boolean).join(' · ')}
 function home(){pop.close();studio=true;sceneDirty=true;refresh()}
@@ -77,7 +77,7 @@ function receipt(title,desc){
  if(display)sample('finalWork')
 }
 function win(){if(firstPrint()){errors=0;aids=0;if(!state.lessons.includes("print"))state.lessons.push("print")}if(needsReply())return present(true);if(paid)return;sound.hit('win');paid=true;let who=owner(lv),contract=repeat?deal(who):null,perk=contract?.[2],earnedStars=rating();if(repeat){state.runs++;if(state.friends[who])state.friends[who].visits++}let old=state.stars[lv],free=Number(repeat&&bond(who)===0)+Number(perk==="guide")+Number(staff(0))+Number(state.models[type]===1),use=aids>free&&state.shield>0&&!old,score=earnedStars,gain=old?(repeat?(bond(who)===1?20:0)+(perk==='bulk'?100:perk==='guide'?90:perk==='bet'&&score===3?140:75):0):pay()+score*10+state.bonus+(score===3?state.tips:0),love=Math.max(0,score-old);
-state.stars[lv]=Math.max(old,score);if(!old)Crew.work(score,false,staff(0)&&errors>Number(has(12))&&score>1);let extras=rewardSkill(score,!!gain)+(gain&&gate&&exact===gate&&gates.length===gate?20:0);gain+=extras;state.cash+=gain;if(!old){if(state.replies[lv]!=null)state.bonds[who]={kind:state.replies[lv],job:lv};if(use)state.shield--;state.bonus=0;if(score===3)state.tips=0;state.story=!state.friends[who]?10+who:roll(doneCount())}save();sceneDirty=true;refresh();
+state.stars[lv]=Math.max(old,score);let projectPay=!old?Crew.work(score,false,staff(0)&&errors>Number(has(12))&&score>1).project||0:0;let extras=projectPay+rewardSkill(score,!!gain)+(gain&&gate&&exact===gate&&gates.length===gate?20:0);gain+=extras;state.cash+=gain;if(!old){if(state.replies[lv]!=null)state.bonds[who]={kind:state.replies[lv],job:lv};if(use)state.shield--;state.bonus=0;if(score===3)state.tips=0;state.story=!state.friends[who]?10+who:roll(doneCount())}save();sceneDirty=true;refresh();
 let title='★'.repeat(score)+'☆'.repeat(3-score),desc=j[0]+' · '+(gain?'+'+gain+' G':'Già in Creazioni')+(extras?' · bonus '+extras+' G incluso':'')+(love?' · +'+love+' ♥':'')+(use?' · Pass usato':'')+(repeat&&bond(who)===1?' · inclusi 20 G di fiducia':'')+(!old&&staff(1)?' · 25 G da Teo inclusi':'');
 if(state.story>=10){state.delivery=title+' · '+desc;save();return branch()}if(state.story!==null)show(person(who,scripts[lv][3])+'<small>'+desc+'</small><h2>'+title+'</h2>'+pic('won')+'<button class="primary" onclick="branch()">'+events[state.story][0]+' ti scrive →</button>');else receipt(title,desc);
 if(state.story!==null)sample('won');if(navigator.vibrate)navigator.vibrate([22,32,28])}
@@ -186,7 +186,8 @@ function idleLab(){
  }
  setTimeout(idleLab,96)
 }
-function animateShop({g,nx,ny,cube,pot,bar,shadow,pt,gold,dark,paper}){
+function animateShop({walks,g,nx,ny,cube,pot,bar,shadow,pt,gold,dark,paper}){
+ if(walks){
  let x=nx*.5+Math.sin(clock*.51)*nx*.24,y=ny-3,dir=Math.cos(clock*.51)>0?1:-1;
  if(dir<0)x-=5;
  shadow(x-10,y-7,20,10);
@@ -194,6 +195,7 @@ function animateShop({g,nx,ny,cube,pot,bar,shadow,pt,gold,dark,paper}){
  cube(x-8,y-6,6,16,8,7,'#c06439');cube(x+7*dir-5,y-7,11,10,10,9,'#dc7941');
  for(let dx of [-5,2]){cube(x+7*dir+dx,y-6,20,3,3,4,dark);pot(x+7*dir+dx+1,y+4,16,1.3,1,dark)}
  bar(x-7*dir,y-2,9,x-13*dir,y-3,19+3*Math.sin(clock*4),3,dark);
+ }
  for(let id of state.badges){let u=nx-18-14*id;pot(u,10,highShelf(),5,8,[gold,'#75ccc2','#ed7250'][id])}
  function highShelf(){return [113,135,140,151,154][stage()]}
 }
@@ -211,6 +213,7 @@ function arrival(i,before){
 }
 function installed(i){
  const k=8+2*i;
- show('<small>Installazione completata · '+(state.models[i]===1?'Precisione':'Serie')+'</small><h2>'+gear[i][0]+'</h2><div class="duo">'+[k,k+1].map(n=>'<div>'+pic('preview'+n)+jobs[n][0]+'</div>').join('')+'</div><p>'+gear[i][2]+'</p><button class="primary" onclick="studio=false;start('+k+')">Prova subito · '+jobs[k][0]+'</button><button onclick="home()">Guarda il laboratorio</button>');
+ show('<small>Installazione completata · '+(state.models[i]===1?'Precisione':'Serie')+'</small><h2>'+gear[i][0]+'</h2><div class="parcelPlace"><div class="duo">'+[k,k+1].map(n=>'<div>'+pic('preview'+n)+jobs[n][0]+'</div>').join('')+'</div></div><p>'+gear[i][2]+'</p><button class="primary" onclick="studio=false;start('+k+')">Prova subito · '+jobs[k][0]+'</button><button onclick="home()">Guarda il laboratorio</button>');
+ Parcel.wrap(pop.querySelector('.parcelPlace'),i);
  for(let n of [k,k+1]){edge(jobs[n]);sample('preview'+n,jobs[n])}edge(j)
 }
