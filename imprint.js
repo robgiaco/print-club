@@ -2,27 +2,28 @@
 const Imprint=(()=>{
  const ivory='#fff0c8',bronze='#e8a43d',ink='#153637';
  const badges=[
-  ['Vetta','#1c5456',[
+  [tr('Vetta'),'#1c5456',[
    [bronze,'M3 -12 A9 9 0 1 1 21 -12 A9 9 0 1 1 3 -12'],
    [ivory,'M-27 9L-8-16 1-3 6-9 24 11 15 9 7 0 0 9-5 5-9 11-16 4Z'],
    ['#91c3aa','M-25 13L-16 7-11 13-7 9 0 15 8 6 22 15 5 19Z'],
    [bronze,'M-14 19Q0 24 14 19Q3 27-14 19Z']]],
-  ['Onda','#165071',[
+  [tr('Onda'),'#165071',[
    ['#fa8860','M-20-10A10 10 0 1 1 0-10A10 10 0 1 1-20-10'],
    ['#5fc2bd','M-25 6Q-10 10-1-3Q9-19 24-9Q13-10 17 1Q20 9 26 6Q21 19 0 21Q-17 20-25 6Z'],
    [ivory,'M-26 4Q-9 7-1-5Q11-21 25-8Q8-13 12 0Q15 12 27 5Q15 17 7 6Q2-1 7-7Q-4 12-26 4Z'],
    [ivory,'M-17 13Q-8 9 2 14T20 13Q13 21 1 17T-17 13Z']]],
-  ['Volpe','#8d392f',[
+  [tr('Volpe'),'#8d392f',[
    ['#f7aa48','M-23-21L-6-13 6-13 23-21 20-1 25 6 0 23-25 6-20-1Z'],
    [ink,'M-19-15L-11-10-17-7ZM19-15L11-10 17-7Z'],
    [ivory,'M-25 6Q-8-1 0 17Q7-1 25 6L0 23Z'],
    [ink,'M-14 0L-6 2-7 6ZM14 0L6 2 7 6ZM-5 14Q0 12 5 14L0 19Z']]],
-  ['Abete','#24543e',[
+  [tr('Abete'),'#24543e',[
    [bronze,'M12-20L14-15 19-13 14-11 12-6 10-11 5-13 10-15Z'],
    [ivory,'M-6-23L-18-5-12-6-22 6-15 4-25 15-8 12-8 19-3 19-3 12 13 15 3 4 10 6 0-6 6-5Z'],
    ['#9fc89b','M-6-17L-6 9-17 12-9 2-15 3-7-6-12-5Z'],
    [bronze,'M-16 21Q0 14 20 17Q-1 19-16 24Z']]]
  ];
+ badges.push([tr('Aquila'),'#113c31',[[bronze,'M-8 -21 Q11 -22 14 -11 Q15 -8 19 -7 Q24 -5 21 0 L19 -3 L9 0 Q7 1 11 15 L7 11 6 18 2 15 1 23 -6 15 -7 18 -14 10 -13 1 -16 2 -12 -6 -15 -5 -11 -12 -15 -11 -7 -19 Z']]]);
  const clean=i=>Number.isInteger(i)&&badges[i]?i:0;
  const index=()=>clean(state.emblem);
  function enamel(i){
@@ -55,7 +56,7 @@ const Imprint=(()=>{
    '<g class="enamelDrop"><path d="M91 39Q106 35 108 58L105 78H85L82 57Q81 42 91 39Z" fill="#a5532a" stroke="#603419" stroke-width="2"/><path d="M88 61V53Q88 39 99 45" stroke="#ebaa66" stroke-width="2" stroke-dasharray="4 2" fill="none"/><circle cx="95" cy="50" r="4" fill="#552f20"/><path d="M102 32Q102 43 95 50" stroke="#ffdc8a" stroke-width="5" stroke-linecap="round" fill="none"/><g transform="translate(95 98) scale(1.23)">'+enamel(i)+'</g></g></svg>'
  }
  function choices(i,action){
-  return '<div class="myMarks" role="group" aria-label="Simbolo del laboratorio">'+badges.map(([name],n)=>'<button aria-pressed="'+(i===n)+'" aria-label="'+name+'" onclick="'+action+'('+n+')">'+icon(n)+'<span>'+name+'</span></button>').join('')+'</div>'
+  return tr('<div class="myMarks" role="group" aria-label="Simbolo del laboratorio">')+badges.map(([name],n)=>'<button aria-pressed="'+(i===n)+'" aria-label="'+name+'" onclick="'+action+'('+n+')">'+icon(n)+'<span>'+name+'</span></button>').join('')+'</div>'
  }
  let draft=null;
  function choose(i){
@@ -67,12 +68,12 @@ const Imprint=(()=>{
  function cover(){
   draft=index();
   const back=state.intro&&!keyDemo;
-  show('<div class="cover"><div class="brand">PRINT <em>CLUB</em><button data-mute onclick="sound.settings()">Audio</button></div>'+
+  show('<div class="cover"><div class="brand">PRINT <em>CLUB</em><button data-mute onclick="Desk.open()">'+bi('Opzioni','Options')+'</button></div>'+
    '<div class="keyScene" aria-hidden="true"><div id="keyPendant">'+keys(draft,true)+'</div></div>'+
-   '<div class="prologue"><small>'+(keyDemo?'Anteprima · ':'')+'Dolomiti · 05:47</small><h1>La prima alba</h1>'+
-   '<p>Con gli ultimi risparmi hai comprato una pressa usata. Sul banco ci sono due chiavi.</p><p>Una è tua. L’altra è per chi, un giorno, lavorerà con te.</p>'+
-   '<div id="keyOptions"><small>Scegli il simbolo</small>'+choices(draft,'Imprint.choose')+'</div>'+
-   '<button class="primary" onclick="liftDoor()">'+(keyDemo?'Prova il primo giorno in squadra →':back?'Rientra in laboratorio ↑':'Apri il garage ↑')+'</button></div></div>')
+   '<div class="prologue"><small>'+(keyDemo?tr('Anteprima · '):'')+tr('Dolomiti · 05:47</small><h1>La prima alba</h1>')+
+   tr('<p>Con gli ultimi risparmi hai comprato una pressa usata. Sul banco ci sono due chiavi.</p><p>Una è tua. L’altra è per chi, un giorno, lavorerà con te.</p>')+
+   tr('<div id="keyOptions"><small>Scegli il simbolo</small>')+choices(draft,'Imprint.choose')+'</div>'+
+   '<button class="primary" onclick="liftDoor()">'+(keyDemo?tr('Prova il primo giorno in squadra →'):back?tr('Rientra in laboratorio ↑'):tr('Apri il garage ↑'))+'</button></div></div>')
  }
  function commit(){
   if(draft!==null){
@@ -86,7 +87,7 @@ const Imprint=(()=>{
   door.className='rise'
  }
  function delivery(){
-  return '<div class="paperSeal" aria-label="Sigillo · '+badges[index()][0]+'">'+icon(index())+'</div>'
+  return tr('<div class="paperSeal" aria-label="Sigillo · ')+badges[index()][0]+'">'+icon(index())+'</div>'
  }
  return {index,clean,icon,keys,choices,applyLogo,wall,choose,cover,commit,delivery}
 })();

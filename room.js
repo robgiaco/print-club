@@ -20,19 +20,19 @@ const Cue=(()=>{
  function garage(n){
   clear();if(!studio||isPreview||Route.active())return;
   const priority=[
-   ['style',needsStyle(),$('studioStyle')],
+   ['style',needsStyle()&&(n>0||doneCount()||state.visualTips?.replay),$('studioStyle')],
    ['play',!n,$('go')],
-   ['machine',canBuy()&&goal()<10,$('tray').querySelector('.goal'),'Tocca la macchina qui sotto.'],
-   ['gift',available().length&&!state.opened.length,$('joy'),'Apri il regalo in alto.'],
-   ['works',!state.picture&&(state.portfolio?.length||doneCount()),$('undo'),'Appendi una stampa da Creazioni.'],
-   ['crew'+state.team.length,Crew.vacancy()&&canBuy()&&isHire(goal()),$('help'),'Assumi da Squadra.']
+   ['machine',canBuy()&&goal()<10,$('tray').querySelector('.goal'),tr('Tocca la macchina qui sotto.')],
+   ['gift',available().length&&!state.opened.length,$('joy'),tr('Apri il regalo in alto.')],
+   ['works',!state.picture&&(state.portfolio?.length||doneCount()),$('undo'),tr('Appendi una stampa da Creazioni.')],
+   ['crew'+state.team.length,Crew.vacancy()&&canBuy()&&isHire(goal()),$('help'),tr('Assumi da Squadra.')]
   ];
   const spot=priority.find(([k,when,el])=>when&&el&&!done(k));
   if(!spot)return;
   let [key,,el,line]=spot;
   target=key;node=el;
   if(key==='style'){
-   el.insertAdjacentHTML('beforeend','<span id="studioTip">Nome, simbolo<br>e colori <b>gratis</b></span>')
+   el.insertAdjacentHTML('beforeend',tr('<span id="studioTip">Nome, simbolo<br>e colori <b>gratis</b></span>'))
   }
   if(line)Bench.tip(line)
   el.classList.add('pcCue')
@@ -52,17 +52,17 @@ const Cue=(()=>{
 })();
 // The same paint routines drive both the catalog samples and the live diorama.
 const Room=(()=>{
- const host=$('roomEditor'),place=t=>['INK','DOCK','ALPINE','CASA','NEON'][t];
- const printable=s=>Post.valid(s)||Post.medal(s)||typeof s==='string'&&s.length>0&&[...s].every(id=>!!inks[id]?.a);
- decor.push(['Baita','#774331','#d8a268'],['Riviera','#216462','#95ccba'],['Aurora','#303052','#965774']);
- floors.push(['Larice','#ca814a','#e8ac69'],['Scacchi','#275956','#fae6b6'],['Maiolica','#307a92','#fff2da']);
+ const host=$('roomEditor'),place=t=>['INK','DOCK','ALPINE',tr('CASA'),'NEON'][t];
+ const printable=s=>s==='!eagle'||Post.valid(s)||Post.medal(s)||typeof s==='string'&&s.length>0&&[...s].every(id=>!!inks[id]?.a);
+ decor.push([tr('Baita'),'#774331','#d8a268'],['Riviera','#216462','#95ccba'],['Aurora','#303052','#965774']);
+ floors.push([tr('Larice'),'#ca814a','#e8ac69'],[tr('Scacchi'),'#275956','#fae6b6'],[tr('Maiolica'),'#307a92','#fff2da']);
  const catalog={
-  sign:['Insegna',['Base','Legno','Smalto','Neon'],[0,60,160,360],'M3 5H21V18H3ZM7 5V2M17 5V2M7 10H17M9 14H15'],
-  lights:['Luci',['Base','Lucciole','Lanterne','Rame'],[0,90,190,420],'M2 4Q12 11 22 4M5 6V10M12 8V13M19 6V10M3 13a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 13a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
-  corner:['Arredi',['Base','Serra','Relax','Vetrina'],[0,110,240,480],'M5 11V7Q5 4 8 4H16Q19 4 19 7V11M6 15H18V12a2 2 0 1 1 4 0V17Q22 19 20 19H4Q2 19 2 17V12a2 2 0 1 1 4 0ZM5 19V21M19 19V21'],
-  decor:['Pareti',decor.map(v=>v[0]),[0,0,0,0,140,220,340],'M3 3H18V10H3ZM18 6H21V13H11V16M9 16H13V22H9Z'],
-  floor:['Suolo',floors.map(v=>v[0]),[0,0,0,0,130,210,310],'M2 11L12 4L22 11L12 18ZM7 8L17 14M7 14L17 8M2 15L12 22L22 15'],
-  picture:['Stampe',[],[],'M2 4H22V20H2ZM2 17L10 9L17 17M15 15L18 12L22 16M16 8H16.1']
+  sign:[tr('Insegna'),[tr('Base'),tr('Legno'),tr('Smalto'),'Neon'],[0,60,160,360],'M3 5H21V18H3ZM7 5V2M17 5V2M7 10H17M9 14H15'],
+  lights:[tr('Luci'),[tr('Base'),tr('Lucciole'),tr('Lanterne'),tr('Rame')],[0,90,190,420],'M2 4Q12 11 22 4M5 6V10M12 8V13M19 6V10M3 13a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 16a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 13a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
+  corner:[tr('Arredi'),[tr('Base'),tr('Serra'),tr('Relax'),tr('Vetrina')],[0,110,240,480],'M5 11V7Q5 4 8 4H16Q19 4 19 7V11M6 15H18V12a2 2 0 1 1 4 0V17Q22 19 20 19H4Q2 19 2 17V12a2 2 0 1 1 4 0ZM5 19V21M19 19V21'],
+  decor:[tr('Pareti'),decor.map(v=>v[0]),[0,0,0,0,140,220,340],'M3 3H18V10H3ZM18 6H21V13H11V16M9 16H13V22H9Z'],
+  floor:[tr('Suolo'),floors.map(v=>v[0]),[0,0,0,0,130,210,310],'M2 11L12 4L22 11L12 18ZM7 8L17 14M7 14L17 8M2 15L12 22L22 15'],
+  picture:[tr('Stampe'),[],[],'M2 4H22V20H2ZM2 17L10 9L17 17M15 15L18 12L22 16M16 8H16.1']
  };
  const keys=Object.keys(catalog),owned=k=>state.roomOwned?.includes(k);
  function plaque(g,n,s,w,h){
@@ -203,7 +203,7 @@ const Room=(()=>{
   g.restore()
  }
  // Purchases and the saved project are separate. A preview never changes the save.
- let draft,tab=0,compare=false,pictures=[],cursor=0,receipt='',framed=false,held=null;
+ let fromWin=false,draft,tab=0,compare=false,pictures=[],cursor=0,receipt='',framed=false,held=null;
  const normalize=look=>{
   const out={labName:cleanName(look.labName),emblem:Imprint.clean(look.emblem??state.emblem),picture:printable(look.picture)?look.picture:''};
   for(let key of keys.slice(0,-1)){
@@ -220,13 +220,13 @@ const Room=(()=>{
   let plan=wish();
   if(!plan)return '';
   let items=bill(plan),gap=total(plan)-state.cash,k=items[0];
-  let title=items.length===1?catalog[k][1][plan[k]]:'Progetto';
-  return '<span class="roomNote">'+(gap>0?title+' · mancano '+gap+' G':'Progetto pronto · vai in Personalizza')+'</span>'
+  let title=items.length===1?catalog[k][1][plan[k]]:tr('Progetto');
+  return '<span class="roomNote">'+(gap>0?title+tr(' · mancano ')+gap+' G':tr('Progetto pronto · vai in Personalizza'))+'</span>'
  }
  function tag(){
   if(!wish())return '';
   let gap=total(wish())-state.cash;
-  return '<span class="roomGoal">'+(gap>0?'Mancano '+gap+' G':'Progetto pronto ✓')+'</span>'
+  return '<span class="roomGoal">'+(gap>0?tr('Mancano ')+gap+' G':tr('Progetto pronto ✓'))+'</span>'
  }
  function paint(){
   if(!host.open||!draft)return;
@@ -236,24 +236,24 @@ const Room=(()=>{
   diorama(c.getContext('2d'),c.width,c.height,stage(),state.owns.filter(i=>i<10),false,compare?state:draft)
  }
  function open(print=''){
-  held=null;framed=printable(print);
+  held=null;framed=printable(print);fromWin=!framed&&!!Route.active();
   if(!framed){if(pop.open)pop.close();Cue.mark('style')}
   else Cue.mark('hang');
-  pictures=[{layers:'',title:'Base'}];
+  pictures=[{layers:'',title:tr('Base')},{layers:'!eagle',title:tr('Aquila alpina')}];
   const add=(layers,title)=>{if(printable(layers)&&!pictures.some(a=>a.layers===layers))pictures.push({layers,title})};
-  for(let i of state.team)add(Stories.print(i),'Progetto di '+people[i][0]);
-  for(let i of state.opened)if(Post.medal('#'+i))add('#'+i,'Commessa '+(i-7)*10);
+  for(let i of state.team)add(Stories.print(i),tr('Progetto di ')+people[i][0]);
+  for(let i of state.opened)if(Post.medal('#'+i))add('#'+i,tr('Commessa ')+(i-7)*10);
   for(let b of Post.all())add(Post.key(b),Post.name(b)+' · '+Post.where(b));
   Crew.prints.forEach((s,i)=>{if(state.opened.includes(17+i))add(s,giftName(17+i))});
   for(let a of state.portfolio||[])add(a.layers,a.title);
   jobs.forEach(([s,l],i)=>{if(state.stars[i])add(l,s)});
-  add(state.picture,'In mostra');
+  add(state.picture,tr('In mostra'));
   draft=framed?{...normalize(state),picture:print}:wish()||normalize(state);
   if(!pictures.some(p=>p.layers===draft.picture))draft.picture='';
-  compare=false;receipt=wish()?'Progetto salvato':'';
+  compare=false;receipt=wish()?tr('Progetto salvato'):'';
   tab=framed?5:wish()?Math.max(0,keys.findIndex(k=>draft[k]!==normalize(state)[k])):-1;
-  host.innerHTML='<div class="roomTop"><button onclick="Room.close()" aria-label="Chiudi senza applicare">×</button><strong>'+(framed?'La tua stampa':'Il mio laboratorio')+'</strong><b>'+state.cash+' G</b></div>'+
-   '<div class="roomScene"><canvas id="roomView" aria-label="Anteprima del laboratorio"></canvas><div class="roomFloat"><span>'+stages[stage()]+'</span><button id="roomCompare" onclick="Room.toggle()"></button></div></div>'+
+  host.innerHTML=tr('<div class="roomTop"><button onclick="Room.close()" aria-label="Chiudi senza applicare">×</button><strong>')+(framed?tr('La tua stampa'):tr('Il mio laboratorio'))+'</strong><b>'+state.cash+' G</b></div>'+
+   tr('<div class="roomScene"><canvas id="roomView" aria-label="Anteprima del laboratorio"></canvas><div class="roomFloat"><span>')+stages[stage()]+'</span><button id="roomCompare" onclick="Room.toggle()"></button></div></div>'+
    '<div class="roomPanel"><div id="studioPages"></div><div id="roomTabs"></div><div id="roomShelf"></div><div id="roomHint" role="status"></div><div id="roomPay"></div></div>';
   if(!host.open)host.showModal();host.scrollTop=0;select(tab)
  }
@@ -262,11 +262,11 @@ const Room=(()=>{
   if(printable(print))open(print)
  }
  function stylePage(){
-  const rows=[['decor','Pareti'],['floor','Pavimento']];
-  $('roomShelf').innerHTML='<div class="roomName"><label for="roomName">Nome</label><input id="roomName" maxlength="14" placeholder="Dai un nome al laboratorio" autocomplete="off" oninput="Room.rename(this.value)"></div>'+
+  const rows=[['decor',tr('Pareti')],['floor',tr('Pavimento')]];
+  $('roomShelf').innerHTML=tr('<div class="roomName"><label for="roomName">Nome</label><input id="roomName" maxlength="14" placeholder="Dai un nome al laboratorio" autocomplete="off" oninput="Room.rename(this.value)"></div>')+
    rows.map(([k,label],row)=>'<div class="studioRow"><b>'+label+'</b><div class="studioColors'+(!row&&!changed()&&!Cue.done('paint')?' pcCue':'')+'">'+
    catalog[k][1].slice(0,4).map((name,i)=>'<button aria-label="'+label+' · '+name+'" aria-pressed="'+(draft[k]===i)+'" onclick="Room.color('+row+','+i+')"><canvas width="180" height="108" id="sample'+k+i+'"></canvas><span>'+name+'</span></button>').join('')+'</div></div>').join('');
-  $('roomShelf').insertAdjacentHTML('beforeend','<div class="studioRow emblemLine"><b>Simbolo</b>'+Imprint.choices(draft.emblem,'Room.emblem')+'</div>');
+  $('roomShelf').insertAdjacentHTML('beforeend',tr('<div class="studioRow emblemLine"><b>Simbolo</b>')+Imprint.choices(draft.emblem,'Room.emblem')+'</div>');
   $('roomName').value=draft.labName;
   for(let [k] of rows)for(let i=0;i<4;i++)sampleItem($('sample'+k+i).getContext('2d'),k,i);
   update()
@@ -280,7 +280,7 @@ const Room=(()=>{
   draft[row?'floor':'decor']=i;receipt='';Cue.learn('paint');select(-1)
  }
  function drawStudioPages(){
-  const tabs=[[-1,'Gratis',Cue.roller],[tab>=0&&tab<5?tab:0,'Catalogo',2],[5,'Stampe',5]];
+  const tabs=[[-1,tr('Gratis'),Cue.roller],[tab>=0&&tab<5?tab:0,tr('Catalogo'),2],[5,tr('Stampe'),5]];
   $('studioPages').innerHTML=tabs.map(([id,text,art])=>{
    const icon=typeof art==='string'?art:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+catalog[keys[art]][3]+'"/></svg>';
    return '<button aria-pressed="'+(tab===id)+'" onclick="Room.select('+id+')">'+icon+text+'</button>'
@@ -300,7 +300,7 @@ const Room=(()=>{
   $('roomTabs').hidden=n<0||n===5;
   if(framed){
    $('studioPages').innerHTML='';
-   $('roomShelf').innerHTML='<div class="frameSummary"><canvas id="framedPrint" width="180" height="180"></canvas><div><b>'+(Post.valid(draft.picture)?'Cartolina in cornice':Post.medal(draft.picture)?'Commessa in cornice':'La tua stampa in cornice')+'</b><span>Puoi cambiarla gratis quando vuoi.</span></div></div>';
+   $('roomShelf').innerHTML='<div class="frameSummary"><canvas id="framedPrint" width="180" height="180"></canvas><div><b>'+(Post.valid(draft.picture)?tr('Cartolina in cornice'):Post.medal(draft.picture)?tr('Commessa in cornice'):tr('La tua stampa in cornice'))+tr('</b><span>Puoi cambiarla gratis quando vuoi.</span></div></div>');
    $('framedPrint').getContext('2d').drawImage(Post.art(draft.picture),0,0,180,180);
    return update()
   }
@@ -314,12 +314,12 @@ const Room=(()=>{
   }).join('');
   let pages=k==='picture'&&list.length>4,last=k==='picture'?cursor+4:list.length;
   const choices=(k==='decor'||k==='floor')?[chosen<4?chosen:0,4,5,6]:list.map((_,i)=>i).slice(cursor,last);
-  let intro=k==='sign'?'<div class="roomName"><label for="roomName">Nome</label><input id="roomName" maxlength="14" placeholder="'+place(stage())+'" oninput="Room.rename(this.value)" autocomplete="off"></div>':
-    k==='picture'?'<div class="roomPages">'+(pages?'<button onclick="Room.select(5,'+Math.max(0,cursor-4)+')" aria-label="Stampe precedenti" '+(!cursor?'disabled':'')+'>‹</button>':'')+
-    '<span>'+(list.length===1?'Completa un livello per esporre la tua prima stampa.':'Le tue Creazioni · '+(list.length-1)+(pages?' · Pag. '+(1+cursor/4)+'/'+Math.ceil(list.length/4):''))+'</span>'+
-    (pages?'<button onclick="Room.select(5,'+(cursor+4)+')" aria-label="Stampe successive" '+(cursor+4>=list.length?'disabled':'')+'>›</button>':'')+'</div>':'';
+  let intro=k==='sign'?tr('<div class="roomName"><label for="roomName">Nome</label><input id="roomName" maxlength="14" placeholder="')+place(stage())+'" oninput="Room.rename(this.value)" autocomplete="off"></div>':
+    k==='picture'?'<div class="roomPages">'+(pages?'<button onclick="Room.select(5,'+Math.max(0,cursor-4)+tr(')" aria-label="Stampe precedenti" ')+(!cursor?'disabled':'')+'>‹</button>':'')+
+    '<span>'+(list.length===1?tr('Completa un livello per esporre la tua prima stampa.'):tr('Le tue Creazioni · ')+(list.length-1)+(pages?tr(' · Pag. ')+(1+cursor/4)+'/'+Math.ceil(list.length/4):''))+'</span>'+
+    (pages?'<button onclick="Room.select(5,'+(cursor+4)+tr(')" aria-label="Stampe successive" ')+(cursor+4>=list.length?'disabled':'')+'>›</button>':'')+'</div>':'';
   $('roomShelf').innerHTML=intro+'<div class="roomGrid">'+choices.map(i=>{
-   let v=price(k,i),cost=!v?'Gratis':owned(k+i)?'Tuo':v+' G';
+   let v=price(k,i),cost=!v?tr('Gratis'):owned(k+i)?tr('Tuo'):v+' G';
    return '<button aria-pressed="'+(i===chosen)+'" onclick="Room.pick('+i+')"><canvas id="roomTile'+i+'" width="180" height="108"></canvas><span id="roomTitle'+i+'"></span><b>'+cost+'</b></button>'
   }).join('')+'</div>';
   if(k==='sign')$('roomName').value=draft.labName;
@@ -330,24 +330,24 @@ const Room=(()=>{
  }
  function update(){
   let cost=total(draft),gap=cost-state.cash,dirty=changed(),qty=bill(draft).length;
-  $('roomCompare').textContent=compare?'Anteprima':'Vedi prima';
+  $('roomCompare').textContent=compare?tr('Anteprima'):tr('Vedi prima');
   $('roomCompare').disabled=!dirty;
   if(framed){
-   $('roomHint').textContent=compare?'Stai guardando il laboratorio attuale.':dirty?'':'Questa stampa è già appesa.';
-   $('roomPay').innerHTML=compare?'<button class="roomBuy" onclick="Room.toggle()">Rivedi la stampa</button>':'<button onclick="Room.close()">Indietro</button>'+(dirty?'<button class="roomBuy" onclick="Room.apply()">Appendi gratis</button>':'');
+   $('roomHint').textContent=compare?tr('Stai guardando il laboratorio attuale.'):dirty?'':tr('Questa stampa è già appesa.');
+   $('roomPay').innerHTML=compare?tr('<button class="roomBuy" onclick="Room.toggle()">Rivedi la stampa</button>'):tr('<button onclick="Room.close()">Indietro</button>')+(dirty?tr('<button class="roomBuy" onclick="Room.apply()">Appendi gratis</button>'):'');
    return paint()
   }
-  $('roomHint').textContent=compare?'Stai guardando il laboratorio attuale.':(receipt?receipt+' · ':'')+
-   (gap>0?'Servono '+cost+' G. Salva il progetto senza spendere.':
-    cost?qty+(qty===1?' acquisto':' acquisti')+' · Ti resteranno '+(state.cash-cost)+' G':
-    keys[tab]==='picture'&&draft.picture?'In cornice · '+pictures.find(p=>p.layers===draft.picture).title:
-    tab===-1?(dirty?'Ti piace? Applica le modifiche quando vuoi.':'Tocca un colore e guarda il laboratorio cambiare.'):'Gli arredi acquistati ti seguono in ogni sede.');
-  $('roomPay').innerHTML=compare?'<button class="roomBuy" onclick="Room.toggle()">Rivedi il progetto</button>':
-   (cost&&gap<=0&&!wish()?'<button onclick="Room.later()">Salva per dopo</button>':
-    dirty||wish()&&!held?'<button onclick="Room.'+(dirty?'reset':'later')+'()">'+(dirty?'Annulla':'Elimina progetto')+'</button>':'')+
-   (gap>0?'<button class="roomBuy" onclick="Room.later()">Salva progetto · mancano '+gap+' G</button>':
-    dirty?'<button class="roomBuy" onclick="Room.apply()">'+(cost?'Acquista e applica · '+cost+' G':'Applica gratis')+'</button>':
-    '<button class="roomBuy" onclick="Room.close()">Torna al laboratorio</button>');
+  $('roomHint').textContent=compare?tr('Stai guardando il laboratorio attuale.'):(receipt?receipt+' · ':'')+
+   (gap>0?tr('Servono ')+cost+tr(' G. Salva il progetto senza spendere.'):
+    cost?qty+(qty===1?tr(' acquisto'):tr(' acquisti'))+tr(' · Ti resteranno ')+(state.cash-cost)+' G':
+    keys[tab]==='picture'&&draft.picture?tr('In cornice · ')+pictures.find(p=>p.layers===draft.picture).title:
+    tab===-1?(dirty?tr('Ti piace? Applica le modifiche quando vuoi.'):tr('Tocca un colore e guarda il laboratorio cambiare.')):tr('Gli arredi acquistati ti seguono in ogni sede.'));
+  $('roomPay').innerHTML=compare?tr('<button class="roomBuy" onclick="Room.toggle()">Rivedi il progetto</button>'):
+   (cost&&gap<=0&&!wish()?tr('<button onclick="Room.later()">Salva per dopo</button>'):
+    dirty||wish()&&!held?'<button onclick="Room.'+(dirty?'reset':'later')+'()">'+(dirty?tr('Annulla'):tr('Elimina progetto'))+'</button>':'')+
+   (gap>0?tr('<button class="roomBuy" onclick="Room.later()">Salva progetto · mancano ')+gap+' G</button>':
+    dirty?'<button class="roomBuy" onclick="Room.apply()">'+(cost?tr('Acquista e applica · ')+cost+' G':tr('Applica gratis'))+'</button>':
+    '<button class="roomBuy" onclick="Room.close()">'+(fromWin?tr('Torna al risultato'):tr('Torna al laboratorio'))+'</button>');
   if(dirty&&!compare&&!cost&&!Cue.done('applied'))$('roomPay').querySelector('.roomBuy')?.classList.add('pcCue');
   paint()
  }
@@ -360,19 +360,20 @@ const Room=(()=>{
   if(tab===-1)$('roomShelf').querySelector('.pcCue')?.classList.remove('pcCue');
   update()
  }
- function reset(){draft=normalize(state);held=null;receipt=wish()?'Il progetto resta salvato':'';select(tab)}
+ function reset(){draft=normalize(state);held=null;receipt=wish()?tr('Il progetto resta salvato'):'';select(tab)}
  function toggle(){compare=!compare;update()}
  function close(){
   if(!host.open)return;
   host.close();host.innerHTML='';draft=null;
   if(framed){framed=false;return}
+  if(fromWin){fromWin=false;let offer=$('firstStyle44');if(offer&&Cue.done('applied')){offer.textContent=bi('✓ Il garage è tuo','✓ Your garage is ready');offer.classList.remove('pcCue')}return}
   if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('laboratorio'))window.history?.replaceState(null,'',location.pathname);
   home()
  }
  function later(){
   if(!host.open||compare||framed||held)return;
   if(changed())state.roomWish={...draft};else delete state.roomWish;
-  save();close();flash(state.roomWish?'Progetto salvato · Nessuna spesa':'Progetto eliminato')
+  save();close();flash(state.roomWish?tr('Progetto salvato · Nessuna spesa'):tr('Progetto eliminato'))
  }
  function apply(){
   if(!host.open||compare||!changed())return;
@@ -383,8 +384,8 @@ const Room=(()=>{
    if(state.roomWish&&(state.roomWish.picture||'')===old)state.roomWish.picture=state.picture;
    sceneDirty=true;save();close();sound.hit('buy');buzz(14);
    if(Route.active()){
-    let btn=$('hangOrder');if(btn&&!Post.valid(state.picture)){btn.textContent='✓ Stampa appesa in laboratorio';btn.disabled=true;btn.classList.remove('pcCue')}
-   }else{home();flash('Stampa appesa in laboratorio')}
+    let btn=$('hangOrder');if(btn&&!Post.valid(state.picture)){btn.textContent=tr('✓ Stampa appesa in laboratorio');btn.disabled=true;btn.classList.remove('pcCue')}
+   }else{home();flash(tr('Stampa appesa in laboratorio'))}
    return
   }
   let cost=total(draft);
@@ -396,7 +397,7 @@ const Room=(()=>{
    for(let k of Object.keys(before))if(state.roomWish[k]===before[k])state.roomWish[k]=draft[k]
   }else delete state.roomWish;
   Cue.learn('applied');Object.assign(state,draft);Imprint.applyLogo();save();close();sound.hit('buy');buzz(14);
-  flash(cost?'Laboratorio rinnovato · −'+cost+' G':'Laboratorio aggiornato')
+  flash(cost?tr('Laboratorio rinnovato · −')+cost+' G':tr('Laboratorio aggiornato'))
  }
  host.addEventListener('cancel',e=>{e.preventDefault();close()});
  return {open,frame,color,emblem,close,select,toggle,paint,pick,rename,reset,later,apply,tag,goalNote,place,printable,wall,tiles,lamp,plaque,furniture}

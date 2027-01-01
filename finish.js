@@ -1,9 +1,9 @@
 // Shared visual and tactile effects. No reward or game progress is granted here.
 const Finish=(()=>{
- const quiet=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const quiet=()=>!!Vault.quiet();
  const name=()=>cleanName(state.labName)||'Print Club';
  const colors=['#ffbd41','#eca13a','#e86743','#56ae8b','#ffe9ac','#f2c573'];
- const praise=['Stampa perfetta!','Colori perfetti!','Taglio perfetto!','Terne perfette!','Ricamo perfetto!','Smalto perfetto!'];
+ const praise=[tr('Stampa perfetta!'),tr('Colori perfetti!'),tr('Taglio perfetto!'),tr('Terne perfette!'),tr('Ricamo perfetto!'),tr('Smalto perfetto!')];
  function hit(el,fn,ms){
   setTimeout(()=>{if(el?.isConnected&&el.getClientRects?.().length&&!document.hidden)fn()},ms)
  }
@@ -64,10 +64,10 @@ const Finish=(()=>{
  }
  function caption(t,hist,par,count){
   if(t===1||t===5){
-   const moves=hist+(t===1?(hist===1?' travaso':' travasi'):(hist===1?' mossa':' mosse'));
-   return moves+(hist===par?' · Minimo raggiunto':'')
+   const moves=hist+(t===1?(hist===1?tr(' travaso'):tr(' travasi')):(hist===1?tr(' mossa'):tr(' mosse')));
+   return moves+(hist===par?tr(' · Minimo raggiunto'):'')
   }
-  return count+[' telai in registro','',' adesivi incastrati',' terne cucite',' punti di filo',''][t]
+  return count+[tr(' telai in registro'),'',tr(' adesivi incastrati'),tr(' terne cucite'),tr(' punti di filo'),''][t]
  }
  // Shared touch handling for a tear strip and scissors. Using a real button also supports keyboard activation.
  function swipe(el,start,axis='x'){
@@ -108,20 +108,20 @@ const Finish=(()=>{
 const Parcel=(()=>{
  function shell(i,context){
   const n=String(count()).padStart(2,'0'),lab=Finish.name(),k=8+i*2,move=context==='move',local=context==='lab';
-  const lesson=state.models[i]===2?'+15 G per ogni nuovo livello di '+Route.machineActivity(i)+' e +35 G al banco.':Route.nextPerk(i);
-  return '<div class="frBox" role="region" aria-label="Consegna macchinario">'+
-   '<div class="frKicker">Consegna n° '+n+' · '+machineModel(i)+'</div><h2>'+gear[i][0]+'</h2>'+
+  const lesson=state.models[i]===2?tr('+15 G per ogni nuovo livello di ')+Route.machineActivity(i)+tr(' e +35 G al banco.'):Route.nextPerk(i);
+  return tr('<div class="frBox" role="region" aria-label="Consegna macchinario">')+
+   tr('<div class="frKicker">Consegna n° ')+n+' · '+machineModel(i)+'</div><h2>'+gear[i][0]+'</h2>'+
    '<div class="frStage"><div class="frSun"></div><canvas id="frUnit" width="550" height="550" aria-label="'+gear[i][0]+'"></canvas>'+
-    '<button class="frParcel" aria-label="Scarta '+gear[i][0]+'">'+
-     '<span class="frLid frUp"><span class="frAddress"><i>'+Imprint.icon(Imprint.index())+'</i><span>CONSEGNA PER<b>'+lab+'</b></span></span><i class="frCargo">↑ ↑</i></span>'+
+    tr('<button class="frParcel" aria-label="Scarta ')+gear[i][0]+'">'+
+     '<span class="frLid frUp"><span class="frAddress"><i>'+Imprint.icon(Imprint.index())+tr('</i><span>CONSEGNA PER<b>')+lab+'</b></span></span><i class="frCargo">↑ ↑</i></span>'+
      '<span class="frLid frDown"><i>PRINT CLUB</i><b></b></span>'+
-     '<span class="frTape"><i></i><b>STRAPPA</b></span><span class="frTab">››</span>'+
+     tr('<span class="frTape"><i></i><b>STRAPPA</b></span><span class="frTab">››</span>')+
     '</button></div>'+
-   '<div class="frInstruction" aria-live="polite">Scorri sul nastro o tocca il pacco.</div>'+
+   tr('<div class="frInstruction" aria-live="polite">Scorri sul nastro o tocca il pacco.</div>')+
    '<div class="frUnwrapped" hidden><p><b>'+machineModel(i)+'</b> · '+lesson+'</p>'+
-   (local?'<div class="duo">'+[k,k+1].map(n=>'<div>'+pic('preview'+n)+jobs[n][0]+'</div>').join('')+'</div><button class="primary" onclick="studio=false;start('+k+')">Prova subito · '+jobs[k][0]+'</button>':
-    move?'<p class="frRoomNote">Qui non ci stiamo più. Le chiavi della nuova sede sono arrivate insieme alla macchina.</p>':'<p class="frRoomNote">'+Route.toolDescription(i)+'</p>')+
-   '</div><button class="frLeave" type="button">'+(move?'Salta alla nuova sede':local?'Torna al laboratorio':'Continua senza scartare')+'</button></div>'
+   (local?'<div class="duo">'+[k,k+1].map(n=>'<div>'+pic('preview'+n)+jobs[n][0]+'</div>').join('')+'</div><button class="primary" onclick="studio=false;start('+k+tr(')">Prova subito · ')+jobs[k][0]+'</button>':
+    move?tr('<p class="frRoomNote">Qui non ci stiamo più. Le chiavi della nuova sede sono arrivate insieme alla macchina.</p>'):'<p class="frRoomNote">'+Route.toolDescription(i)+'</p>')+
+   '</div><button class="frLeave" type="button">'+(move?tr('Salta alla nuova sede'):local?tr('Torna al laboratorio'):tr('Continua senza scartare'))+'</button></div>'
  }
  function arm(parent,i,context,proceed){
   const box=parent?.querySelector('.frBox');
@@ -139,9 +139,9 @@ const Parcel=(()=>{
    function reveal(){
     if(!box.isConnected||!box.closest('dialog[open]'))return;
     if(context==='move'&&state.siteEntry){state.siteEntry.opened=true;save()}
-    hint.textContent='✓ In funzione · '+gear[i][0];
+    hint.textContent=tr('✓ In funzione · ')+gear[i][0];
     box.querySelector('.frUnwrapped').hidden=false;
-    leave.textContent=context==='move'?'Vai alla nuova sede →':context==='lab'?'Guarda il laboratorio':'Continua l’ordine';
+    leave.textContent=context==='move'?tr('Vai alla nuova sede →'):context==='lab'?tr('Guarda il laboratorio'):tr('Continua l’ordine');
     if(context!=='lab')leave.classList.add('primary');
     if(context==='lab'){
      for(let q=8+2*i;q<=9+2*i;q++){edge(jobs[q]);sample('preview'+q,jobs[q])}edge(j)
@@ -164,8 +164,8 @@ const Parcel=(()=>{
 
 // Keep a small, immutable recipe for the picture instead of a bitmap in localStorage.
 const OpeningPhoto=(()=>{
- const place=['','Porto industriale','Lago alpino','Centro storico','Metropoli'];
- const notes=['','La prima volta che abbiamo sentito l’eco.','Il primo disegno sul tavolo nuovo.','Ci siamo fermati a guardare la nostra vetrina.','La pressa del garage è ancora qui.'];
+ const place=['',tr('Porto industriale'),tr('Lago alpino'),tr('Centro storico'),tr('Metropoli')];
+ const notes=['',tr('La prima volta che abbiamo sentito l’eco.'),tr('Il primo disegno sul tavolo nuovo.'),tr('Ci siamo fermati a guardare la nostra vetrina.'),tr('La pressa del garage è ancora qui.')];
  function snap(t){
   if(t!==stage()||!t||t>4||state.openingShots?.[t])return;
   const {decor,floor,lights,corner,sign,picture,poster,keeps,models,team,owns}=state;
@@ -184,22 +184,22 @@ const OpeningPhoto=(()=>{
   // Fixed grain makes the same print reproducible on every viewing.
   for(let i=0;i<5000;i++){g.fillStyle=i%2?'#311d0c0e':'#ffeba80e';g.fillRect((i*149%997),i*i%1217,1+i%4,2)}
   g.save();g.translate(842,153);g.rotate(.108);box(g,-84,-63,168,122,10,'#112e2de0');
-  txt(g,'SEDE',0,-15,22,'#ffecb9',144);txt(g,'0'+(t+1),0,40,55,'#ffca65',148);g.restore();
+  txt(g,tr('SEDE'),0,-15,22,'#ffecb9',144);txt(g,'0'+(t+1),0,40,55,'#ffca65',148);g.restore();
   g.save();g.translate(112,1089);Imprint.wall(g,shot.emblem,126);g.restore();
-  g.fillStyle='#80502e';g.textAlign='left';g.font='800 24px system-ui';g.fillText('INAUGURAZIONE   /   '+place[t].toUpperCase(),210,1020,735);
+  g.fillStyle='#80502e';g.textAlign='left';g.font='800 24px system-ui';g.fillText(tr('INAUGURAZIONE   /   ')+place[t].toUpperCase(),210,1020,735);
   g.fillStyle='#173f36';g.font='bold 59px Georgia, serif';g.fillText(shot.labName||'Print Club',208,1093,735);
   g.fillStyle='#5e5038';g.font='italic 31px Georgia, serif';g.fillText(notes[t],211,1150,734)
  }
  function button(t,where){
   return '<button class="frRecall" onclick="OpeningPhoto.show('+t+',\''+where+'\')">'+
-   '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg> Foto dell’inaugurazione</button>'
+   tr('<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg> Foto dell’inaugurazione</button>')
  }
  let origin='',objectURL='';
  const album=$('frAlbum');
  function showPhoto(t,source){
   if(!state.openingShots?.[t]||album.open)return;
   origin=source;
-  album.innerHTML='<div class="frPage"><div class="frAlbumHead"><b>Ricordi · '+stages[t]+'</b><button onclick="OpeningPhoto.close()">Chiudi</button></div><canvas id="frPrint" aria-label="Foto del laboratorio il giorno dell’inaugurazione"></canvas><a id="frDownload" download="Print-Club-Sede-0'+(t+1)+'.png">Salva foto ↓</a></div>';
+  album.innerHTML=tr('<div class="frPage"><div class="frAlbumHead"><b>Ricordi · ')+stages[t]+tr('</b><button onclick="OpeningPhoto.close()">Chiudi</button></div><canvas id="frPrint" aria-label="Foto del laboratorio il giorno dell’inaugurazione"></canvas><a id="frDownload" download="Print-Club-Sede-0')+(t+1)+'.png">'+bi('Salva foto ↓','Save photo ↓')+'</a></div>';
   album.showModal();const p=$('frPrint');paint(t,p);
   const link=$('frDownload');
   if(!p.toBlob||!URL.createObjectURL)link.href=p.toDataURL('image/png');
@@ -216,9 +216,9 @@ const OpeningPhoto=(()=>{
  }
  album.addEventListener('cancel',e=>{e.preventDefault();close()});
  function cut(){
-  return '<button id="frRibbon" aria-label="Taglia il nastro" type="button"><i></i><i></i><span class="frScissors">'+
+  return tr('<button id="frRibbon" aria-label="Taglia il nastro" type="button"><i></i><i></i><span class="frScissors">')+
   '<svg viewBox="0 0 88 60" aria-hidden="true"><g><path d="M31 35L83 9Q85 17 74 23L32 44Z" fill="#dde2d8" stroke="#42413e" stroke-width="2"/><circle cx="22" cy="44" r="10" stroke="#ffbf3d" stroke-width="7" fill="none"/></g>'+
-  '<g><path d="M31 17L74 38Q85 44 83 51L30 26Z" fill="#fff5df" stroke="#35342d" stroke-width="2"/><circle cx="22" cy="16" r="10" stroke="#ffbe47" stroke-width="7" fill="none"/></g><circle cx="49" cy="30" r="4" fill="#a46a24"/></svg></span><b>Taglia il nastro →</b></button>'
+  tr('<g><path d="M31 17L74 38Q85 44 83 51L30 26Z" fill="#fff5df" stroke="#35342d" stroke-width="2"/><circle cx="22" cy="16" r="10" stroke="#ffbe47" stroke-width="7" fill="none"/></g><circle cx="49" cy="30" r="4" fill="#a46a24"/></svg></span><b>Taglia il nastro →</b></button>')
  }
  function celebrate(host,t){
   if(Finish.quiet())return;

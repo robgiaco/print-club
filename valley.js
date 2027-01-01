@@ -97,24 +97,24 @@ function fitPlan(sheet,placed,limit=1){
 }
 // Every set starts and ends with a print. The second answer changes the last artwork and fee.
 const chapters=[
- ['Alba al rifugio','Riapriamo il rifugio. Vorrei regalare qualcosa a chi ha liberato il sentiero dalla neve.','Una maglia per le guide','Una serie sulla neve','Le indossiamo domani, alle sei in punto.'],
- ['Il giro del lago','Al giro di domenica c’è chi pedala per la prima volta. Voglio farli sentire della squadra.','La divisa di tutti','Una maglia per il podio','Le consegno alla partenza. Qui si aspetta anche chi va piano.'],
- ['Notti in tenda','Al campeggio hanno spento le luci per vedere le stelle. Ci è piaciuto tanto che lo rifacciamo.','Una serie per gli ospiti','Una stampa al chiaro di luna','Il prossimo raduno lo facciamo sotto le stelle.'],
- ['La terrazza','Venerdì apro la terrazza dello chalet. Ho cinque tavoli e una vista da far girare la testa.','Una linea per lo staff','Una serie per la prima sera','Stasera le mettiamo tutte. Anche il cuoco ne vuole una.'],
- ['La grande commessa','Gli altri negozi hanno visto la mia vetrina. Ora vogliono una collezione per tutta la valle!','Vestiamo la valle','Una collezione numerata','Avevo tenuto una maglia per me. Venduta anche quella.'],
- ['L’ultima cima','Questa volta arriviamo in vetta insieme. A chi ha aperto il sentiero vorrei lasciare un ricordo.','Una stampa per la cordata','L’edizione della vetta','Guarda quanti siamo partiti da quel piccolo garage.']
+ [tr('Alba al rifugio'),tr('Riapriamo il rifugio. Vorrei regalare qualcosa a chi ha liberato il sentiero dalla neve.'),tr('Una maglia per le guide'),tr('Una serie sulla neve'),tr('Le indossiamo domani, alle sei in punto.')],
+ [tr('Il giro del lago'),tr('Al giro di domenica c’è chi pedala per la prima volta. Voglio farli sentire della squadra.'),tr('La divisa di tutti'),tr('Una maglia per il podio'),tr('Le consegno alla partenza. Qui si aspetta anche chi va piano.')],
+ [tr('Notti in tenda'),tr('Al campeggio hanno spento le luci per vedere le stelle. Ci è piaciuto tanto che lo rifacciamo.'),tr('Una serie per gli ospiti'),tr('Una stampa al chiaro di luna'),tr('Il prossimo raduno lo facciamo sotto le stelle.')],
+ [tr('La terrazza'),tr('Venerdì apro la terrazza dello chalet. Ho cinque tavoli e una vista da far girare la testa.'),tr('Una linea per lo staff'),tr('Una serie per la prima sera'),tr('Stasera le mettiamo tutte. Anche il cuoco ne vuole una.')],
+ [tr('La grande commessa'),tr('Gli altri negozi hanno visto la mia vetrina. Ora vogliono una collezione per tutta la valle!'),tr('Vestiamo la valle'),tr('Una collezione numerata'),tr('Avevo tenuto una maglia per me. Venduta anche quella.')],
+ [tr('L’ultima cima'),tr('Questa volta arriviamo in vetta insieme. A chi ha aperto il sentiero vorrei lasciare un ricordo.'),tr('Una stampa per la cordata'),tr('L’edizione della vetta'),tr('Guarda quanti siamo partiti da quel piccolo garage.')]
 ];
 const sortLayouts=[["acbd","dbcb","aacd","adbc","",""],["bdca","dabd","acbc","dcab","",""],["adba","bceb","eccd","dcab","aeed","",""],["eeba","cbcd","dacd","bead","cbae","",""],["ecba","edab","deae","cabc","dcdb","",""],["edbf","cffc","ceda","afaa","ebcd","bedb","",""]];
 const sheetLayouts=[["BCCC","BBAC","BBAA","DDDA"],["EEDDD","ECCAD","BBCAA","BBCAA"],["BAACC","BBACC","BEAAD","EEDDD"],["AACCB","FA#CB","FACCB","FEDDB","EEEDD"],["EEEBGG","FEBBBG","FF#BCC","DFDAAC","DDDAAC"],["DG#HHH","DGGCCC","DGA#CB","DFAACB","FFAEBB","FEEE#B"]];
 const patchLayouts=[["dea","cac","adb","bde","bec"],["dcb","ebd","bad","efe","acf","acf"],["gce","ade","bga","abe","bcf","fdc","fdg"],["ccdfdg","bbaabe","efaeag","gdecea","dfbgdb","bfgcca","egfdcf"],["gedebh","bfdabh","aefchg","decgbg","baeagc","dhedfd","abhchc","ffgfac"],["edagdeba","hhcdbfgh","effcdcce","affgegac","dhbdaghb","gbbfaech"]];
-const names=['Stampa','Inchiostri','Adesivi','Patch'];
+const names=[tr('Stampa'),tr('Inchiostri'),tr('Adesivi'),'Patch'];
 const batches=[
- ['Sole alto','srmf','mdfrps','Creste di luce','omif','bmif','msfoidb'],
- ['Lago vivo','bmlw','mbqwlso','Sulle ruote','odlwc','smlwc','lcdwsobm'],
- ['Fuoco al campo','nupv','pvnudmb','Cielo aperto','numifv','orumfv','nvofiurmp'],
- ['Riva sud','beqht','hbeotqkl','Terrazza','srdlf','nudlp','sulndprfm'],
- ['Corsa a valle','omilc','cmlosdfi','In funivia','brmfg','numfg','gmurfbndp'],
- ['Prima traccia','ormifa','mnafirosp','La vetta','srmifga','numifga','giuframns']
+ [tr('Sole alto'),'srmf','mdfrps',tr('Creste di luce'),'omif','bmif','msfoidb'],
+ [tr('Lago vivo'),'bmlw','mbqwlso',tr('Sulle ruote'),'odlwc','smlwc','lcdwsobm'],
+ [tr('Fuoco al campo'),'nupv','pvnudmb',tr('Cielo aperto'),'numifv','orumfv','nvofiurmp'],
+ [tr('Riva sud'),'beqht','hbeotqkl',tr('Terrazza'),'srdlf','nudlp','sulndprfm'],
+ [tr('Corsa a valle'),'omilc','cmlosdfi',tr('In funivia'),'brmfg','numfg','gmurfbndp'],
+ [tr('Prima traccia'),'ormifa','mnafirosp',tr('La vetta'),'srmifga','numifga','giuframns']
 ];
 
 const sequence=['01230','02130','03120','01320','02310','03210','41520','53410','24350','35140','42510','35420','54210','43510','32540','15420','53420','45130'];
@@ -123,31 +123,31 @@ const id2=(n)=>String(n).padStart(2,'0');
 // The quoted consequence always uses the same numbers as settlement.
 // Previously accepted offers keep their original art and payout.
 const briefs=[
- ['Alba al rifugio','I volontari hanno riaperto il sentiero. Ho abbastanza budget per le loro maglie oppure per una serie da vendere al rifugio.',
- ['Vestiamo i volontari',35,'Lia ti concede una correzione in più per livello.','Le guide sono già sul sentiero con le tue maglie. Ho parlato di te a Lia.'],
- ['Finanziamo il rifugio',80,'Un telaio in più nella stampa finale.','Le prime vendite ci pagano le assi per la terrazza.']],
- ['Il giro del lago','Per le nuove iscritte la divisa costa troppo. Posso usare il contributo dello sponsor per loro o per il premio della gara.',
- ['Divise per tutte',30,'Bruno ti dà un indizio gratis per livello.','Questa volta partiamo tutte con la stessa maglia. Anche la figlia di Bruno.'],
- ['Premio per il podio',85,'Un telaio in più nella stampa finale.','La vincitrice ha appena regalato la maglia alla sua allenatrice.']],
- ['Notti in tenda','Il corriere ha schiacciato le scatole. Le maglie sono perfette. Facciamo pacchi di recupero o stampiamo nuove confezioni per il negozio?',
- ['Riutilizziamo le scatole',30,'Recuperi 65 G di materiali per una macchina.','Ho salvato tutto il cartone. Il fornitore ti scala 65 G dalla prossima macchina.'],
- ['Confezioni da regalo',80,'Un telaio in più nella stampa finale.','Gli ospiti hanno preso anche le ultime due confezioni.']],
- ['La terrazza','Per riaprire lo chalet posso affidarti tutto il lavoro o dividere la tiratura con la bottega che ha perso il suo banco.',
- ['Dividiamo il lavoro',35,'La bottega ti manda 10 G per ciascuno dei prossimi 5 livelli.','Hanno rimesso in moto il banco. Ti girano parte dei prossimi incassi.'],
- ['Una serie tutta nostra',90,'Un telaio in più nella stampa finale.','La terrazza è piena. Le tue maglie si riconoscono da fondo valle.']],
- ['La grande commessa','La grafica è di una giovane illustratrice. Vuole scegliere fra una quota sulle vendite e un compenso fisso più alto.',
- ['Una quota su ogni capo',35,'Nina ti offre una correzione extra per livello.','Ora ogni maglia porta la sua firma. Nina vuole conoscervi entrambe.'],
- ['Compriamo la licenza',90,'Un telaio in più nella stampa finale.','Con il primo compenso ha comprato una tavoletta da disegno.']],
- ['L’ultima cima','Il club festeggia la centesima salita. Destiniamo la serie alla squadra di soccorso o la mettiamo in vendita per finanziare la prossima spedizione?',
- ['Vestiamo il soccorso',40,'La bandiera del club resta sul tuo laboratorio.','Al tuo laboratorio lasciamo la nostra bandiera. Da oggi sei dei nostri.'],
- ['Finanziamo la spedizione',110,'Un telaio in più nella stampa finale.','Con questa tiratura abbiamo pagato il viaggio. Alla prossima cima!']]
+ [tr('Alba al rifugio'),tr('I volontari hanno riaperto il sentiero. Ho abbastanza budget per le loro maglie oppure per una serie da vendere al rifugio.'),
+ [tr('Vestiamo i volontari'),35,tr('Lia ti concede una correzione in più per livello.'),tr('Le guide sono già sul sentiero con le tue maglie. Ho parlato di te a Lia.')],
+ [tr('Finanziamo il rifugio'),80,tr('Un telaio in più nella stampa finale.'),tr('Le prime vendite ci pagano le assi per la terrazza.')]],
+ [tr('Il giro del lago'),tr('Per le nuove iscritte la divisa costa troppo. Posso usare il contributo dello sponsor per loro o per il premio della gara.'),
+ [tr('Divise per tutte'),30,tr('Bruno ti dà un indizio gratis per livello.'),tr('Questa volta partiamo tutte con la stessa maglia. Anche la figlia di Bruno.')],
+ [tr('Premio per il podio'),85,tr('Un telaio in più nella stampa finale.'),tr('La vincitrice ha appena regalato la maglia alla sua allenatrice.')]],
+ [tr('Notti in tenda'),tr('Il corriere ha schiacciato le scatole. Le maglie sono perfette. Facciamo pacchi di recupero o stampiamo nuove confezioni per il negozio?'),
+ [tr('Riutilizziamo le scatole'),30,tr('Recuperi 65 G di materiali per una macchina.'),tr('Ho salvato tutto il cartone. Il fornitore ti scala 65 G dalla prossima macchina.')],
+ [tr('Confezioni da regalo'),80,tr('Un telaio in più nella stampa finale.'),tr('Gli ospiti hanno preso anche le ultime due confezioni.')]],
+ [tr('La terrazza'),tr('Per riaprire lo chalet posso affidarti tutto il lavoro o dividere la tiratura con la bottega che ha perso il suo banco.'),
+ [tr('Dividiamo il lavoro'),35,tr('La bottega ti manda 10 G per ciascuno dei prossimi 5 livelli.'),tr('Hanno rimesso in moto il banco. Ti girano parte dei prossimi incassi.')],
+ [tr('Una serie tutta nostra'),90,tr('Un telaio in più nella stampa finale.'),tr('La terrazza è piena. Le tue maglie si riconoscono da fondo valle.')]],
+ [tr('La grande commessa'),tr('La grafica è di una giovane illustratrice. Vuole scegliere fra una quota sulle vendite e un compenso fisso più alto.'),
+ [tr('Una quota su ogni capo'),35,tr('Nina ti offre una correzione extra per livello.'),tr('Ora ogni maglia porta la sua firma. Nina vuole conoscervi entrambe.')],
+ [tr('Compriamo la licenza'),90,tr('Un telaio in più nella stampa finale.'),tr('Con il primo compenso ha comprato una tavoletta da disegno.')]],
+ [tr('L’ultima cima'),tr('Il club festeggia la centesima salita. Destiniamo la serie alla squadra di soccorso o la mettiamo in vendita per finanziare la prossima spedizione?'),
+ [tr('Vestiamo il soccorso'),40,tr('La bandiera del club resta sul tuo laboratorio.'),tr('Al tuo laboratorio lasciamo la nostra bandiera. Da oggi sei dei nostri.')],
+ [tr('Finanziamo la spedizione'),110,tr('Un telaio in più nella stampa finale.'),tr('Con questa tiratura abbiamo pagato il viaggio. Alla prossima cima!')]]
 ];
 const debtNotes=[
- '«Ho visto le maglie delle guide. Avrai una correzione extra in ogni livello del mio ordine.»',
- '«Grazie per la divisa di mia figlia. Ti do un indizio gratuito in ogni livello.»',
+ tr('«Ho visto le maglie delle guide. Avrai una correzione extra in ogni livello del mio ordine.»'),
+ tr('«Grazie per la divisa di mia figlia. Ti do un indizio gratuito in ogni livello.»'),
  '',
- '«La bottega di Marta ti riconosce 10 G in più a livello per questo ordine.»',
- '«L’illustratrice ci segue in vetta. Hai una correzione extra per ogni livello.»'
+ tr('«La bottega di Marta ti riconosce 10 G in più a livello per questo ordine.»'),
+ tr('«L’illustratrice ci segue in vetta. Hai una correzione extra per ogni livello.»')
 ];
 const committed=b=>C.terms?.[b]===1;
 const helped=b=>committed(b)&&C.picks[b]===0;
@@ -159,54 +159,54 @@ function artworkFor(b,q){
 function orderFee(b,q){return briefs[b][2+q][1]+(b===2||b===5?55:b===4?80:0)}
 
 // A returning customer brings back one detail from the last collection.
-const regions=['La via delle cime','Vento sul Garda','La prima neve'],areas=['Dolomiti','Garda','Inverno'];
+const regions=[tr('La via delle cime'),tr('Vento sul Garda'),tr('La prima neve')],areas=[tr('Dolomiti'),'Garda',tr('Inverno')];
 const seasons=[
- ['Il primo traghetto','Al molo restano scampoli da tendalino. Li recuperiamo per la scuola di vela o stampiamo la nuova linea del battello?',
- 'vele','I ragazzi hanno cucito le sacche. Lia ti manda un modello di prova.','A bordo sono finite prima di mollare gli ormeggi!',
- 'Scampoli per la scuola','Linea del traghetto','clue','Le guide portano ancora le tue maglie.','La terrazza del rifugio è finita!','omlVy','bmlwVya'],
- ['Una riva per tutti','La ciclabile arriva al lago. Destiniamo i fondi alle bici adattate oppure alla maglia ufficiale della gara?',
- 'pedali','Oggi ha pedalato anche mio fratello. Bruno vi aspetta in campeggio.','Il vincitore ha chiesto la firma di tutta la squadra.',
- 'Bici per tutti','Maglia da gara','undo','Le nuove iscritte sono ancora in squadra.','La vincitrice ora allena le più piccole.','sqwcY','odlwcYa'],
- ['Le luci del porto','Una notte senza luci per le lucciole. Facciamo segnapassi con gli scarti o vendiamo spille per finanziare il parco?',
- 'lucciole','La prima lucciola si è posata sul tuo segnapasso. Dividiamo il risparmio.','Abbiamo pagato un mese di lavoro al guardiaparco.',
- 'Riusiamo gli scarti','Spille per il parco','reuse','Ho conservato le vecchie scatole.','Le confezioni di Natale sono andate a ruba.','nuqHF','bdqlHFa'],
- ['Il molo di legno','Il nostro pontile ha perso due assi. Stampiamo un piccolo lotto per chi lo ripara o apriamo una raccolta fondi con la linea estiva?',
- 'molo','I falegnami sono già sul molo. Ti hanno lasciato un campione per Leo.','Con le vendite abbiamo rifatto tutto il parapetto.',
- 'Un grazie agli artigiani','Raccolta estiva','clue','La bottega ha riaperto.','Mi chiedono ancora quella serie numerata.','belwVY','orqlwVYa'],
- ['L’ultima barca','Una piccola veleria vuole lavorare con noi. Affidiamo a loro metà serie o teniamo tutta la tiratura?',
- 'randa','La veleria condivide gli incassi del prossimo ordine.','Abbiamo steso le maglie come vele da una sponda all’altra!',
- 'Dividiamo il lotto','Tutta la tiratura','share','L’illustratrice ha ricevuto la sua prima quota.','L’illustratrice ha disegnato il nuovo logo.','ndlwVy','sumlwVya'],
- ['La traversata','Con il vento di oggi ci servono vedette a terra. Vestiamo i volontari o vendiamo la serie per comprare una radio?',
- 'traversata','Ci hanno riconosciuti da lontano! Ada ha preparato qualche prova in più.','La prima chiamata è partita alle sei. Tutti al sicuro.',
- 'Maglie alle vedette','Radio di bordo','undo','I soccorritori ti salutano.','Siamo tornati dalla spedizione.','nuldHF','bmdlwHFa'],
- ['Il primo gelo','Il rifugio ospita chi ha perso il treno. Facciamo toppe con i ritagli per le loro coperte o vendiamo felpe per pagare la legna?',
- 'gelo','Coperte pronte. Il tessuto avanzato è tuo.','Il camino resterà acceso un’altra settimana.',
- 'Toppe per le coperte','Felpe per la legna','reuse','La scuola di vela ci ha prestato le coperte.','Il capitano ti ha consigliato a tutti.','bmifBY','numifBYa'],
- ['Pista aperta','La prima gara sulla neve è anche per chi non ha la bici. Facciamo pettorali da prestare oppure una serie da vendere per pagare i noleggi?',
- 'pista','La prima a tagliare il traguardo usava una bici prestata. Bruno ti darà una mano.','Questa volta i noleggi li abbiamo pagati noi.',
- 'Pettorali in prestito','Copriamo i noleggi','clue','Le bici adattate sono tornate in pista.','Sono tornati i ragazzi della gara.','smifcY','ormifcYa'],
- ['La notte più lunga','Nevica sul campeggio. Stampiamo segnavia per chi torna a piedi o maglie da vendere per una navetta?',
- 'lanterne','Sono tornati tutti. Marta ti tiene un posto al caldo e del tempo per le prove.','La navetta ha fatto il quarto giro. Non ci speravo.',
- 'Segnavia a piedi','Paghiamo la navetta','undo','I segnapassi estivi sono sotto la neve.','Il guardiaparco è rimasto con noi.','numiBY','numifBYa'],
- ['Un tavolo in più','Il mercatino ci ha dato uno spazio doppio. Ne cediamo metà a una giovane sarta o teniamo il banco per la collezione dello chalet?',
- 'mercato','La sarta ha fatto il tutto esaurito. Vi dividete i prossimi incassi.','Le nostre felpe hanno riempito la piazza.',
- 'Spazio alla sarta','Banco dello chalet','share','I falegnami del molo hanno montato il banco.','Abbiamo usato il legno del vecchio pontile.','omifBF','srmifBFa'],
- ['Il disegno ritrovato','Ho ritrovato un disegno di mia nonna. Lo regaliamo alla scuola o facciamo una tiratura numerata per il museo?',
- 'archivio','Gli alunni hanno ricalcato ogni tratto. Nina ti manda le loro prove.','Il museo lo ha appeso accanto alla prima stampa.',
- 'Una copia per scuola','Edizione del museo','clue','La veleria ci ha portato i vecchi bozzetti.','Ho conservato una vela della tua serie.','numigF','bdmifgFa'],
- ['La fiaccolata','Per il gran finale abbiamo una sola tiratura. Regaliamo le maglie alle guide o le vendiamo per mantenere il sentiero?',
- 'fiaccole','Le guide hanno inciso i vostri nomi sul distintivo. È oro di montagna.','Con la tua serie il sentiero resterà aperto. Questa stella è per te.',
- 'Un dono alle guide','Adotta il sentiero','medal','Ho portato qui le vedette del lago.','Ho con me la radio del lago.','numifBY','numigBFa']
+ [tr('Il primo traghetto'),tr('Al molo restano scampoli da tendalino. Li recuperiamo per la scuola di vela o stampiamo la nuova linea del battello?'),
+ 'vele',tr('I ragazzi hanno cucito le sacche. Lia ti manda un modello di prova.'),tr('A bordo sono finite prima di mollare gli ormeggi!'),
+ tr('Scampoli per la scuola'),tr('Linea del traghetto'),'clue',tr('Le guide portano ancora le tue maglie.'),tr('La terrazza del rifugio è finita!'),'omlVy','bmlwVya'],
+ [tr('Una riva per tutti'),tr('La ciclabile arriva al lago. Destiniamo i fondi alle bici adattate oppure alla maglia ufficiale della gara?'),
+ 'pedali',tr('Oggi ha pedalato anche mio fratello. Bruno vi aspetta in campeggio.'),tr('Il vincitore ha chiesto la firma di tutta la squadra.'),
+ tr('Bici per tutti'),tr('Maglia da gara'),'undo',tr('Le nuove iscritte sono ancora in squadra.'),tr('La vincitrice ora allena le più piccole.'),'sqwcY','odlwcYa'],
+ [tr('Le luci del porto'),tr('Una notte senza luci per le lucciole. Facciamo segnapassi con gli scarti o vendiamo spille per finanziare il parco?'),
+ 'lucciole',tr('La prima lucciola si è posata sul tuo segnapasso. Dividiamo il risparmio.'),tr('Abbiamo pagato un mese di lavoro al guardiaparco.'),
+ tr('Riusiamo gli scarti'),tr('Spille per il parco'),'reuse',tr('Ho conservato le vecchie scatole.'),tr('Le confezioni di Natale sono andate a ruba.'),'nuqHF','bdqlHFa'],
+ [tr('Il molo di legno'),tr('Il nostro pontile ha perso due assi. Stampiamo un piccolo lotto per chi lo ripara o apriamo una raccolta fondi con la linea estiva?'),
+ 'molo',tr('I falegnami sono già sul molo. Ti hanno lasciato un campione per Leo.'),tr('Con le vendite abbiamo rifatto tutto il parapetto.'),
+ tr('Un grazie agli artigiani'),tr('Raccolta estiva'),'clue',tr('La bottega ha riaperto.'),tr('Mi chiedono ancora quella serie numerata.'),'belwVY','orqlwVYa'],
+ [tr('L’ultima barca'),tr('Una piccola veleria vuole lavorare con noi. Affidiamo a loro metà serie o teniamo tutta la tiratura?'),
+ 'randa',tr('La veleria condivide gli incassi del prossimo ordine.'),tr('Abbiamo steso le maglie come vele da una sponda all’altra!'),
+ tr('Dividiamo il lotto'),tr('Tutta la tiratura'),'share',tr('L’illustratrice ha ricevuto la sua prima quota.'),tr('L’illustratrice ha disegnato il nuovo logo.'),'ndlwVy','sumlwVya'],
+ [tr('La traversata'),tr('Con il vento di oggi ci servono vedette a terra. Vestiamo i volontari o vendiamo la serie per comprare una radio?'),
+ 'traversata',tr('Ci hanno riconosciuti da lontano! Ada ha preparato qualche prova in più.'),tr('La prima chiamata è partita alle sei. Tutti al sicuro.'),
+ tr('Maglie alle vedette'),tr('Radio di bordo'),'undo',tr('I soccorritori ti salutano.'),tr('Siamo tornati dalla spedizione.'),'nuldHF','bmdlwHFa'],
+ [tr('Il primo gelo'),tr('Il rifugio ospita chi ha perso il treno. Facciamo toppe con i ritagli per le loro coperte o vendiamo felpe per pagare la legna?'),
+ 'gelo',tr('Coperte pronte. Il tessuto avanzato è tuo.'),tr('Il camino resterà acceso un’altra settimana.'),
+ tr('Toppe per le coperte'),tr('Felpe per la legna'),'reuse',tr('La scuola di vela ci ha prestato le coperte.'),tr('Il capitano ti ha consigliato a tutti.'),'bmifBY','numifBYa'],
+ [tr('Pista aperta'),tr('La prima gara sulla neve è anche per chi non ha la bici. Facciamo pettorali da prestare oppure una serie da vendere per pagare i noleggi?'),
+ 'pista',tr('La prima a tagliare il traguardo usava una bici prestata. Bruno ti darà una mano.'),tr('Questa volta i noleggi li abbiamo pagati noi.'),
+ tr('Pettorali in prestito'),tr('Copriamo i noleggi'),'clue',tr('Le bici adattate sono tornate in pista.'),tr('Sono tornati i ragazzi della gara.'),'smifcY','ormifcYa'],
+ [tr('La notte più lunga'),tr('Nevica sul campeggio. Stampiamo segnavia per chi torna a piedi o maglie da vendere per una navetta?'),
+ 'lanterne',tr('Sono tornati tutti. Marta ti tiene un posto al caldo e del tempo per le prove.'),tr('La navetta ha fatto il quarto giro. Non ci speravo.'),
+ tr('Segnavia a piedi'),tr('Paghiamo la navetta'),'undo',tr('I segnapassi estivi sono sotto la neve.'),tr('Il guardiaparco è rimasto con noi.'),'numiBY','numifBYa'],
+ [tr('Un tavolo in più'),tr('Il mercatino ci ha dato uno spazio doppio. Ne cediamo metà a una giovane sarta o teniamo il banco per la collezione dello chalet?'),
+ 'mercato',tr('La sarta ha fatto il tutto esaurito. Vi dividete i prossimi incassi.'),tr('Le nostre felpe hanno riempito la piazza.'),
+ tr('Spazio alla sarta'),tr('Banco dello chalet'),'share',tr('I falegnami del molo hanno montato il banco.'),tr('Abbiamo usato il legno del vecchio pontile.'),'omifBF','srmifBFa'],
+ [tr('Il disegno ritrovato'),tr('Ho ritrovato un disegno di mia nonna. Lo regaliamo alla scuola o facciamo una tiratura numerata per il museo?'),
+ 'archivio',tr('Gli alunni hanno ricalcato ogni tratto. Nina ti manda le loro prove.'),tr('Il museo lo ha appeso accanto alla prima stampa.'),
+ tr('Una copia per scuola'),tr('Edizione del museo'),'clue',tr('La veleria ci ha portato i vecchi bozzetti.'),tr('Ho conservato una vela della tua serie.'),'numigF','bdmifgFa'],
+ [tr('La fiaccolata'),tr('Per il gran finale abbiamo una sola tiratura. Regaliamo le maglie alle guide o le vendiamo per mantenere il sentiero?'),
+ 'fiaccole',tr('Le guide hanno inciso i vostri nomi sul distintivo. È oro di montagna.'),tr('Con la tua serie il sentiero resterà aperto. Questa stella è per te.'),
+ tr('Un dono alle guide'),tr('Adotta il sentiero'),'medal',tr('Ho portato qui le vedette del lago.'),tr('Ho con me la radio del lago.'),'numifBY','numigBFa']
 ];
-const perks={clue:'Un indizio gratis per livello nel prossimo ordine.',undo:'Una correzione in più per livello nel prossimo ordine.',reuse:'Recuperi 85 G di materiali alla consegna.',share:'Nei prossimi 5 livelli incassi 15 G in più a prova.',medal:'Ottieni il distintivo delle guide in oro.'};
-const echo={clue:'Hai un indizio gratis in ogni prova.',undo:'Hai una correzione in più in ogni prova.',share:'La collaborazione vale 15 G in più per prova.'};
+const perks={clue:tr('Un indizio gratis per livello nel prossimo ordine.'),undo:tr('Una correzione in più per livello nel prossimo ordine.'),reuse:tr('Recuperi 85 G di materiali alla consegna.'),share:tr('Nei prossimi 5 livelli incassi 15 G in più a prova.'),medal:tr('Ottieni il distintivo delle guide in oro.')};
+const echo={clue:tr('Hai un indizio gratis in ogni prova.'),undo:tr('Hai una correzione in più in ogni prova.'),share:tr('La collaborazione vale 15 G in più per prova.')};
 const favor=b=>b>=6&&helped(b)?seasons[b-6][7]:'';
 const face=b=>b%6;
 const client=b=>cast[face(b)];
 const chapter=b=>Math.floor(b/6);
 const size=codes.length;
 const gilt=()=>C.gold?.length||0, editions=codes.filter(t=>t===0).length;
-names.push('Filo continuo','Smalto');
+names.push(tr('Filo continuo'),tr('Smalto'));
 for(let [n,[title,line,tag,reply,reply2,a,b,branch,recall,recall2,easy,hard]] of seasons.entries()){
  const pool=[...new Set(easy+hard+'qfYlods')].slice(0,9);
  let rack=pool.slice(1).reverse().join('')+pool[0];
@@ -271,7 +271,7 @@ function enamelPlan(s){
  }
 }
 
-ink('G','Oro','#efad2e',(g,v)=>{
+ink('G',tr('Oro'),'#efad2e',(g,v)=>{
  for(let ang of [-1,1]){
   g.save();g.translate(150,147);g.scale(ang,1);
   stroke(g,'M12 129Q116 108 134 14','#9a661e',4);
@@ -282,30 +282,30 @@ ink('G','Oro','#efad2e',(g,v)=>{
  }
  dot(g,150,277,8,v)
 });
-ink('V','Vela','#fff2c4',(g,v)=>{
+ink('V',tr('Vela'),'#fff2c4',(g,v)=>{
  path(g,'M151 64L149 177L83 177ZM162 88L218 174L162 174Z',v);
  path(g,'M164 131L164 175H220L198 139Z','#da4e2e');
  path(g,'M76 183L233 183L204 203H96Z','#193940');
  stroke(g,'M156 58V187','#173538',5);
  path(g,'M159 60L190 68L159 76Z','#d54830')
 });
-ink('y','Gabbiani','#172f40',(g,v)=>{
+ink('y',tr('Gabbiani'),'#172f40',(g,v)=>{
  for(let [x,y,z] of [[85,73,1],[212,48,.84],[148,42,.53]]){g.save();g.translate(x,y);g.scale(z,z);path(g,'M-27 -8Q-4 -9 0 2Q11 -12 30 -9Q8 -5 1 11H-3Q-11 -3 -27 -8',v);g.restore()}
 });
-ink('Y','Stelle','#ffcf59',(g,v)=>{
+ink('Y',tr('Stelle'),'#ffcf59',(g,v)=>{
  for(let [x,y,r] of [[47,89,13],[230,57,14],[137,38,10],[190,48,5],[87,62,7],[263,114,10]]){g.save();g.translate(x,y);g.scale(r/10,r/10);path(g,'M0 -14L3 -3L13 0L3 3L0 14L-3 3L-13 0L-3 -3Z',v);g.restore()}
 });
-ink('H','Faro','#cc4733',(g,v)=>{
+ink('H',tr('Faro'),'#cc4733',(g,v)=>{
  path(g,'M57 217L131 198L194 197L255 219Z','#193941');
  path(g,'M126 202L137 96H168L181 202Z','#fff2ca');
  path(g,'M130 169H176L178 189H128ZM135 120H170L172 141H132ZM121 79L153 54L184 79Z',v);
  box(g,133,78,40,22,2,'#163746');box(g,140,80,25,18,1,'#ffcb48');box(g,124,99,56,7,3,v)
 });
-ink('F','Fiocchi','#fff4d6',(g,v)=>{
+ink('F',tr('Fiocchi'),'#fff4d6',(g,v)=>{
  for(let [x,y,r] of [[54,116,15],[207,45,19],[235,137,10],[96,53,11],[156,68,6],[66,176,6],[259,95,5],[121,26,6]]){
  g.save();g.translate(x,y);g.scale(r/14,r/14);for(let n=0;n<6;n++){g.rotate(Math.PI/3);stroke(g,'M0 0V14M-4 8L0 11L4 8',v,2.9)}g.restore()}
 });
-ink('B','Baita','#ad4828',(g,v)=>{
+ink('B',tr('Baita'),'#ad4828',(g,v)=>{
  path(g,'M80 224V167L135 129H171L220 171V224Z',v);
  path(g,'M141 225V171L182 136L220 171V225Z','#603528');
  path(g,'M62 179L117 124H184L141 179Z','#f4e3bf');
@@ -324,12 +324,12 @@ function showBrief(){
  }
  let offers=(b>=6&&b%3===1?[1,0]:[0,1]).map(q=>{
   let [answer,fee,impact]=briefs[b][q+2],final=artworkFor(b,q);
-  if(b>=6&&!q&&seasons[b-6][7]==='reuse')impact='Più 85 G di recupero inclusi nel saldo finale.';
-  let cost=final.length+' telai alla consegna invece di '+artworkFor(b,0).length+'.';
-  if(b===17&&q)cost='8 telai e la stella del sentiero.';
+  if(b>=6&&!q&&seasons[b-6][7]==='reuse')impact=tr('Più 85 G di recupero inclusi nel saldo finale.');
+  let cost=final.length+tr(' telai alla consegna invece di ')+artworkFor(b,0).length+'.';
+  if(b===17&&q)cost=tr('8 telai e la stella del sentiero.');
   return btn(canvasTag('offer'+q,420)+'<b>'+answer+'</b><strong>+'+orderFee(b,q)+' G</strong><span>'+(q?cost:impact)+'</span>','pick:'+q)
  }).join('');
- mount(topBar()+'<div class="pcBrief"><div class="pcStory pcDecision"><small>'+areas[chapter(b)]+' · Livelli '+(i+1)+'–'+(i+5)+'</small><h1>'+title+'</h1>'+person(face(b),memory+line)+(thanks?'<div class="pcEcho">'+thanks+'</div>':'')+'<div class="pcOffers">'+offers+'</div><p>'+(b%2?'Grande commessa al livello '+(i+5)+' · '+commissions[Math.floor(b/2)][0]:'Il premio si somma alla paga dei cinque livelli.')+'</p></div></div>','pcTalk pcLand'+chapter(b));
+ mount(topBar()+'<div class="pcBrief"><div class="pcStory pcDecision"><small>'+areas[chapter(b)]+tr(' · Livelli ')+(i+1)+'–'+(i+5)+'</small><h1>'+title+'</h1>'+person(face(b),memory+line)+(thanks?'<div class="pcEcho">'+thanks+'</div>':'')+'<div class="pcOffers">'+offers+'</div><p>'+(b%2?tr('Grande commessa al livello ')+(i+5)+' · '+commissions[Math.floor(b/2)][0]:tr('Il premio si somma alla paga dei cinque livelli.'))+'</p></div></div>','pcTalk pcLand'+chapter(b));
  for(let k=0;k<2;k++)plot('offer'+k,artworkFor(b,k),true)
 }
 
@@ -342,9 +342,9 @@ function sew(k){
  if(won||R.failed)return;
  if(k===R.s.at(-1))return;
  if(k===R.s.at(-2))return back();
- if(!canStitch(k))return status(k===spool()[2]?'Chiudi sulla stella dopo tutti gli altri punti.':'Scegli un foro vicino, in orizzontale o verticale.');
+ if(!canStitch(k))return status(k===spool()[2]?tr('Chiudi sulla stella dopo tutti gli altri punti.'):tr('Scegli un foro vicino, in orizzontale o verticale.'));
  let extended=[...R.s,k];
- if(has(15)&&!stitchPlan(spool(),extended))return status('Il laser ha visto un vicolo cieco. Prova un altro foro.');
+ if(has(15)&&!stitchPlan(spool(),extended))return status(tr('Il laser ha visto un vicolo cieco. Prova un altro foro.'));
  commit(extended,'sew');
  if(!restful())root.querySelectorAll('.pcCloth polyline').forEach((el,i)=>{
   if(i<2&&el.getTotalLength){
@@ -354,7 +354,7 @@ function sew(k){
 }
 function tint(color){
  let {group,edge}=pool(R.s);
- if(!edge.has(color))return status('Scegli un colore a contatto con la zona in alto a sinistra.');
+ if(!edge.has(color))return status(tr('Scegli un colore a contatto con la zona in alto a sinistra.'));
  const before=R.s;
  commit(dip(before,color,group),'drop');
  if(!restful())root.querySelectorAll('.pcEnamel i').forEach((el,k)=>{
@@ -365,10 +365,10 @@ function stitchView(){
  let [w,st,end,holes]=spool(),path=R.s,tail=path.at(-1);
  let pts=path.map(k=>(k%w*50+25)+','+(Math.floor(k/w)*50+25)).join(' ');
  let pegs=Array.from({length:w*w},(_,i)=>{
-  let label='Punto '+(i+1),isEnd=i===end,now=i===tail,done=path.includes(i);
+  let label=tr('Punto ')+(i+1),isEnd=i===end,now=i===tail,done=path.includes(i);
   if(holes.includes(i))return '<i class="pcBlank"></i>';
   return btn('<i>'+(isEnd?'★':now?'•':'')+'</i>','sew:'+i,'pcPin'+(now?' head':done?' used':isEnd?' knot':'')+(canStitch(i)?' near':'')+flagged(i),
-   'aria-label="'+label+(now?' · ago':isEnd?' · fine':done?' · cucito':'')+'"')
+   'aria-label="'+label+(now?tr(' · ago'):isEnd?tr(' · fine'):done?tr(' · cucito'):'')+'"')
  }).join('');
  let line='<polyline points="'+pts+'" fill="none" stroke-linecap="round" stroke-linejoin="round" ';
  return '<div class="pcHoop"><div class="pcCloth" style="--n:'+w+'"><svg viewBox="0 0 '+(50*w)+' '+(50*w)+'">'+line+'stroke="#38190069" stroke-width="8" transform="translate(0 2)"/>'+line+'stroke="#ad4021" stroke-width="6"/>'+line+'stroke="#ffd481" stroke-dasharray="3 3" stroke-width="2"/></svg>'+pegs+'</div></div>'
@@ -376,8 +376,8 @@ function stitchView(){
 function enamelView(){
  let {group,edge}=pool(R.s),colors=[...new Set(L.enamel||blanks[L.b-6])].sort(),w=Math.sqrt(R.s.length);
  let board=[...R.s].map((c,i)=>'<i '+(edge.has(c)?'data-act="dip:'+c+'" ':'')+'class="'+(group.includes(i)?'fused':'')+'" style="--ink:'+jarColors[c]+'">'+(i===0?'★':jarGlyph[c])+'</i>').join('');
- let choices=colors.map(c=>btn('<i style="--ink:'+jarColors[c]+'">'+jarGlyph[c]+'</i>','dip:'+c,'pcPigment'+flagged(c),'aria-label="Smalto '+jarName[c]+'" '+(!edge.has(c)?'disabled':''))).join('');
- return '<div class="pcEnamel" role="img" aria-label="Spilla, '+group.length+' caselle unite su '+R.s.length+'" style="--n:'+w+'">'+board+'</div><div class="pcSwatches">'+choices+'</div>'
+ let choices=colors.map(c=>btn('<i style="--ink:'+jarColors[c]+'">'+jarGlyph[c]+'</i>','dip:'+c,'pcPigment'+flagged(c),tr('aria-label="Smalto ')+jarName[c]+'" '+(!edge.has(c)?'disabled':''))).join('');
+ return tr('<div class="pcEnamel" role="img" aria-label="Spilla, ')+group.length+tr(' caselle unite su ')+R.s.length+'" style="--n:'+w+'">'+board+'</div><div class="pcSwatches">'+choices+'</div>'
 }
 // Swipes and single taps share the same stitch rules and undo history.
 const root=$('valley');
@@ -413,7 +413,7 @@ function dropNeedle(e){if(!e.pointerId||e.pointerId===sewing?.id)sewing=null}
 root.addEventListener('pointercancel',dropNeedle);root.addEventListener('lostpointercapture',dropNeedle);window.addEventListener('blur',dropNeedle);
 // A purchased tool turns a puzzle into a finished product for the customer's collection.
 const benchType=[-1,1,2,0,3,0,3,2,1,0];
-const aidByTool=['','Due travasi extra per le tre stelle.','Un indizio di posa gratuito e una correzione in più.','Un telaio da togliere senza perdere stelle.','Ottavo posto nel vassoio. Un indizio gratis per patch e filo.','Un indizio gratis per stampe e smalto. Una mossa extra nello smalto.','Una correzione in più nelle patch.','Due correzioni in più negli incastri.','Un indizio gratuito nei travasi.','Due correzioni in più sulle stampe.'];
+const aidByTool=['',tr('Due travasi extra per le tre stelle.'),tr('Un indizio di posa gratuito e una correzione in più.'),tr('Un telaio da togliere senza perdere stelle.'),tr('Ottavo posto nel vassoio. Un indizio gratis per patch e filo.'),tr('Un indizio gratis per stampe e smalto. Una mossa extra nello smalto.'),tr('Una correzione in più nelle patch.'),tr('Due correzioni in più negli incastri.'),tr('Un indizio gratuito nei travasi.'),tr('Due correzioni in più sulle stampe.')];
 function precise(i){return has(i)&&state.models[i]===1}
 function slots(){return precise(4)?8:7}
 function toolsFor(t){return state.owns.filter(i=>i>0&&i<10&&(benchType[i]===t||t===4&&i===4||t===5&&i===5))}
@@ -422,25 +422,25 @@ function freeMoves(t){
  return [Number(precise(3))+2*Number(precise(9)),2*Number(precise(1)),Number(precise(2))+2*Number(precise(7)),Number(precise(6)),0,Number(precise(5))+2*Number(has(16))][t]
 }
 function machineActivity(i){
- return i===4?'patch o filo continuo':i===5?'stampa o smalto':names[benchType[i]].toLowerCase()
+ return i===4?tr('patch o filo continuo'):i===5?tr('stampa o smalto'):names[benchType[i]].toLowerCase()
 }
 function toolDescription(i){
  let t=benchType[i];
- if(i===4)return 'Con le patch e il filo continuo ricami una toppa per Creazioni.';
- if(i===5)return 'Con la stampa e lo smalto produci una spilla per Creazioni.';
+ if(i===4)return tr('Con le patch e il filo continuo ricami una toppa per Creazioni.');
+ if(i===5)return tr('Con la stampa e lo smalto produci una spilla per Creazioni.');
  if(t==null||t<0)return '';
- return 'Quando completi un livello di '+names[t].toLowerCase()+', aggiungi '+['','una shopper','un adesivo','una targhetta da bastone','una patch','una spilla','un magnete','un souvenir in pelle','un gadget','una linea dedicata'][i]+' a Creazioni.'
+ return tr('Quando completi un livello di ')+names[t].toLowerCase()+tr(', aggiungi ')+['',tr('una shopper'),tr('un adesivo'),tr('una targhetta da bastone'),tr('una patch'),tr('una spilla'),tr('un magnete'),tr('un souvenir in pelle'),tr('un gadget'),tr('una linea dedicata')][i]+tr(' a Creazioni.')
 }
 function presentLevel(i,from){
  let t=benchType[i],k=codes.findIndex((kind,index)=>index>=from&&(kind===t||kind===4&&i===4||kind===5&&i===5));
- return k<0?'Al banco e nelle rigiocate':'Dal livello '+(k+1)
+ return k<0?tr('Al banco e nelle rigiocate'):tr('Dal livello ')+(k+1)
 }
 function ribbon(big=false,canOpen=true,previous=state.cash){
- let i=goal();if(!i)return '<span class="pcFullShop">Stampe oro · '+gilt()+'/'+editions+'</span>';
+ let i=goal();if(!i)return tr('<span class="pcFullShop">Stampe oro · ')+gilt()+'/'+editions+'</span>';
  let [title,price]=item(i),gap=price-state.cash;if(isHire(i))title=Crew.label(i);
  let percent=v=>Math.max(0,Math.min(100,v*100/price)).toFixed(1)+'%';
  let ready=gap<=0;
- let label=ready?(isHire(i)?(state.team.length?'Assumi':'Scegli'):i>9?'Attiva':'Installa')+' · '+price+' G':('Mancano '+gap+' G');
+ let label=ready?(isHire(i)?(state.team.length?tr('Assumi'):tr('Scegli')):i>9?tr('Attiva'):tr('Installa'))+' · '+price+' G':(English?gap+' G left':'Mancano '+gap+' G');
  let value='<span class="goalLabels"><b>'+title+'</b><span>'+label+(canOpen&&ready?' ›':'')+'</span></span><i><em style="--was:'+percent(previous)+';width:'+percent(state.cash)+'"></em></i>';
  if(big)value=Bench.equipment(i)+value;
  let style='pcGrowth'+(ready?' pcReady':'')+(big?' pcWideGoal':'');
@@ -449,7 +449,7 @@ function ribbon(big=false,canOpen=true,previous=state.cash){
 function nextPerk(i){
  if(i>=15)return gear[i][2];
  if(isHire(i))return people[i-13][3];
- if(i>9)return [null,'Un indizio gratuito nelle stampe.','Bersagli più ampi nelle prove al banco.','Una correzione in più in ogni livello.'][i-9];
+ if(i>9)return [null,tr('Un indizio gratuito nelle stampe.'),tr('Bersagli più ampi nelle prove al banco.'),tr('Una correzione in più in ogni livello.')][i-9];
  return aidByTool[i]
 }
 function seeTool(i){
@@ -457,12 +457,12 @@ function seeTool(i){
  if(isHire(i))return Crew.panel('level');
  if(i<10&&canBuy())Cue.mark('machine');
  let [name,cost]=item(i),ready=state.cash>=cost,one=i>=10,title=one?nextPerk(i):toolDescription(i);
- let header=Bench.equipment(i)+'<small>Laboratorio · '+state.cash+' G</small><h2>'+name+'</h2><p>'+title+'</p>';
- let msg=i<10?'<div class="pcToolNote">'+presentLevel(i,total())+' · '+(state.valley.voucher?'sconto di '+state.valley.voucher+' G incluso':'due nuovi lavori al banco')+'</div>':'';
- const missing=ready?'':'<p>Ti mancano ancora <b>'+(cost-state.cash)+' G</b>.</p>';
- const offers=!one?machineOffers(i,false,ready):!ready?'':'<button class="store pcBuy" onclick="Route.install('+i+',1)"><span>'+cost+' G</span>Attiva<div>'+name+'</div></button>';
+ let header=Bench.equipment(i)+tr('<small>Laboratorio · ')+state.cash+' G</small><h2>'+name+'</h2><p>'+title+'</p>';
+ let msg=i<10?'<div class="pcToolNote">'+presentLevel(i,total())+' · '+(state.valley.voucher?tr('sconto di ')+state.valley.voucher+tr(' G incluso'):tr('due nuovi lavori al banco'))+'</div>':'';
+ const missing=ready?'':tr('<p>Ti mancano ancora <b>')+(cost-state.cash)+' G</b>.</p>';
+ const offers=!one?machineOffers(i,false,ready):!ready?'':'<button class="store pcBuy" onclick="Route.install('+i+',1)"><span>'+cost+tr(' G</span>Attiva<div>')+name+'</div></button>';
  show('<div class="toolTicket">'+header+msg+missing+offers+
-  '<button class="'+(ready?'plain':'primary')+'" onclick="pop.close()">'+(ready?'Conserva i crediti':'Continua')+'</button></div>')
+  '<button class="'+(ready?'plain':'primary')+'" onclick="pop.close()">'+(ready?tr('Conserva i crediti'):tr('Continua'))+'</button></div>')
 }
 function install(i,model){
  if(!active||!L||!R||!pop.open||!Number.isInteger(i)||![1,2].includes(model)||won&&L.k!==4||L.daily||teamDemo||isPreview||R.failed||holding)return;
@@ -479,13 +479,13 @@ function install(i,model){
   let note=root.querySelector('.pcTicket .roomNote');
   if(note&&state.roomWish)note.outerHTML=Room.goalNote();
   let el=root.querySelector('.pcTicket .pcGrowth');
-  if(el)el.outerHTML='<div class="pcEquipped">✓ '+title+(machineModel(i)?' '+machineModel(i):'')+' · Saldo '+state.cash+' G</div>';
+  if(el)el.outerHTML='<div class="pcEquipped">✓ '+title+(machineModel(i)?' '+machineModel(i):'')+tr(' · Saldo ')+state.cash+' G</div>';
   let cash=root.querySelector('.pcCash');if(cash)cash.textContent=state.cash+' G'
  }
  if(isHire(i))return Crew.welcome(i-13);
  if(stage()>before){Moving.start();return}
  if(i<10)return Parcel.deliver(i,'level');
- show('<div class="toolTicket">'+Bench.equipment(i)+'<h2>'+title+' attivo!</h2><p>'+nextPerk(i)+'</p><button class="primary" onclick="pop.close()">Continua</button></div>')
+ show('<div class="toolTicket">'+Bench.equipment(i)+'<h2>'+title+tr(' attivo!</h2><p>')+nextPerk(i)+tr('</p><button class="primary" onclick="pop.close()">Continua</button></div>'))
 }
 function madeToOrder(){
  let results=[];
@@ -519,12 +519,12 @@ function levelInfo(index){
 }
 
 // Additional screen-print separations for the valley, the bike club and the campsite.
-ink('v','Tenda','#f5a928',(g,v)=>{
+ink('v',tr('Tenda'),'#f5a928',(g,v)=>{
  path(g,'M87 238L146 140H186L252 238Z',v);
  path(g,'M125 238L148 190L175 238Z','#802f31');
  stroke(g,'M143 142L203 238M145 141L183 141L252 238H87L146 140','#ffedb5',5)
 });
-ink('c','Bici','#142d42',(g,v)=>{
+ink('c',tr('Bici'),'#142d42',(g,v)=>{
  g.lineCap='round';
  for(let x of [98,203]){
   dot(g,x,199,41,'#fff6df');
@@ -533,7 +533,7 @@ ink('c','Bici','#142d42',(g,v)=>{
  stroke(g,'M98 199L125 153H181L144 199H98M144 199L117 137M105 137H128M203 199L171 123H191','#fff6df',16);
  stroke(g,'M98 199L125 153H181L144 199H98M144 199L117 137M105 137H128M203 199L171 123H191',v,9)
 });
-ink('g','Cabina','#e9462c',(g,v)=>{
+ink('g',tr('Cabina'),'#e9462c',(g,v)=>{
  stroke(g,'M10 123L288 41M175 74V107','#193743',7);
  box(g,120,99,112,96,23,'#fdf6e3');box(g,125,104,102,86,19,v);
  box(g,133,116,85,42,10,'#143747');box(g,171,116,8,42,1,v);
@@ -541,7 +541,7 @@ ink('g','Cabina','#e9462c',(g,v)=>{
 });
 for(let key of 'vcgGVyYHFBJDA')inks[key].mask=inks[key].a.getContext('2d').getImageData(0,0,300,300).data;
 const stampColors=['#ed6846','#f9b23c','#4faf90','#397eae','#9a7ebc','#ad484a','#28615b','#6abacd'];
-const badgeName=['Vetta','Abete','Sole','Luna','Tenda','Gatto','Bici','Cabina'];
+const badgeName=[tr('Vetta'),tr('Abete'),tr('Sole'),tr('Luna'),tr('Tenda'),tr('Gatto'),tr('Bici'),tr('Cabina')];
 const badgePaths=[
  '<path fill="#fff5df" d="M6 48L24 15L33 31L42 20L59 48Z"/><path fill="#204646" d="M6 48L18 26L23 34L29 27L34 36L40 32L45 35L48 31L59 48Z"/>',
  '<path fill="#194b40" d="M32 6L17 27H23L13 39H20L9 51H28V58H36V51H55L44 39H51L41 27H47Z"/><path fill="#fff3cd" d="M32 6L23 19L30 17L35 21L41 19Z"/>',
@@ -586,10 +586,10 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn('Torna al gioco','home','exit')+'<div class="pcBrand">PRINT <span>CLUB</span><em>4.3.1</em></div><b class="pcCash">Prova</b>'+svgBtn('Musica ed effetti','audio')+'</div>';
- return '<div class="pcBar">'+svgBtn('Laboratorio','home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>4.3.1</em></div><b class="pcCash">'+state.cash+' G</b>'+
- svgBtn('Musica ed effetti','audio')+(map?'':svgBtn('Mappa dei livelli','map'))+'</div>'
+ if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn(tr('Torna al gioco'),'home','exit')+tr('<div class="pcBrand">PRINT <span>CLUB</span><em>4.4</em></div><b class="pcCash">Prova</b>')+svgBtn(tr('Musica ed effetti'),'audio')+'</div>';
+ return '<div class="pcBar">'+svgBtn(tr('Laboratorio'),'home','exit')+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>4.4</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ svgBtn(tr('Musica ed effetti'),'audio')+(map?'':svgBtn(tr('Mappa dei livelli'),'map'))+'</div>'
 }
 function showPanel(){
  if(busy||state.story!==null)return false;
@@ -623,7 +623,7 @@ const stageFor=issue=>[2,0,1,0][issue.season];
 const nextPrize=count=>DayClub.thresholds.findIndex(n=>n>count);
 function dayBadge(info=DayClub.schedule()){
  let done=dayScore(info.d);
- return '<button class="dayBadge'+(done?' finished':'')+'" id="dayBadge" aria-label="Sfida di oggi" onclick="Route.daily()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 3V7M16 3V7M8 15L11 18L16 13"/></svg>'+(done?(DayClub.seasonal?'Oggi ✓ · '+stamps(info)+'/7':'Oggi ✓'):'Sfida')+'</button>'
+ return '<button class="dayBadge'+(done?' finished':'')+tr('" id="dayBadge" aria-label="Sfida di oggi" onclick="Route.daily()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 3V7M16 3V7M8 15L11 18L16 13"/></svg>')+(done?(DayClub.seasonal?tr('Oggi ✓ · ')+stamps(info)+'/7':tr('Oggi ✓')):bi('Sfida','Daily'))+'</button>'
 }
 function drawPrize(id,info,i){
  let el=$('pc'+id);if(!el)return;
@@ -631,17 +631,17 @@ function drawPrize(id,info,i){
  g.clearRect(0,0,420,420);product(g,a.productType,a.layers,'',false,a.fabric)
 }
 function dayRibbon(info){
- if(!DayClub.seasonal)return dayScore(info.d)?'Premio ricevuto':'Premio · '+info.fee+' G';
+ if(!DayClub.seasonal)return dayScore(info.d)?tr('Premio ricevuto'):tr('Premio · ')+info.fee+' G';
  let count=stamps(info),slot=nextPrize(count),gap=slot<0?0:DayClub.thresholds[slot]-count;
- if(slot<0)return 'Collezione completa';
- if(gap>7-info.day-Number(!!dayScore(info.d)))return 'Vittorie di questa settimana · '+count;
- return DayClub.products[slot]+' · '+(gap===1?'manca 1 vittoria':'mancano '+gap+' vittorie')
+ if(slot<0)return tr('Collezione completa');
+ if(gap>7-info.day-Number(!!dayScore(info.d)))return tr('Vittorie di questa settimana · ')+count;
+ return DayClub.products[slot]+' · '+(gap===1?tr('manca 1 vittoria'):tr('mancano ')+gap+tr(' vittorie'))
 }
 function weekRow(info){
  if(!DayClub.seasonal)return '';
  return '<div class="dayWeek">'+DayClub.weekDays.map((name,i)=>{
   let now=info.day===i,done=dayScore(info.first+i);
-  return '<span class="'+(now?'today ':'')+(done?'stamped':'')+'" aria-label="'+name+(now?', oggi':'')+(done?', completata':'')+'">'+name+'<i>'+(done?'✓':now?'★':i<info.day?'–':'·')+'</i></span>'
+  return '<span class="'+(now?'today ':'')+(done?'stamped':'')+'" aria-label="'+name+(now?tr(', oggi'):'')+(done?tr(', completata'):'')+'">'+name+'<i>'+(done?'✓':now?'★':i<info.day?'–':'·')+'</i></span>'
  }).join('')+'</div>'
 }
 function daily(message=''){
@@ -650,34 +650,34 @@ function daily(message=''){
  let info=DayClub.schedule(),best=dayScore(info.d),count=stamps(info),resume=compatibleDay(info.d,info.t);
  calendarDay=info.d;
  if(!DayClub.seasonal){
-  let action=resume?'Riprendi':best?'Rigioca':'Gioca';
-  let pay=!best?'50 G alla prima vittoria · 10 G extra con tre stelle':best<3?'Raggiungi tre stelle per altri 10 G':'Hai già ricevuto tutti i crediti di oggi.';
-  const tips=['Sovrapponi i telai per riprodurre la stampa.','Dividi gli inchiostri per colore.','Incastra gli adesivi sul foglio.','Forma terne di patch senza riempire il vassoio.','Unisci tutti i punti e chiudi sulla stella.','Colora la spilla partendo dalla stella.'];
-  mount(topBar(true)+'<div class="pcBrief dayBack"><div class="dayCard simpleDay"><small>Sfida di oggi · '+DayClub.short(info.d)+'</small><div class="dayIcon">'+badge([0,2,6,1,7,3][info.t])+'</div><h1>'+info.mode+'</h1><p>'+tips[info.t]+'</p><div class="dayPlay"><b>'+(best?stars(best):'Crediti per il laboratorio')+'</b><span>'+pay+'</span></div>'+(message?'<p role="status">'+message+'</p>':'')+btn(action,'today:'+info.d,'pcMain')+'<p class="dayNext">Domani · '+info.tomorrow+'</p></div></div>','pcTalk');
+  let action=resume?tr('Riprendi'):best?tr('Rigioca'):tr('Gioca');
+  let pay=!best?tr('50 G alla prima vittoria · 10 G extra con tre stelle'):best<3?tr('Raggiungi tre stelle per altri 10 G'):tr('Hai già ricevuto tutti i crediti di oggi.');
+  const tips=[tr('Sovrapponi i telai per riprodurre la stampa.'),tr('Dividi gli inchiostri per colore.'),tr('Incastra gli adesivi sul foglio.'),tr('Forma terne di patch senza riempire il vassoio.'),tr('Unisci tutti i punti e chiudi sulla stella.'),tr('Colora la spilla partendo dalla stella.')];
+  mount(topBar(true)+tr('<div class="pcBrief dayBack"><div class="dayCard simpleDay"><small>Sfida di oggi · ')+DayClub.short(info.d)+'</small><div class="dayIcon">'+badge([0,2,6,1,7,3][info.t])+'</div><h1>'+info.mode+'</h1><p>'+tips[info.t]+'</p><div class="dayPlay"><b>'+(best?stars(best):tr('Crediti per il laboratorio'))+'</b><span>'+pay+'</span></div>'+(message?'<p role="status">'+message+'</p>':'')+btn(action,'today:'+info.d,'pcMain')+tr('<p class="dayNext">Domani · ')+info.tomorrow+'</p></div></div>','pcTalk');
   return
  }
  let shelf=DayClub.thresholds.map((n,i)=>{
   let earned=count>=n;
-  return '<div class="dayPrize'+(earned?' earned':'')+'">'+canvasTag('day'+i,420)+'<b>'+DayClub.products[i]+'</b><span>'+(earned?'✓ In Creazioni':n+(n===1?' vittoria':' vittorie'))+'</span></div>'
+  return '<div class="dayPrize'+(earned?' earned':'')+'">'+canvasTag('day'+i,420)+'<b>'+DayClub.products[i]+'</b><span>'+(earned?tr('✓ In Creazioni'):n+(n===1?tr(' vittoria'):tr(' vittorie')))+'</span></div>'
  }).join('');
- let label=resume?'Riprendi':best?'Rigioca':'Gioca';
- let pay=!best?'+'+info.fee+' G · Altri 10 G con tre stelle':best<3?'Migliora a tre stelle per altri 10 G':'Premio già ricevuto';
- let next=DayClub.schedule(info.d+1),tomorrow=info.day===6?'Domani inizia «'+next.title+'»':'Domani · '+info.tomorrow;
+ let label=resume?tr('Riprendi'):best?tr('Rigioca'):tr('Gioca');
+ let pay=!best?'+'+info.fee+tr(' G · Altri 10 G con tre stelle'):best<3?tr('Migliora a tre stelle per altri 10 G'):tr('Premio già ricevuto');
+ let next=DayClub.schedule(info.d+1),tomorrow=info.day===6?tr('Domani inizia «')+next.title+'»':tr('Domani · ')+info.tomorrow;
  let action=btn(label+' · '+info.mode,'today:'+info.d,'pcMain');
- let lead=best?'Oggi · '+stars(best):'Sfida di oggi · '+DayClub.short(info.d);
+ let lead=best?tr('Oggi · ')+stars(best):tr('Sfida di oggi · ')+DayClub.short(info.d);
  mount(topBar(true)+'<div class="pcBrief dayBack"><div class="dayCard">'+
   '<small>'+info.tag+'　/　'+info.range+'</small><h1>'+info.title+'</h1>'+
   '<div class="dayWords">'+portrait(info.who)+'<div><b>'+cast[info.who][0]+'</b> «'+info.line+'»</div></div>'+
   '<div class="dayShelf">'+shelf+'</div>'+
-  '<div class="dayNote">Un timbro al giorno. Valgono anche i giorni non consecutivi.</div>'+
+  tr('<div class="dayNote">Un timbro al giorno. Valgono anche i giorni non consecutivi.</div>')+
   weekRow(info)+'<div class="dayPlay"><b>'+lead+'</b><span>'+pay+'</span></div>'+
   (message?'<p role="status">'+message+'</p>':'')+action+
-  '<p class="dayNext">'+tomorrow+' · Cambio alle 00:00 in Italia</p></div></div>','pcTalk pcLand'+stageFor(info));
+  '<p class="dayNext">'+tomorrow+tr(' · Cambio alle 00:00 in Italia</p></div></div>'),'pcTalk pcLand'+stageFor(info));
  for(let i=0;i<3;i++)drawPrize('day'+i,info,i)
 }
 function playDay(d){
  if(isPreview||calendarDay!==d||!showPanel())return;
- if(d!==DayClub.today())return daily('È iniziata una nuova giornata.');
+ if(d!==DayClub.today())return daily(tr('È iniziata una nuova giornata.'));
  clearTimers();won=false;calendarDay=null;
  let info=DayClub.schedule(d);L=DayClub.build(info,dayLayouts);
  sheet=L.t===2?makeSheet(L.cut,true):null;
@@ -687,7 +687,7 @@ function playDay(d){
 }
 function dayFinish(){
  let info=L.daily,d=info.d;
- if(d!==DayClub.today())return daily('È passata mezzanotte. La nuova sfida è pronta.');
+ if(d!==DayClub.today())return daily(tr('È passata mezzanotte. La nuova sfida è pronta.'));
  let best=dayScore(d),points=score(),high=Math.max(points,best);
  let crewReport=best?null:Crew.work(points,true,miaSaved());
  let bonus=high===3&&best<3?10:0,reward=(best?0:info.fee)+bonus+(crewReport?.bonus||0)+(crewReport?.project||0);
@@ -700,14 +700,14 @@ function dayFinish(){
  }
  save();sound.hit('win');buzz(14);
  let cash=root.querySelector('.pcCash');if(cash)cash.textContent=state.cash+' G';
- let sub=reward?'+'+reward+' G · Saldo '+state.cash+' G':'Premio già ricevuto';
+ let sub=reward?'+'+reward+tr(' G · Saldo ')+state.cash+' G':tr('Premio già ricevuto');
  postTimer=setTimeout(()=>{
   if(!active||!won||L?.daily!==info)return;
-  let header=prize>=0?DayClub.products[prize]+' in Creazioni!':best?'Sfida rigiocata!':'Sfida completata!';
-  let next=!DayClub.seasonal||info.day<6?'Domani · '+info.tomorrow:'Domani inizia «'+DayClub.schedule(d+1).title+'»';
+  let header=prize>=0?DayClub.products[prize]+tr(' in Creazioni!'):best?tr('Sfida rigiocata!'):tr('Sfida completata!');
+  let next=!DayClub.seasonal||info.day<6?tr('Domani · ')+info.tomorrow:tr('Domani inizia «')+DayClub.schedule(d+1).title+'»';
   root.insertAdjacentHTML('beforeend','<div class="pcWin" role="status"><div class="pcTicket dayTicket"><small>'+info.title+'</small>'+
    (prize>=0?canvasTag('prize',420):'')+'<div class="pcStars">'+stars(points)+'</div><h2>'+header+'</h2><b>'+sub+'</b>'+
-   Crew.receipt(crewReport)+Room.goalNote()+weekRow(info)+(DayClub.seasonal?'<p>'+dayRibbon(info)+'</p>':'')+'<p class="dayNext">'+next+'</p>'+btn('Torna al laboratorio','exit','pcMain')+'</div></div>');
+   Crew.receipt(crewReport)+Room.goalNote()+weekRow(info)+(DayClub.seasonal?'<p>'+dayRibbon(info)+'</p>':'')+'<p class="dayNext">'+next+'</p>'+btn(tr('Torna al laboratorio'),'exit','pcMain')+'</div></div>');
   if(prize>=0)drawPrize('prize',info,prize);
   if(points===3)Finish.perfect(root.querySelector('.pcTicket'))
  },restful()?160:720)
@@ -718,7 +718,7 @@ function syncDay(){
  let now=DayClub.today();
  if(now===lastDay)return;
  lastDay=now;
- if(active&&(calendarDay!==null||L?.daily&&!won))return daily('La sfida di oggi è pronta.');
+ if(active&&(calendarDay!==null||L?.daily&&!won))return daily(tr('La sfida di oggi è pronta.'));
  let tab=$('dayBadge');if(tab&&studio)tab.outerHTML=dayBadge()
 }
 document.addEventListener('visibilitychange',syncDay);window.addEventListener('pageshow',syncDay);setInterval(syncDay,30000);
@@ -726,17 +726,17 @@ document.addEventListener('visibilitychange',syncDay);window.addEventListener('p
 function setGarage(){
  if(!studio)return;
  let n=total(),i=Math.min(17,Math.floor(n/5));
- $('who').innerHTML=(C.picks[i]!=null||n>i*5?portrait(face(i)):n?portrait(face(i-1)):'')+'<small>Clienti</small>';
+ $('who').innerHTML=(C.picks[i]!=null||n>i*5?portrait(face(i)):n?portrait(face(i-1)):'')+tr('<small>Clienti</small>');
  $('go').className='primary';
  $('sub').textContent=stages[stage()]+' · ★ '+rep();$('name').textContent=state.labName||'Print Club';
- $('tip').textContent=n>=size?'Tre capitoli · '+medals()+'/270 ★':client(i)[1]+' · '+(n%5)+'/5';
+ $('tip').textContent=n>=size?tr('Tre capitoli · ')+medals()+'/270 ★':client(i)[1]+' · '+(n%5)+'/5';
  Bench.lab(n,size,client(i)[0],codes,names,dayBadge(),C.run?.index===n);
  Cue.garage(n);
  if(state.team.some(Stories.ready)){
   const name=people[state.team.find(Stories.ready)][0];
-  Bench.tip('Tocca '+name+' per sentire la sua proposta.')
+  Bench.tip(tr('Tocca ')+name+tr(' per sentire la sua proposta.'))
  }
- if(tour40)$('sub').innerHTML='<button class="leaveTour" onclick="location.replace(\'./\')">Esci dalla demo</button>'
+ if(tour40)$('sub').innerHTML=tr('<button class="leaveTour" onclick="location.replace(\'./\')">Esci dalla demo</button>')
 }
 function guide(){show(Bench.guide())}
 function more(){
@@ -749,16 +749,16 @@ function map(c=Math.min(2,Math.floor(total()/30))){
  let tabs=areas.map((a,v)=>btn(a,'region:'+v,'pcTab'+(v===c?' chosen':''),'aria-pressed="'+(v===c)+'"')).join('');
  let tiles=chapters.slice(c*6,c*6+6).map(([name],j)=>{
   let i=c*6+j,locked=i*5>n;
-  return '<div class="pcStop '+(i===idx?'pcCurrent':'')+(locked?' pcLocked':'')+'"><div class="pcCustomer">'+(locked?'<i>?</i>':portrait(j))+'<div><small>'+id2(i+1)+' · '+(locked?'Dopo il livello '+(5*i):client(i)[0]+' / '+client(i)[1])+'</small><b>'+(locked?'Prossima tappa':name)+'</b></div></div><div class="pcNodes">'+[0,1,2,3,4].map(k=>{
+  return '<div class="pcStop '+(i===idx?'pcCurrent':'')+(locked?' pcLocked':'')+'"><div class="pcCustomer">'+(locked?'<i>?</i>':portrait(j))+'<div><small>'+id2(i+1)+' · '+(locked?tr('Dopo il livello ')+(5*i):client(i)[0]+' / '+client(i)[1])+'</small><b>'+(locked?tr('Prossima tappa'):name)+'</b></div></div><div class="pcNodes">'+[0,1,2,3,4].map(k=>{
    let z=i*5+k,s=C.scores[z];
-   return btn((locked?'':Bench.icon(z%10===9?'contract':codes[z]))+(z+1)+'<span>'+(s?stars(s):z===n?'▶':k===4?'◆':'·')+'</span>','open:'+z,(z%10===9?'contractNode ':'')+(s?(C.gold?.includes(z)?'pDone pGold':'pDone'):z===n?'pCurrent':''),'aria-label="Livello '+(z+1)+' · '+(z%10===9?commissions[Math.floor(z/10)][0]:names[codes[z]])+(C.gold?.includes(z)?' oro':'')+(s?' · '+s+' stelle':'')+'" '+(n<z?'disabled':''))
+   return btn((locked?'':Bench.icon(z%10===9?'contract':codes[z]))+(z+1)+'<span>'+(s?stars(s):z===n?'▶':k===4?'◆':'·')+'</span>','open:'+z,(z%10===9?'contractNode ':'')+(s?(C.gold?.includes(z)?'pDone pGold':'pDone'):z===n?'pCurrent':''),tr('aria-label="Livello ')+(z+1)+' · '+(z%10===9?commissions[Math.floor(z/10)][0]:names[codes[z]])+(C.gold?.includes(z)?tr(' oro'):'')+(s?' · '+s+tr(' stelle'):'')+'" '+(n<z?'disabled':''))
   }).join('')+'</div></div>'
  }).join('');
  let incomplete=group.findIndex(s=>s<3);
  let foil=has(17)?codes.findIndex((t,k)=>k>=low&&k<low+30&&!t&&!C.gold?.includes(k)):-1;
- let cta=n<size?btn((C.run?.index===n?'Riprendi':'Gioca')+' · '+(n+1)+' · '+(n%10===9?'Grande commessa':names[codes[n]])+' →','next','pcMain'):foil>=0?btn('Stampa in oro · Livello '+(foil+1)+' →','open:'+foil,'pcMain'):incomplete>=0?btn('Migliora il livello '+(low+incomplete+1)+' →','open:'+(low+incomplete),'pcMain'):btn('Torna al laboratorio','exit','pcMain');
- let details=unlocked?group.length+' / 30 livelli · ★ '+group.reduce((a,b)=>a+b,0)+' / 90':'Si apre dopo il livello '+low;
- mount(topBar(true)+'<div class="pcTabs">'+tabs+'</div><div class="pcScroll" id="pcScroll"><div class="pcLandscape"><small>Capitolo '+id2(c+1)+' · Livelli '+(low+1)+'–'+(low+30)+'</small><h1>'+regions[c]+'</h1><b>'+details+'</b>'+(has(17)?'<span class="pcGoldLabel">Edizioni in oro · '+gilt()+' / '+editions+'</span>':'')+'</div><div class="pcRoute">'+tiles+'</div></div><div class="pcDock">'+cta+'</div>','pcMap pcLand'+c);
+ let cta=n<size?btn((C.run?.index===n?tr('Riprendi'):tr('Gioca'))+' · '+(n+1)+' · '+(n%10===9?tr('Grande commessa'):names[codes[n]])+' →','next','pcMain'):foil>=0?btn(tr('Stampa in oro · Livello ')+(foil+1)+' →','open:'+foil,'pcMain'):incomplete>=0?btn(tr('Migliora il livello ')+(low+incomplete+1)+' →','open:'+(low+incomplete),'pcMain'):btn(tr('Torna al laboratorio'),'exit','pcMain');
+ let details=unlocked?group.length+tr(' / 30 livelli · ★ ')+group.reduce((a,b)=>a+b,0)+' / 90':tr('Si apre dopo il livello ')+low;
+ mount(topBar(true)+'<div class="pcTabs">'+tabs+tr('</div><div class="pcScroll" id="pcScroll"><div class="pcLandscape"><small>Capitolo ')+id2(c+1)+tr(' · Livelli ')+(low+1)+'–'+(low+30)+'</small><h1>'+regions[c]+'</h1><b>'+details+'</b>'+(has(17)?tr('<span class="pcGoldLabel">Edizioni in oro · ')+gilt()+' / '+editions+'</span>':'')+'</div><div class="pcRoute">'+tiles+'</div></div><div class="pcDock">'+cta+'</div>','pcMap pcLand'+c);
  let el=root.querySelector('.pcCurrent');if(n>=low+5&&el){const box=$('pcScroll');box.scrollTop=Math.max(0,el.offsetTop-box.offsetTop-(box.clientHeight-el.offsetHeight)*.42)}
 }
 function preview(step=0){
@@ -774,11 +774,11 @@ function previewEnd(){
  sound.hit('win');buzz(14);
  postTimer=setTimeout(()=>{
  if(stickerDemo){
-  root.insertAdjacentHTML('beforeend','<div class="pcWin"><div class="pcTicket"><h2>Foglio completo!</h2><p>La tua partita è rimasta invariata.</p>'+btn('Torna al gioco','exit','pcMain')+'</div></div>');return
+  root.insertAdjacentHTML('beforeend',tr('<div class="pcWin"><div class="pcTicket"><h2>Foglio completo!</h2><p>La tua partita è rimasta invariata.</p>')+btn(tr('Torna al gioco'),'exit','pcMain')+'</div></div>');return
  }
- let name=first?'Ricamo riuscito!':'Spilla smaltata!';
- let explanation=first?'Ora unisci i colori della spilla.':'Trovi queste due lavorazioni sul Garda, dal livello 31. La tua partita è rimasta al suo posto.';
- root.insertAdjacentHTML('beforeend','<div class="pcWin" role="status"><div class="pcTicket"><small>Prova '+(first?'1':'2')+' di 2</small><div class="pcStars">'+stars(score())+'</div><h2>'+name+'</h2><p>'+explanation+'</p>'+btn(first?'Prova lo smalto →':'Torna a Print Club',first?'preview2':'exit','pcMain')+'</div></div>')
+ let name=first?tr('Ricamo riuscito!'):tr('Spilla smaltata!');
+ let explanation=first?tr('Ora unisci i colori della spilla.'):tr('Trovi queste due lavorazioni sul Garda, dal livello 31. La tua partita è rimasta al suo posto.');
+ root.insertAdjacentHTML('beforeend',tr('<div class="pcWin" role="status"><div class="pcTicket"><small>Prova ')+(first?'1':'2')+tr(' di 2</small><div class="pcStars">')+stars(score())+'</div><h2>'+name+'</h2><p>'+explanation+'</p>'+btn(first?tr('Prova lo smalto →'):tr('Torna a Print Club'),first?'preview2':'exit','pcMain')+'</div></div>')
  },restful()?150:650)
 }
 // Only a contract's last phase pays. Save progress during every phase.
@@ -787,15 +787,15 @@ function reverseHoop(n){
  return {t:4,hoop:[w,flip(b),flip(a),holes.map(flip)]}
 }
 const commissions=[
- ['La maglia sbagliata',[]],
- ['Il grande festival',[{t:0,layers:'omil',title:'Maglia dello staff'}]],
- ['L’ultimo rotolo',[{t:2,cut:['AABBC','ADBBC','ADDEC','FFDEE','FGGGE']}]],
- ['Il giro del lago',[reverseHoop(2),{t:5,enamel:'bcaabcbbabbababc',par:4}]],
- ['I colori del molo',[{t:1,jars:['bbae','ecdf','cbfd','bdae','adae','ccff','','']}]],
- ['Vedette al vento',[{t:3,piles:['dea','cac','adb','bde','bec']},reverseHoop(4)]],
- ['L’ultima pista',[{t:2,cut:['AAABBC','ADDBBC','EEDBBC','FEDHHG','FFFGHG','FGGGHH']},{t:0,layers:'bmifBY',rack:'FmbYiBfds',title:'Divisa di prova'}]],
- ['Le luci del mercato',[{t:5,enamel:'cdecceabcbdacabadaebabdee',par:9},{t:1,jars:['dfdc','aede','ebab','dfba','fabc','ccfe','','']}]],
- ['La notte delle guide',[reverseHoop(11),{t:2,cut:['AAABCC','ADBBCC','DDDBEE','DFFGEH','FFGGHH','FGGHHH']},{t:5,enamel:'adadcecbebebecdbbbaeaceecabdbcdbbcde',par:11}]]
+ [tr('La maglia sbagliata'),[]],
+ [tr('Il grande festival'),[{t:0,layers:'omil',title:tr('Maglia dello staff')}]],
+ [tr('L’ultimo rotolo'),[{t:2,cut:['AABBC','ADBBC','ADDEC','FFDEE','FGGGE']}]],
+ [tr('Il giro del lago'),[reverseHoop(2),{t:5,enamel:'bcaabcbbabbababc',par:4}]],
+ [tr('I colori del molo'),[{t:1,jars:['bbae','ecdf','cbfd','bdae','adae','ccff','','']}]],
+ [tr('Vedette al vento'),[{t:3,piles:['dea','cac','adb','bde','bec']},reverseHoop(4)]],
+ [tr('L’ultima pista'),[{t:2,cut:['AAABBC','ADDBBC','EEDBBC','FEDHHG','FFFGHG','FGGGHH']},{t:0,layers:'bmifBY',rack:'FmbYiBfds',title:tr('Divisa di prova')}]],
+ [tr('Le luci del mercato'),[{t:5,enamel:'cdecceabcbdacabadaebabdee',par:9},{t:1,jars:['dfdc','aede','ebab','dfba','fabc','ccfe','','']}]],
+ [tr('La notte delle guide'),[reverseHoop(11),{t:2,cut:['AAABCC','ADBBCC','DDDBEE','DFFGEH','FFGGHH','FGGHHH']},{t:5,enamel:'adadcecbebebecdbbbaeaceecabdbcdbbcde',par:11}]]
 ];
 function legFor(i,leg){
  const base=levelInfo(i);if(i%10!==9)return base;
@@ -805,7 +805,7 @@ function legFor(i,leg){
  if(id===1){
   const first=steps[0].layers;
   out.rack=[...new Set(base.rack.concat(first))].filter(ch=>first.includes(ch)||base.layers.includes(ch)).join('');
-  if(!sub)out.title='Maglia degli ospiti'
+  if(!sub)out.title=tr('Maglia degli ospiti')
  }
  return out
 }
@@ -818,7 +818,7 @@ function anotherLeg(){
  const newR={...createRun(),fees,usedHint,assist},newSheet=sheet;
  L=currentL;R=currentR;sheet=currentSheet;won=true;
  if(L.index===total()){C.run=newR;save()}
- const tip=$('pcTip');tip.textContent='✓ '+leg+'/'+L.parts+' · Ora '+names[following.t].toLowerCase();
+ const tip=$('pcTip');tip.textContent='✓ '+leg+'/'+L.parts+tr(' · Ora ')+names[following.t].toLowerCase();
  tip.classList.add('phaseDone');sound.hit('ring');
  postTimer=setTimeout(()=>{
   if(!active||L!==currentL||!won)return;
@@ -836,7 +836,7 @@ function openLevel(i){
  setSheet();R=saved||createRun();
  if(festa&&i===4&&!saved&&!isPreview&&!teamDemo&&total()===4){
   R.s=L.layers.slice(0,-1);R.hist=[...R.s].map((_,k)=>R.s.slice(0,k));
-  note='Prova libera · Completa la stampa con il telaio '+inks[L.layers.at(-1)].name+'.'
+  note=tr('Prova libera · Completa la stampa con il telaio ')+inks[L.layers.at(-1)].name+'.'
  }
  if(L.t===3&&R.failed&&R.s.bar.length<slots())R.failed=false;
  rememberRun();render();root.querySelector('.pcWork')?.classList.add('pcUnfold')
@@ -875,10 +875,10 @@ function commit(s,fx){
  Cue.learn('game'+L.t);
  delete R.hintShown;R.hist.push(R.s);R.s=s;sel3=-1;note='';highlight=[];sound.hit(fx);buzz(6);
  let ok=L.t===0?s.length===L.layers.length&&matches(s,L.layers):L.t===1?sorted(s):L.t===2?s.every(Boolean):L.t===4?s.at(-1)===spool()[2]:L.t===5?new Set(s).size===1:s.piles.every(p=>!p)&&!s.bar;
- if(ok){note=['Stampa riuscita!','Colori pronti!','Foglio completo!','Terne completate!','Ricamo riuscito!','Smalto uniforme!'][L.t];render();handFinish();return finish()}
- if(L.t===0&&s.length===L.layers.length)note='Le stampe sono diverse. Annulla l’ultimo strato.';
- if(L.t===1&&!s.some((x,i)=>x&&s.some((y,j)=>i!==j&&(y||x!==x[0].repeat(x.length))&&pour(s,i,j))))note='Nessun travaso utile. Annulla la mossa.';
- if(L.t===4&&!around(s.at(-1),spool()[0]).some(canStitch))note="Filo bloccato. Torna indietro di un punto.";
+ if(ok){note=[tr('Stampa riuscita!'),tr('Colori pronti!'),tr('Foglio completo!'),tr('Terne completate!'),tr('Ricamo riuscito!'),tr('Smalto uniforme!')][L.t];render();handFinish();return finish()}
+ if(L.t===0&&s.length===L.layers.length)note=tr('Le stampe sono diverse. Annulla l’ultimo strato.');
+ if(L.t===1&&!s.some((x,i)=>x&&s.some((y,j)=>i!==j&&(y||x!==x[0].repeat(x.length))&&pour(s,i,j))))note=tr('Nessun travaso utile. Annulla la mossa.');
+ if(L.t===4&&!around(s.at(-1),spool()[0]).some(canStitch))note=tr("Filo bloccato. Torna indietro di un punto.");
  if(L.t===3&&s.bar.length===slots()){R.failed=true;if(L.index===total())C.chain=0;buzz(28)}
  rememberRun();render()
 }
@@ -886,7 +886,7 @@ function back(){
  if(!R.hist.length||won)return;
  let peel=L.t===2?R.s.findIndex((p,i)=>p&&!R.hist.at(-1)[i]):-1,removed=peel>=0?liftSticker(peel):null;
  let protectedBefore=miaSaved();
- delete R.hintShown;R.s=R.hist.pop();R.undo++;R.failed=false;sel3=-1;highlight=[];note=!protectedBefore&&miaSaved()?'Mia · Ho salvato una stella!':'';stamp=null;sound.hit(peel>=0?'peel':'tap');rememberRun();render();showSticker(removed)
+ delete R.hintShown;R.s=R.hist.pop();R.undo++;R.failed=false;sel3=-1;highlight=[];note=!protectedBefore&&miaSaved()?tr('Mia · Ho salvato una stella!'):'';stamp=null;sound.hit(peel>=0?'peel':'tap');rememberRun();render();showSticker(removed)
 }
 function restart(){
  if(won||!R)return;clearTimers();if(L.contract){L=legFor(L.index,0);setSheet()}R=createRun();rememberRun();render()
@@ -913,7 +913,7 @@ function finish(){
   reward+=delivery;state.cash+=reward
  }
  if(L.t===0){
-  let gold=has(17)&&points===3,print=L.layers+(gold?'G':'');let a={title:(gold?'Oro · ':'')+L.title,layers:print,tray:print,fabric:'#fff6df',valley:true};
+  let gold=has(17)&&points===3,print=L.layers+(gold?'G':'');let a={title:(gold?tr('Oro · '):'')+L.title,layers:print,tray:print,fabric:'#fff6df',valley:true};
   archive(a,points);
   if(gold){C.gold??=[];if(!C.gold.includes(n))C.gold.push(n);sceneDirty=true}
  }
@@ -929,18 +929,18 @@ function finish(){
  let memo={n,fresh,points,reward,delivery,doubled,previous,products,bonus,crewReport};
  postTimer=setTimeout(()=>celebrate(memo),restful()?210:[1080,795,980,840,885,815][L.t])
 }
-function restful(){return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
+function restful(){return !!Vault.quiet()}
 function celebrate(m){
  if(!L||L.index!==m.n||!active||!won)return;
  if(teamDemo){
-  const help=staff(0)?(m.crewReport?.saved?'La correzione non ti è costata punti.':'Con Mia potevi annullare una mossa senza perdere una stella.'):(m.crewReport?.win?'Teo ha chiuso l’accordo.':'Teo ha tenuto i due timbri. Il prossimo lavoro da tre stelle chiuderà l’accordo.');
-  root.insertAdjacentHTML('beforeend','<div class="pcWin"><div class="pcTicket"><small>Fine della prova</small><h2>'+stars(m.points)+' · +'+m.reward+' G</h2><p>'+help+'</p>'+Crew.receipt(m.crewReport)+'<p>La tua partita è rimasta invariata.</p><button class="pcMain" onclick="location.reload()">'+(keyDemo?'Riprova dall’inizio':'Prova con '+(staff(0)?'Teo':'Mia'))+'</button>'+btn('Torna al gioco','exit','pcPlain')+'</div></div>');return
+  const help=staff(0)?(m.crewReport?.saved?tr('La correzione non ti è costata punti.'):tr('Con Mia potevi annullare una mossa senza perdere una stella.')):(m.crewReport?.win?tr('Teo ha chiuso l’accordo.'):tr('Teo ha tenuto i due timbri. Il prossimo lavoro da tre stelle chiuderà l’accordo.'));
+  root.insertAdjacentHTML('beforeend',tr('<div class="pcWin"><div class="pcTicket"><small>Fine della prova</small><h2>')+stars(m.points)+' · +'+m.reward+' G</h2><p>'+help+'</p>'+Crew.receipt(m.crewReport)+tr('<p>La tua partita è rimasta invariata.</p><button class="pcMain" onclick="location.reload()">')+(keyDemo?tr('Riprova dall’inizio'):tr('Prova con ')+(staff(0)?'Teo':'Mia'))+'</button>'+btn(tr('Torna al gioco'),'exit','pcPlain')+'</div></div>');return
  }
  let last=L.k===4,end=m.n===size-1,i=L.b,chapterDone=m.fresh&&(m.n+1)%30===0;
- let sub=m.fresh?('+'+m.reward+' G'+(m.doubled?' · Paga base ×2':'')+(m.delivery?' · di cui '+m.delivery+' per la consegna':'') ):'Miglior risultato · '+stars(C.scores[m.n]);
- let label=m.points===3?Finish.praise[L.t]:L.t===0?'Stampa riuscita!':L.t===1?'Colori pronti!':L.t===2?'Taglio riuscito!':L.t===3?'Set completi!':L.t===4?'Ricamo riuscito!':'Smalto uniforme!';
+ let sub=m.fresh?('+'+m.reward+' G'+(m.doubled?tr(' · Paga base ×2'):'')+(m.delivery?tr(' · di cui ')+m.delivery+tr(' per la consegna'):'') ):tr('Miglior risultato · ')+stars(C.scores[m.n]);
+ let label=m.points===3?Finish.praise[L.t]:L.t===0?tr('Stampa riuscita!'):L.t===1?tr('Colori pronti!'):L.t===2?tr('Taglio riuscito!'):L.t===3?tr('Set completi!'):L.t===4?tr('Ricamo riuscito!'):tr('Smalto uniforme!');
  let goods=m.products||[],piece=goods[0],earned=(last&&m.fresh&&committed(i))?briefs[i][2+Number(L.bet)][3]:chapters[i][4];
- if(last&&m.fresh&&i===2&&helped(2)&&!C.voucher)earned='Ho venduto i ritagli. Ho incluso i 65 G nella consegna.';
+ if(last&&m.fresh&&i===2&&helped(2)&&!C.voucher)earned=tr('Ho venduto i ritagli. Ho incluso i 65 G nella consegna.');
  let itemArt=!last&&piece&&L.t!==0?canvasTag('souvenir',420):'',detail='';
  if(!last&&m.points===3){
   if(L.t&&!piece)itemArt=Finish.feature(Finish.proof(L.t,R.s,L.piles||patchLayouts[L.b],jarColors,chip,L.t===2?sheetView(true):'',L.t===4?spool()[0]:L.t===2?sheet.w+'/'+sheet.h:1));
@@ -948,22 +948,23 @@ function celebrate(m){
   detail='<span class="frStat">'+Finish.caption(L.t,R.hist.length,R.par,tally)+'</span>'
  }
  let growth=m.fresh?ribbon(true,last||canBuy(),m.previous):'';
- let received=m.fresh&&m.n%10===9?'<small class="awardLine">Premio in Regali</small>':'';
+ let received=m.fresh&&m.n%10===9?tr('<small class="awardLine">Premio in Regali</small>'):'';
  const party=festa&&m.n===4&&m.fresh&&goal()===2&&canBuy();
  if(party)growth='';
  const frameIt=!party&&i===0&&last&&m.fresh&&!state.picture&&!state.roomWish&&!Cue.done('hang')&&L.t===0&&Room.printable(L.layers);
- const doneArt=L.t===0&&(last||!m.fresh)?btn(canvasTag('done',420)+'<span>↻ Ristampa</span>','reprint','reprintTicket'):canvasTag('done',420);
- let result='<div class="pcWin" role="status"><div class="pcTicket'+(m.points===3?' frTop':'')+'">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(face(i))+doneArt+Imprint.delivery()+'</div><small>'+client(i)[0]+' · '+client(i)[1]+'</small>':L.t===0?doneArt:itemArt)+'<div class="pcStars" aria-label="'+m.points+' stelle">'+[1,2,3].map(n=>'<i class="'+(n<=m.points?'goldStar':'')+'">'+(n<=m.points?'★':'☆')+'</i>').join('')+'</div><h2>'+(m.fresh&&last?(end?'La vetta è tua!':chapterDone?'Capitolo completato!':m.points===3?'Ordine perfetto!':'Ordine consegnato!'):label)+'</h2>'+detail+
+ const doneArt=L.t===0&&(last||!m.fresh)?btn(canvasTag('done',420)+tr('<span>↻ Ristampa</span>'),'reprint','reprintTicket'):canvasTag('done',420);
+ let result='<div class="pcWin" role="status"><div class="pcTicket'+(m.points===3?' frTop':'')+'">'+(last&&m.fresh?'<div class="pcDelivered">'+portrait(face(i))+doneArt+Imprint.delivery()+'</div><small>'+client(i)[0]+' · '+client(i)[1]+'</small>':L.t===0?doneArt:itemArt)+'<div class="pcStars" aria-label="'+m.points+bi(m.points===1?' stella':' stelle',m.points===1?' star':' stars')+'">'+[1,2,3].map(n=>'<i class="'+(n<=m.points?'goldStar':'')+'">'+(n<=m.points?'★':'☆')+'</i>').join('')+'</div><h2>'+(m.fresh&&last?(end?tr('La vetta è tua!'):chapterDone?tr('Capitolo completato!'):m.points===3?tr('Ordine perfetto!'):tr('Ordine consegnato!')):label)+'</h2>'+detail+
  (last&&m.fresh?'<p>«'+earned+'»</p>':'')+
- '<b>'+sub+'</b>'+(L.t===0&&has(17)&&m.points===3?'<div class="pcGoldNote">'+(gilt()===editions?'Collezione d’oro completa!':'Edizione in oro · '+gilt()+'/'+editions)+'</div>':'')+(piece?'<span class="pcGoods">'+goods.map(a=>types[a.productType]).join(' · ')+' in Creazioni</span>':'')+
- (end&&m.fresh?'<p>90 livelli completati · '+medals()+'/270 ★</p>':'')+Crew.receipt(m.crewReport)+received+(last&&m.fresh&&i>0?'<div class="mailRow">'+Post.link(i-1,'inTicket')+(end?Post.link(i,'inTicket'):'<div id="storyPrompt">'+Stories.prompt()+'</div>')+'</div>':'')+growth+
- (frameIt?btn(Cue.roller+'Prova questa stampa sulla parete · Gratis','hang','pcHang pcCue','id="hangOrder"'):last&&m.fresh?Room.goalNote():'')+
- (party?btn('Scegli il plotter · '+item(2)[1]+' G →','equipment:2','pcMain'):last||!m.fresh?btn(!m.fresh||end?'Mappa dei livelli':chapterDone?'Parti per '+(i===5?'il Garda':'la neve')+' →':'Continua con '+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn('Avanti · '+((m.n+1)%10===9?'Grande commessa':names[codes[m.n+1]])+' →','continue','pcForward'))+'</div></div>';
+ '<b>'+sub+'</b>'+(L.t===0&&has(17)&&m.points===3?'<div class="pcGoldNote">'+(gilt()===editions?tr('Collezione d’oro completa!'):tr('Edizione in oro · ')+gilt()+'/'+editions)+'</div>':'')+(piece?'<span class="pcGoods">'+goods.map(a=>types[a.productType]).join(' · ')+tr(' in Creazioni</span>'):'')+
+ (end&&m.fresh?tr('<p>90 livelli completati · ')+medals()+'/270 ★</p>':'')+Crew.receipt(m.crewReport)+received+(last&&m.fresh&&i>0?'<div class="mailRow">'+Post.link(i-1,'inTicket')+(end?Post.link(i,'inTicket'):'<div id="storyPrompt">'+Stories.prompt()+'</div>')+'</div>':'')+growth+
+ (m.n===0&&m.fresh&&!state.labName&&!Cue.done('style')?btn(Cue.roller+bi('Firma il garage · Gratis','Make it yours · Free'),'firstStyle','pcHang pcCue','id="firstStyle44"'):'')+
+ (frameIt?btn(Cue.roller+tr('Prova questa stampa sulla parete · Gratis'),'hang','pcHang pcCue','id="hangOrder"'):last&&m.fresh?Room.goalNote():'')+
+ (party?btn(tr('Scegli il plotter · ')+item(2)[1]+' G →','equipment:2','pcMain'):last||!m.fresh?btn(!m.fresh||end?tr('Mappa dei livelli'):chapterDone?tr('Parti per ')+(i===5?tr('il Garda'):tr('la neve'))+' →':tr('Continua con ')+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn(tr('Avanti · ')+((m.n+1)%10===9?tr('Grande commessa'):names[codes[m.n+1]])+' →','continue','pcForward'))+'</div></div>';
  root.insertAdjacentHTML('beforeend',result);Post.fill(root);
  if(m.points===3)Finish.perfect(root.querySelector('.pcTicket'));
  if(last&&m.fresh&&!frameIt&&canBuy()&&goal()<10&&!Cue.done('machine'))root.querySelector('.pcTicket .pcGrowth')?.classList.add('pcCue');
  if(L.t===0)plot('done',L.layers+(has(17)&&m.points===3?'G':''),true);else if(piece)workPreview('pcsouvenir',piece);
- if(!last&&m.fresh){
+ if(!last&&m.fresh&&m.n!==0){
   let curtain=root.querySelector('.pcWin');
   if(curtain?.dataset)curtain.dataset.act='continue';
   postTimer=setTimeout(()=>{if(!L||!won||!active)return;
@@ -1026,32 +1027,32 @@ function stitchToTray(i,old,letter){
 }
 const jarColors={a:'#e55435',b:'#1e708a',c:'#f9ba32',d:'#459b61',e:'#915c9c',f:'#2c3457'};
 const jarGlyph={a:'●',b:'≈',c:'✦',d:'▲',e:'◆',f:'☾'};
-const jarName={a:'Rosso',b:'Blu',c:'Giallo',d:'Verde',e:'Viola',f:'Notte'};
+const jarName={a:tr('Rosso'),b:tr('Blu'),c:tr('Giallo'),d:tr('Verde'),e:tr('Viola'),f:tr('Notte')};
 function status(txt,bad=false){
  note=txt;let el=$('pcTip');if(el){el.textContent=txt;el.classList.toggle('pcWarn',bad)}
 }
 function promptText(){
- if(L.repair&&R.fixed)return 'Uno dei tre strati è di un altro ordine. Toccalo nella fila numerata per toglierlo.';
- if(L.t===2&&sel3<0&&R.s.some(Boolean))return 'Trascina un adesivo per spostarlo. Toccalo per staccarlo.';
- if(L.contract&&L.t===2&&sel3<0)return 'Usa tutto il foglio, senza scarti. Due tocchi per ruotare il pezzo.';
- if(L.index===19&&L.contract&&!R.hist.length)return L.leg?'Stessi telai, nuova grafica. Ora stampa per gli ospiti.':'Prima la maglia dello staff, poi quella degli ospiti con gli stessi telai.';
- if(L.t===4)return 'Dal rosso alla stella. Tocca o trascina su ogni foro una volta, senza diagonali.';
- if(L.t===5)return 'Tocca un colore vicino alla stella o alla zona unita. Colora tutta la spilla.';
- if(L.t===0&&!L.daily&&has(17)&&L.index<total()&&R.s.length!==L.layers.length)return 'Ricrea il campione con tre stelle per la versione in oro.';
- if(L.t===0)return R.s.length===L.layers.length?'Annulla uno strato e confronta le immagini.':L.index<3?'Tocca un telaio o scorri in basso sul colore. Parti dallo sfondo.':'Tocca un telaio o trascinalo in giù. Parti dallo sfondo.';
- if(L.t===1)return sel3<0?'Un colore per barattolo. Trascina da uno all’altro o toccali in ordine.':'Scegli un barattolo vuoto o con lo stesso colore in cima.';
- if(L.t===2)return sel3<0?'Trascina tutti gli adesivi sul foglio.'+(sheet.rotation?' Due tocchi per ruotarli.':' Oppure tocca un pezzo e poi il foglio.'):'Tocca una casella per posarlo.'+(sheet.rotation?' Ritocca l’adesivo per ruotarlo.':'');
- if(L.t===3&&slots()-R.s.bar.length===1)return 'Un solo posto libero. Cerca una patch che completi una terna.';
- return 'Forma terne di patch uguali.'+(slots()===8?' La ricamatrice ti dà un ottavo posto.':' Hai solo sette posti sul vassoio.')
+ if(L.repair&&R.fixed)return tr('Uno dei tre strati è di un altro ordine. Toccalo nella fila numerata per toglierlo.');
+ if(L.t===2&&sel3<0&&R.s.some(Boolean))return tr('Trascina un adesivo per spostarlo. Toccalo per staccarlo.');
+ if(L.contract&&L.t===2&&sel3<0)return tr('Usa tutto il foglio, senza scarti. Due tocchi per ruotare il pezzo.');
+ if(L.index===19&&L.contract&&!R.hist.length)return L.leg?tr('Stessi telai, nuova grafica. Ora stampa per gli ospiti.'):tr('Prima la maglia dello staff, poi quella degli ospiti con gli stessi telai.');
+ if(L.t===4)return tr('Dal rosso alla stella. Tocca o trascina su ogni foro una volta, senza diagonali.');
+ if(L.t===5)return tr('Tocca un colore vicino alla stella o alla zona unita. Colora tutta la spilla.');
+ if(L.t===0&&!L.daily&&has(17)&&L.index<total()&&R.s.length!==L.layers.length)return tr('Ricrea il campione con tre stelle per la versione in oro.');
+ if(L.t===0)return R.s.length===L.layers.length?tr('Annulla uno strato e confronta le immagini.'):L.index<3?tr('Tocca un telaio o scorri in basso sul colore. Parti dallo sfondo.'):tr('Tocca un telaio o trascinalo in giù. Parti dallo sfondo.');
+ if(L.t===1)return sel3<0?tr('Un colore per barattolo. Trascina da uno all’altro o toccali in ordine.'):tr('Scegli un barattolo vuoto o con lo stesso colore in cima.');
+ if(L.t===2)return sel3<0?tr('Trascina tutti gli adesivi sul foglio.')+(sheet.rotation?tr(' Due tocchi per ruotarli.'):tr(' Oppure tocca un pezzo e poi il foglio.')):tr('Tocca una casella per posarlo.')+(sheet.rotation?tr(' Ritocca l’adesivo per ruotarlo.'):'');
+ if(L.t===3&&slots()-R.s.bar.length===1)return tr('Un solo posto libero. Cerca una patch che completi una terna.');
+ return tr('Forma terne di patch uguali.')+(slots()===8?tr(' La ricamatrice ti dà un ottavo posto.'):tr(' Hai solo sette posti sul vassoio.'))
 }
 function meterLine(){
  let t=L.t,s=R.s,bar='';
- if(!t)bar=s.length+' / '+L.layers.length+' telai';
- if(t===1)bar=R.hist.length+(R.hist.length===1?' travaso':' travasi')+' · minimo '+R.par;
- if(t===2)bar=s.filter(Boolean).length+' / '+s.length+' adesivi';
- if(t===3)bar=((L.piles||patchLayouts[L.b]).join('').length-s.piles.join('').length-s.bar.length)/3+' / '+((L.piles||patchLayouts[L.b]).join('').length/3)+' terne';
- if(t===4)bar=s.length+' / '+(spool()[0]**2-spool()[3].length)+' punti';
- if(t===5)bar=R.hist.length+(R.hist.length===1?' mossa':' mosse')+' · ★★★ entro '+(R.par+allowance());
+ if(!t)bar=s.length+' / '+L.layers.length+tr(' telai');
+ if(t===1)bar=R.hist.length+(R.hist.length===1?tr(' travaso'):tr(' travasi'))+tr(' · minimo ')+R.par;
+ if(t===2)bar=s.filter(Boolean).length+' / '+s.length+tr(' adesivi');
+ if(t===3)bar=((L.piles||patchLayouts[L.b]).join('').length-s.piles.join('').length-s.bar.length)/3+' / '+((L.piles||patchLayouts[L.b]).join('').length/3)+tr(' terne');
+ if(t===4)bar=s.length+' / '+(spool()[0]**2-spool()[3].length)+tr(' punti');
+ if(t===5)bar=R.hist.length+(R.hist.length===1?tr(' mossa'):tr(' mosse'))+tr(' · ★★★ entro ')+(R.par+allowance());
  return bar
 }
 function flagged(id){return highlight.includes(id)?' pcHinted':''}
@@ -1060,65 +1061,65 @@ function rackView(){
   let at=R.s.indexOf(id);
   return btn(canvasTag('ink'+i,200)+'<span>'+inks[id].name+'</span>'+(at<0?'':'<b>'+(at+1)+'</b>'),'ink:'+id,'pcFrame'+('iurowFYJD'.includes(id)?' pcPale':'')+(at>=0?' printed':'')+flagged(id),R.fixed||at>=0||R.s.length===L.layers.length?'disabled':'')
  }).join('');
- let slots=Array.from(L.layers,(_,i)=>R.fixed&&R.s[i]?btn(canvasTag('slot'+i,100)+'<b>'+(i+1)+'</b>','strip:'+i,'stripPick'+flagged('strip'+i),'aria-label="Togli strato '+(i+1)+' · '+inks[R.s[i]].name+'"'):'<span class="'+(R.s[i]?('iurowFYJD'.includes(R.s[i])?'pcFull pcPale':'pcFull'):'')+'">'+(R.s[i]?canvasTag('slot'+i,100):i+1)+'</span>').join('');
- return '<div class="pcProof"><div><small>Campione</small><div class="pcSample">'+canvasTag('goal')+'</div></div><div class="pcActual"><small>La tua stampa</small><div class="pcPrintArea">'+canvasTag('proof')+(stamp?Press.sheet:'')+'</div></div></div><div class="pcSlots">'+slots+'</div><div class="pcFrames" style="--cols:'+Math.ceil(L.rack.length/2)+'">'+items+'</div>'
+ let slots=Array.from(L.layers,(_,i)=>R.fixed&&R.s[i]?btn(canvasTag('slot'+i,100)+'<b>'+(i+1)+'</b>','strip:'+i,'stripPick'+flagged('strip'+i),tr('aria-label="Togli strato ')+(i+1)+' · '+inks[R.s[i]].name+'"'):'<span class="'+(R.s[i]?('iurowFYJD'.includes(R.s[i])?'pcFull pcPale':'pcFull'):'')+'">'+(R.s[i]?canvasTag('slot'+i,100):i+1)+'</span>').join('');
+ return tr('<div class="pcProof"><div><small>Campione</small><div class="pcSample">')+canvasTag('goal')+tr('</div></div><div class="pcActual"><small>La tua stampa</small><div class="pcPrintArea">')+canvasTag('proof')+(stamp?Press.sheet:'')+'</div></div></div><div class="pcSlots">'+slots+'</div><div class="pcFrames" style="--cols:'+Math.ceil(L.rack.length/2)+'">'+items+'</div>'
 }
 function jarView(){
  return '<div class="pcJars" style="--per:'+Math.ceil(R.s.length/2)+'">'+R.s.map((s,i)=>{
   let ok=s.length===4&&s===s[0].repeat(4);
   let to=sel3>=0&&pour(R.s,sel3,i),teach=!isPreview&&!Cue.done('game1')&&!R.hist.length&&!highlight.length;
-  return btn('<div class="pcGlass'+(to&&teach?' pcCue':'')+'">'+[...s].map(c=>'<div style="background:'+jarColors[c]+'">'+jarGlyph[c]+'</div>').join('')+'</div><b>'+(ok?'✓':i+1)+'</b>','jar:'+i,'pcJar'+(to?' pcDropTarget':'')+(i===sel3?' pcPour':'')+(ok?' pcSealed':'')+flagged(i),'aria-pressed="'+(i===sel3)+'" aria-label="Barattolo '+(i+1)+(s?' · dall’alto '+[...s].reverse().map(c=>jarName[c]).join(', '):' vuoto')+(to?' · puoi versare qui':'')+'"')
+  return btn('<div class="pcGlass'+(to&&teach?' pcCue':'')+'">'+[...s].map(c=>'<div style="background:'+jarColors[c]+'">'+jarGlyph[c]+'</div>').join('')+'</div><b>'+(ok?'✓':i+1)+'</b>','jar:'+i,'pcJar'+(to?' pcDropTarget':'')+(i===sel3?' pcPour':'')+(ok?' pcSealed':'')+flagged(i),'aria-pressed="'+(i===sel3)+tr('" aria-label="Barattolo ')+(i+1)+(s?tr(' · dall’alto ')+[...s].reverse().map(c=>jarName[c]).join(', '):tr(' vuoto'))+(to?tr(' · puoi versare qui'):'')+'"')
  }).join('')+'</div>'
 }
 function patchView(){
  let content=R.s.piles.map((p,i)=>{
   let top=p.slice(-1),more=p.slice(-2,-1);
   return btn((more?'<span class="pcUnder">'+chip(more)+'</span>':'')+(top?'<span class="pcTop">'+chip(top)+'</span><b>'+p.length+'</b>':''),
-   'take:'+i,'pcPile'+flagged(i),top?'aria-label="Pila '+(i+1)+' · '+badgeName[top.charCodeAt(0)-97]+' · '+p.length+' rimaste"':'disabled')
+   'take:'+i,'pcPile'+flagged(i),top?tr('aria-label="Pila ')+(i+1)+' · '+badgeName[top.charCodeAt(0)-97]+' · '+p.length+tr(' rimaste"'):'disabled')
  }).join('');
  return '<div class="pcPiles" style="--per:'+(R.s.piles.length>6?4:3)+'">'+content+'</div><div class="pcBox'+(slots()-R.s.bar.length===1?' bnLastSlot':'')+(slots()===8?' pcEight':'')+'">'+Array.from({length:slots()},(_,i)=>'<span class="'+(R.s.bar[i]&&R.s.bar.includes(R.s.bar[i].repeat(2))?'bnPair':'')+'">'+(R.s.bar[i]?chip(R.s.bar[i]):'')+'</span>').join('')+'</div>'
 }
 function sheetView(artOnly=false){
- let grid=Array.from({length:sheet.w*sheet.h},(_,i)=>btn(sheet.holes.includes(i)?'×':'','cell:'+i,(sheet.holes.includes(i)?'pcHole':'')+flagged('c'+i),'aria-label="Riga '+(1+Math.floor(i/sheet.w))+' colonna '+(i%sheet.w+1)+'"')).join('');
+ let grid=Array.from({length:sheet.w*sheet.h},(_,i)=>btn(sheet.holes.includes(i)?'×':'','cell:'+i,(sheet.holes.includes(i)?'pcHole':'')+flagged('c'+i),tr('aria-label="Riga ')+(1+Math.floor(i/sheet.w))+tr(' colonna ')+(i%sheet.w+1)+'"')).join('');
  let laid=R.s.map((q,i)=>{
   if(!q)return '';
   let p=shape(sheet.parts[i],q.r),w=Math.max(...p.map(c=>c[0]))+1,h=Math.max(...p.map(c=>c[1]))+1;
   return '<div class="pcGlued" data-glue="'+i+'" style="top:'+100*q.y/sheet.h+'%;left:'+100*q.x/sheet.w+'%;width:'+100*w/sheet.w+'%;height:'+100*h/sheet.h+'%">'+pieceIcon(i,q.r)+'</div>'
  }).join('');
  if(artOnly)return laid;
- let bench=R.s.map((q,i)=>btn(q?'✓':pieceIcon(i,R.twists[i]),'piece:'+i,'pcPiece'+(sel3===i?' pcSelect':'')+flagged(i),'aria-label="Adesivo '+badgeName[i]+'" '+(q?'disabled':''))).join('');
+ let bench=R.s.map((q,i)=>btn(q?'✓':pieceIcon(i,R.twists[i]),'piece:'+i,'pcPiece'+(sel3===i?' pcSelect':'')+flagged(i),tr('aria-label="Adesivo ')+badgeName[i]+'" '+(q?'disabled':''))).join('');
  return '<div class="pcBoard" id="pcBoard" style="--w:'+sheet.w+';--h:'+sheet.h+'">'+grid+laid+'</div><div class="pcPieces '+(sheet.parts.length>5?'pcDouble':'')+'" style="--per:'+(sheet.parts.length>5?Math.ceil(sheet.parts.length/2):sheet.parts.length)+'">'+bench+'</div>'
 }
 function render(){
  let counter=score(),content=[rackView,jarView,sheetView,patchView,stitchView,enamelView][L.t](),n=L.index+1;
  let segs=Array.from({length:5},(_,k)=>'<i class="'+(k<L.k?'passed':k===L.k?'on':'')+'"></i>').join('');
- let trail='<div class="pcHead">'+portrait(face(L.b))+'<div><small>'+client(L.b)[0]+' · '+client(L.b)[1]+'</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>Livello '+id2(n)+' / 90</small><div>'+segs+'</div></div></div>';
- let title=L.k===4&&committed(L.b)?(L.large?'Maxi ordine':L.hard?'Difficile':'Consegna')+' · '+orderFee(L.b,Number(L.bet))+' G':L.hard?'Difficile · +55 G':L.large?'Maxi ordine · +80 G':L.k===4?'Consegna':L.t===0?L.title:'Prova '+(L.k+1)+'/5';
+ let trail='<div class="pcHead">'+portrait(face(L.b))+'<div><small>'+client(L.b)[0]+' · '+client(L.b)[1]+'</small><b>'+names[L.t]+tr('</b></div><div class="pcStage"><small>Livello ')+id2(n)+' / 90</small><div>'+segs+'</div></div></div>';
+ let title=L.k===4&&committed(L.b)?(L.large?tr('Maxi ordine'):L.hard?tr('Difficile'):tr('Consegna'))+' · '+orderFee(L.b,Number(L.bet))+' G':L.hard?tr('Difficile · +55 G'):L.large?tr('Maxi ordine · +80 G'):L.k===4?tr('Consegna'):L.t===0?L.title:bi('Prova ','Puzzle ')+(L.k+1)+'/5';
  let extra=gainFor(L.t)+(L.b===4&&helped(3)?10:favor(L.b-1)==='share'?15:0);
- if(extra&&L.index===total()&&L.k!==4)title=(gainFor(L.t)?types[toolsFor(L.t)[0]]:'Bottega')+' · +'+extra+' G';
+ if(extra&&L.index===total()&&L.k!==4)title=(gainFor(L.t)?types[toolsFor(L.t)[0]]:tr('Bottega'))+' · +'+extra+' G';
  if(L.contract){
-  trail='<div class="pcHead specialJob">'+portrait(face(L.b))+'<div><small>Grande commessa · '+client(L.b)[0]+'</small><b>'+L.contract+'</b></div><div class="pcStage"><small>Liv. '+n+'</small><b>'+ (L.leg+1)+' / '+L.parts+'</b></div></div>';
-  title=(L.t?names[L.t]:L.index===19?L.title:'Stampa')+(L.leg===L.parts-1&&committed(L.b)?' · '+orderFee(L.b,Number(L.bet))+' G':'')
+  trail='<div class="pcHead specialJob">'+portrait(face(L.b))+tr('<div><small>Grande commessa · ')+client(L.b)[0]+'</small><b>'+L.contract+tr('</b></div><div class="pcStage"><small>Liv. ')+n+'</small><b>'+ (L.leg+1)+' / '+L.parts+'</b></div></div>';
+  title=(L.t?names[L.t]:L.index===19?L.title:tr('Stampa'))+(L.leg===L.parts-1&&committed(L.b)?' · '+orderFee(L.b,Number(L.bet))+' G':'')
  }
  if(teamDemo){
-  title=staff(0)?'Mia · Stella protetta':'Teo · 2/3 perfetti';
-  trail='<div class="pcHead">'+Crew.face(staff(0)?0:1)+'<div><small>Prova di squadra</small><b>Stampa con '+people[state.team[0]][0]+'</b></div></div>'
+  title=staff(0)?tr('Mia · Stella protetta'):tr('Teo · 2/3 perfetti');
+  trail='<div class="pcHead">'+Crew.face(staff(0)?0:1)+tr('<div><small>Prova di squadra</small><b>Stampa con ')+people[state.team[0]][0]+'</b></div></div>'
  }
  if(stickerDemo){
-  title='Sposta gli adesivi';
-  trail='<div class="pcHead">'+portrait(0)+'<div><small>Prova libera · Dolomiti</small><b>'+names[L.t]+'</b></div></div>'
+  title=tr('Sposta gli adesivi');
+  trail='<div class="pcHead">'+portrait(0)+tr('<div><small>Prova libera · Dolomiti</small><b>')+names[L.t]+'</b></div></div>'
  }else if(isPreview){
-  title=L.t===4?'Ricamo':'Spilla';
-  trail='<div class="pcHead">'+portrait(0)+'<div><small>Prova libera · Garda</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>'+(L.t===4?'1':'2')+' di 2</small></div></div>'
+  title=L.t===4?tr('Ricamo'):tr('Spilla');
+  trail='<div class="pcHead">'+portrait(0)+tr('<div><small>Prova libera · Garda</small><b>')+names[L.t]+'</b></div><div class="pcStage"><small>'+(L.t===4?'1':'2')+tr(' di 2</small></div></div>')
  }
  if(L.daily){
-  let info=L.daily;title=dayScore(info.d)?'Rigioca':'Sfida di oggi';
+  let info=L.daily;title=dayScore(info.d)?tr('Rigioca'):tr('Sfida di oggi');
   trail='<div class="pcHead">'+portrait(info.who)+'<div><small>'+info.title+'</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>'+DayClub.short(info.d)+'</small></div></div>'
  }
- mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore','aria-label="Punteggio e regole"')+(L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):teamDemo?'<span class="pcDemo">'+(staff(0)?'Prova ad annullare':'3 stelle per +60 G')+'</span>':isPreview?'<span class="pcDemo">La partita resta invariata</span>':ribbon())+'<span class="pcRun">'+(isPreview||teamDemo?'':L.daily?(DayClub.seasonal?stamps(L.daily)+'/7':DayClub.short(L.daily.d)):(L.index<total()?'Riprova':(C.chain%3===2&&!R.usedHint&&hintPenalty()===0?'Paga ×2':'Serie '+(C.chain%3)+'/3')))+'</span></div></div>'+
+ mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore',tr('aria-label="Punteggio e regole"'))+(L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):teamDemo?'<span class="pcDemo">'+(staff(0)?tr('Prova ad annullare'):tr('3 stelle per +60 G'))+'</span>':isPreview?tr('<span class="pcDemo">La partita resta invariata</span>'):ribbon())+'<span class="pcRun">'+(isPreview||teamDemo?'':L.daily?(DayClub.seasonal?stamps(L.daily)+'/7':DayClub.short(L.daily.d)):(L.index<total()?tr('Riprova'):(C.chain%3===2&&!R.usedHint&&hintPenalty()===0?tr('Paga ×2'):tr('Serie ')+(C.chain%3)+'/3')))+'</span></div></div>'+
  '<div class="pcAdvice" aria-live="polite" id="pcTip">'+(note||promptText())+'</div>'+
  '<div class="pcActions">'+Bench.commands(btn,icon,staff(0)&&!R.help,R.hist.length,L.leg,R.hist.length&&score(true)<counter,R.help<freeClues()?0:counter>1?1:2,R.hintShown)+'</div>'+
- (R.failed?'<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>'+btn(L.leg?'Rifai la commessa':'Riprova subito','reset','pcMain')+btn('Annulla la mossa'+(score(true)<counter?' · −1★':''),'back','pcPlain')+btn(L.daily?'Sfida di oggi':'Mappa','map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
+ (R.failed?tr('<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>')+btn(L.leg?tr('Rifai la commessa'):tr('Riprova subito'),'reset','pcMain')+btn(tr('Annulla la mossa')+(score(true)<counter?' · −1★':''),'back','pcPlain')+btn(L.daily?tr('Sfida di oggi'):tr('Mappa'),'map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
  if(R.fixed)root.querySelector('.pcSlots')?.classList.add('findSpoil');
  if(!R.failed&&!L.repair)Cue.suggest(L.t,root,R.hist,sel3,highlight);
  if(L.t===0){
@@ -1130,10 +1131,10 @@ function render(){
 function removeSpoil(i){
  if(!R.fixed||!R.s[i]||L.index!==9)return;
  if(L.layers.includes(R.s[i])){
-  R.undo++;note='Questo strato serve. Cerca la forma che manca nel campione.';highlight=[];buzz(15);sound.hit('tap')
+  R.undo++;note=tr('Questo strato serve. Cerca la forma che manca nel campione.');highlight=[];buzz(15);sound.hit('tap')
  }else{
   delete R.hintShown;R.fixed=false;R.s=R.s.slice(0,i)+R.s.slice(i+1);R.hist=['',R.s[0]];highlight=[];
-  sound.hit('peel');buzz([7,24,9]);note='Recuperata! Ora completa la stampa.'
+  sound.hit('peel');buzz([7,24,9]);note=tr('Recuperata! Ora completa la stampa.')
  }
  rememberRun();render()
 }
@@ -1144,17 +1145,17 @@ function selectFrame(id){
 }
 Bench.jars(root,()=>active&&L?.t===1&&R&&!won&&!pop.open?R.s:null,pour,(from,to,ok)=>{
  if(ok){sel3=from;jar(to)}
- else{render();if(to>=0&&to!==from)status('Versa nel vuoto o sullo stesso colore.',true)}
+ else{render();if(to>=0&&to!==from)status(tr('Versa nel vuoto o sullo stesso colore.'),true)}
 });
 function jar(i){
  highlight=[];note='';
  if(sel3===i){sel3=-1;return render()}
  if(sel3<0){
-  if(!R.s[i])return status('Prima scegli il barattolo da versare.');
+  if(!R.s[i])return status(tr('Prima scegli il barattolo da versare.'));
   sel3=i;render();moveArt(root.querySelector('.pcPour'),[{transform:'translateY(0)'},{transform:'translateY(-9px)'}],285);return
  }
  let a=pour(R.s,sel3,i);
- if(!a){sel3=i;note=R.s[i].length===4?'È pieno. Hai selezionato il '+(i+1)+'. Toccalo per deselezionarlo.':'Hai selezionato il '+(i+1)+'. Versa nel vuoto o sullo stesso colore.';return render()}
+ if(!a){sel3=i;note=R.s[i].length===4?tr('È pieno. Hai selezionato il ')+(i+1)+bi('. Toccalo per deselezionarlo.','. Tap it again to deselect.'):tr('Hai selezionato il ')+(i+1)+bi('. Versa nel vuoto o sullo stesso colore.','. Pour into an empty jar or onto a matching colour.');return render()}
  let src=sel3,n=a[i].length-R.s[i].length;
  commit(a,'drop');inkFlow(src,i,n,a[i].slice(-1))
 }
@@ -1177,13 +1178,13 @@ function cell(k){
  if(old>=0){
   let lifted=liftSticker(old),a=R.s.slice();a[old]=null;R.undo++;commit(a,'peel');sel3=old;render();showSticker(lifted);return
  }
- let i=sel3;if(i<0)return status('Tocca prima uno degli adesivi qui sotto.');
+ let i=sel3;if(i<0)return status(tr('Tocca prima uno degli adesivi qui sotto.'));
  let choices=[],r=R.twists[i];
  for(let [dx,dy] of shape(sheet.parts[i],r)){
   let z=fitting(sheet,R.s,i,k%sheet.w-dx,Math.floor(k/sheet.w)-dy,r);
   if(z)choices.push(z)
  }
- if(!choices.length)return status('Qui non entra. '+(sheet.rotation?'Prova a ruotarlo.':'Prova un’altra posizione.'),true);
+ if(!choices.length)return status(tr('Qui non entra. ')+(sheet.rotation?tr('Prova a ruotarlo.'):tr('Prova un’altra posizione.')),true);
  let guide=choices.find(z=>z.cells.every(c=>highlight.includes('c'+c)));if(guide)return place(i,guide);
  if(choices.length>1){
   let distance=q=>q.cells.reduce((s,n)=>s+(n%sheet.w-k%sheet.w)**2+(Math.floor(n/sheet.w)-Math.floor(k/sheet.w))**2,0);
@@ -1193,49 +1194,49 @@ function cell(k){
 }
 function hint(){
  if(R.failed||won)return;
- let undoMsg='Da qui non si chiude. Annulla una mossa e riprova.';
+ let undoMsg=tr('Da qui non si chiude. Annulla una mossa e riprova.');
  highlight=[];sel3=-1;
  if(R.fixed){
   let x=[...R.s].findIndex(id=>!L.layers.includes(id));
-  note='Togli lo strato '+(x+1)+' · '+inks[R.s[x]].name;highlight=['strip'+x]
+  note=tr('Togli lo strato ')+(x+1)+' · '+inks[R.s[x]].name;highlight=['strip'+x]
  }else if(L.t===0){
   let i=0;while(i<R.s.length&&R.s[i]===L.layers[i])i++;
-  if(i<R.s.length)note='Per la sequenza suggerita torna a '+i+' telai.';
-  else{highlight=[L.layers[i]];note='Prossimo telaio · '+inks[L.layers[i]].name}
+  if(i<R.s.length)note=tr('Per la sequenza suggerita torna a ')+i+tr(' telai.');
+  else{highlight=[L.layers[i]];note=tr('Prossimo telaio · ')+inks[L.layers[i]].name}
  }
  if(L.t===1){
   let a=sortPlan(R.s)?.[0];
-  if(a){sel3=a[0];highlight=[a[1]];note='Versa dal '+(a[0]+1)+' al '+(a[1]+1)+'.'}
+  if(a){sel3=a[0];highlight=[a[1]];note=tr('Versa dal ')+(a[0]+1)+tr(' al ')+(a[1]+1)+'.'}
   else note=undoMsg
  }
  if(L.t===2){
   let p=fitPlan(sheet,R.s)[0]?.[0];
-  if(p){sel3=p.i;R.twists[p.i]=p.r;highlight=[p.i,...p.cells.map(c=>'c'+c)];note='Sistema l’adesivo nelle caselle dorate.'}
+  if(p){sel3=p.i;R.twists[p.i]=p.r;highlight=[p.i,...p.cells.map(c=>'c'+c)];note=tr('Sistema l’adesivo nelle caselle dorate.')}
   else note=undoMsg
  }
- if(L.t===4){let a=stitchPlan(spool(),R.s);if(a){highlight=[a[0]];note='Cuci il punto evidenziato.'}else note=undoMsg}
- if(L.t===5){let c=enamelPlan(R.s)[0];highlight=[c];note='Ora scegli '+jarName[c].toLowerCase()+'.'}
+ if(L.t===4){let a=stitchPlan(spool(),R.s);if(a){highlight=[a[0]];note=tr('Cuci il punto evidenziato.')}else note=undoMsg}
+ if(L.t===5){let c=enamelPlan(R.s)[0];highlight=[c];note=tr('Ora scegli ')+jarName[c].toLowerCase()+'.'}
  if(L.t===3){
-  let a=patchPlan(R.s);if(a){highlight=[a[0]];note='Prendi la patch evidenziata.'}
-  else note='Prova ad annullare una mossa per aprire un’altra strada.'
+  let a=patchPlan(R.s);if(a){highlight=[a[0]];note=tr('Prendi la patch evidenziata.')}
+  else note=tr('Prova ad annullare una mossa per aprire un’altra strada.')
  }
  if(highlight.length){
   if(!R.hintShown)R.help++;
   R.hintShown=true;
   if(staff(0)&&R.help===1)note='Mia · '+note
- }else note+=' Indizio gratis.';
+ }else note+=tr(' Indizio gratis.');
  rememberRun();render()
 }
 function rules(){
  let n=allowance(),msg=[
- 'Trascina un telaio verso il basso per stendere il colore, oppure toccalo. Ogni strato copre il precedente.',
- 'Trascina un barattolo su un altro o tocca prima quello di partenza e poi quello di arrivo. Si sposta tutto il colore che ci sta. Ogni colore deve finire in un solo barattolo.',
- 'Trascina un adesivo sul foglio o tocca un pezzo e poi una casella. Sul foglio, trascinalo per spostarlo gratis o toccalo per staccarlo.'+(sheet?.rotation?' Tocca due volte un pezzo libero per girarlo.':''),
- 'Completa le terne prima di esaurire i posti. Sotto ogni patch puoi intravedere la successiva.',
- 'Parti dal filo rosso. Trascina o tocca un foro alla volta, solo in orizzontale o verticale. Devi passarli tutti prima di chiudere sulla stella. Tocca il foro precedente per tornare indietro.',
- 'Tocca lo smalto sulla spilla o nella fila sotto. La zona della stella cambia colore e assorbe le caselle dello stesso colore che toccano un suo lato. Unisci tutta la spilla. Il minimo è di '+R.par+' mosse.'
+ tr('Trascina un telaio verso il basso per stendere il colore, oppure toccalo. Ogni strato copre il precedente.'),
+ tr('Trascina un barattolo su un altro o tocca prima quello di partenza e poi quello di arrivo. Si sposta tutto il colore che ci sta. Ogni colore deve finire in un solo barattolo.'),
+ tr('Trascina un adesivo sul foglio o tocca un pezzo e poi una casella. Sul foglio, trascinalo per spostarlo gratis o toccalo per staccarlo.')+(sheet?.rotation?tr(' Tocca due volte un pezzo libero per girarlo.'):''),
+ tr('Completa le terne prima di esaurire i posti. Sotto ogni patch puoi intravedere la successiva.'),
+ tr('Parti dal filo rosso. Trascina o tocca un foro alla volta, solo in orizzontale o verticale. Devi passarli tutti prima di chiudere sulla stella. Tocca il foro precedente per tornare indietro.'),
+ tr('Tocca lo smalto sulla spilla o nella fila sotto. La zona della stella cambia colore e assorbe le caselle dello stesso colore che toccano un suo lato. Unisci tutta la spilla. Il minimo è di ')+R.par+tr(' mosse.')
  ][L.t];
- show('<small>'+(L.daily?'Sfida di oggi':isPreview?'Prova libera':'Livello '+(L.index+1))+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p>'+(L.contract?'<p>'+L.contract+' · '+L.parts+' '+(L.parts>1?'prove con stelle condivise. Da capo ricomincia tutta la commessa.':'prova. Tocca lo strato estraneo per toglierlo gratis.')+'</p>':'')+(staff(0)?'<p>Mia · Un indizio gratis e una stella protetta sulle correzioni.</p>':'')+(staff(1)&&!teamDemo?'<p>Teo · +5 G per livello nuovo. Tre stelle in '+(Crew.stats(1).perfect%3)+'/3 nuovi livelli per altri 60 G.</p>':'')+'<p>Correzioni gratuite rimaste · '+Math.max(0,n-effort())+' su '+n+'.'+([1,5].includes(L.t)?' Ogni mossa oltre il minimo di '+R.par+' conta come correzione.':'')+' Gli indizi extra costano una stella. Rivedere lo stesso indizio è gratis.</p><p>'+(L.daily?'La sfida non cambia la serie dei 90 livelli. Puoi riscuotere il premio una volta al giorno.':'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.')+'</p><button class="primary" onclick="pop.close()">Continua</button>')
+ show('<small>'+(L.daily?tr('Sfida di oggi'):isPreview?tr('Prova libera'):tr('Livello ')+(L.index+1))+'</small><h2>'+names[L.t]+'</h2><p>'+msg+'</p>'+(L.contract?'<p>'+L.contract+' · '+L.parts+' '+(L.parts>1?tr('prove con stelle condivise. Da capo ricomincia tutta la commessa.'):tr('prova. Tocca lo strato estraneo per toglierlo gratis.'))+'</p>':'')+(staff(0)?tr('<p>Mia · Un indizio gratis e una stella protetta sulle correzioni.</p>'):'')+(staff(1)&&!teamDemo?tr('<p>Teo · +5 G per livello nuovo. Tre stelle in ')+(Crew.stats(1).perfect%3)+tr('/3 nuovi livelli per altri 60 G.</p>'):'')+tr('<p>Correzioni gratuite rimaste · ')+Math.max(0,n-effort())+tr(' su ')+n+'.'+([1,5].includes(L.t)?tr(' Ogni mossa oltre il minimo di ')+R.par+tr(' conta come correzione.'):'')+tr(' Gli indizi extra costano una stella. Rivedere lo stesso indizio è gratis.</p><p>')+(L.daily?tr('La sfida non cambia la serie dei 90 livelli. Puoi riscuotere il premio una volta al giorno.'):tr('Ogni tre vittorie di fila la paga base raddoppia. Gli indizi gratuiti mantengono la serie.'))+tr('</p><button class="primary" onclick="pop.close()">Continua</button>'))
 }
 function act(action){
  if(hand)return;
@@ -1257,6 +1258,7 @@ function act(action){
  if(key==='map')return map(L&&!(won&&L.index===total()-1)?chapter(L.b):undefined);
  if(key==='audio')return sound.settings();
  if(key==='reprint'&&won&&L?.t===0&&!L.daily)return Press.open({title:L.title,layers:L.layers+(has(17)&&score()===3?'G':'')});
+ if(key==='firstStyle'&&won&&L?.index===0)return Room.open();
  if(key==='hang'&&won&&L?.k===4&&L.t===0&&!isPreview)return Room.open(L.layers+(has(17)&&score()===3?'G':''));
  if(key==='next'){if(won&&L?.k===4&&$('hangOrder'))Cue.mark('hang');return next()}
  if(key==='open')return openLevel(i);
@@ -1406,11 +1408,11 @@ root.addEventListener('pointerup',e=>{
  e.preventDefault();
  if(h.from&&(!h.drop||h.from.x===h.drop.x&&h.from.y===h.drop.y)){
   render();
-  if(!h.drop)status('Qui non entra. L’adesivo resta al suo posto.',true);
+  if(!h.drop)status(tr('Qui non entra. L’adesivo resta al suo posto.'),true);
   return
  }
  if(h.drop)place(h.i,h.drop);
- else{sel3=h.i;note='Sposta l’adesivo finché le caselle si illuminano.';render()}
+ else{sel3=h.i;note=tr('Sposta l’adesivo finché le caselle si illuminano.');render()}
 });
 function cancelPiece(e){
  if(!holding||e.pointerId!=null&&holding.id!==e.pointerId)return;

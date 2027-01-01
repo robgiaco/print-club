@@ -1,30 +1,30 @@
 // A posted print is reconstructed from the signed order, even for an older save.
 const Post=(()=>{
  const notes=[
- ['Le tue maglie sono arrivate in vetta prima di me. Quelli in foto hanno riaperto il sentiero!','La terrazza è finita. Ho tenuto l’ultima maglia per il primo ospite.'],
- ['Le nuove iscritte si sono presentate al via tutte insieme. Le riconosci?','Sul podio ha alzato la maglia al posto della coppa. Poi l’ha regalata alla sua allenatrice.'],
- ['Il tuo cartone è diventato un cartello. Ora nessuno sbaglia più tenda.','Sono partite anche le ultime confezioni. Una è finita in un campeggio in Norvegia!'],
- ['Il laboratorio vicino ha riaperto. Ci siamo fatti la prima foto tutti assieme.','Ogni ospite ha trovato la tua serie numerata in camera. La 001 l’ho tenuta io.'],
- ['Con la prima quota l’illustratrice ha stampato una piccola serie tutta sua.','La tavoletta nuova è arrivata. Guarda come sta il suo disegno in vetrina!'],
- ['Hanno portato la tua maglia nella prima uscita del soccorso. Rientrati tutti al sicuro.','La spedizione è partita. Questa è la nostra ultima mattina al campo base.'],
- ['Il primo giorno di vela, ognuno con la sua sacca di scampoli.','Tutto esaurito sul battello. Il capitano ha ordinato la sua per primo.'],
- ['Mio fratello ha finito il giro sulla bici adattata. Guardalo in testa al gruppo!','La maglia della gara è già piena di firme. La prima era la mia.'],
- ['Guarda i segnapassi. Le lucine in mezzo sono lucciole vere.','Con le spille abbiamo pagato un mese di sorveglianza. Le lucciole sono tornate.'],
- ['Gli artigiani hanno posato l’ultima asse. Tutti in divisa, persino per la foto.','Il parapetto è nuovo. Questa sera ci sediamo tutti qui a guardare il lago.'],
- ['I ragazzi della veleria hanno portato la loro metà a bordo. Ci siamo incontrati al largo.','Abbiamo steso le tue maglie ad asciugare. Da lontano sembravano vele.'],
- ['Le vedette si vedevano fin dall’altra riva. Grazie per aver pensato a loro.','La nuova radio ci ha sentiti dalla boa più lontana. Oggi nessuno ha perso la rotta.'],
- ['Stanotte nessuno ha avuto freddo. I tuoi ritagli sono ancora cuciti sulle coperte.','Ci siamo svegliati con il fuoco ancora acceso. La legna ci basta per una settimana.'],
- ['Il pettorale numero uno è già passato per tre mani. Tutti hanno potuto gareggiare.','I noleggi sono pagati. Domattina si torna in pista!'],
- ['Le ultime guide hanno seguito i tuoi segnavia fino alle tende.','La navetta ha fatto quattro viaggi. Abbiamo brindato con l’ultimo autista.'],
- ['La sarta ha venduto tutto. Le abbiamo lasciato il posto anche per domani.','Un banco lungo tutta la piazza. L’ultima felpa l’ha comprata il sindaco.'],
- ['La classe ha rifatto il disegno di mia nonna. Le sarebbe piaciuto.','Il museo lo ha messo in vetrina, accanto all’originale di mia nonna.'],
- ['Le guide hanno portato in cima la tua ultima stampa. Il prossimo tratto lo apriamo insieme.','Guarda quante luci sul sentiero che avete salvato. Da qui si vede perfino il garage.']
+ [tr('Le tue maglie sono arrivate in vetta prima di me. Quelli in foto hanno riaperto il sentiero!'),tr('La terrazza è finita. Ho tenuto l’ultima maglia per il primo ospite.')],
+ [tr('Le nuove iscritte si sono presentate al via tutte insieme. Le riconosci?'),tr('Sul podio ha alzato la maglia al posto della coppa. Poi l’ha regalata alla sua allenatrice.')],
+ [tr('Il tuo cartone è diventato un cartello. Ora nessuno sbaglia più tenda.'),tr('Sono partite anche le ultime confezioni. Una è finita in un campeggio in Norvegia!')],
+ [tr('Il laboratorio vicino ha riaperto. Ci siamo fatti la prima foto tutti assieme.'),tr('Ogni ospite ha trovato la tua serie numerata in camera. La 001 l’ho tenuta io.')],
+ [tr('Con la prima quota l’illustratrice ha stampato una piccola serie tutta sua.'),tr('La tavoletta nuova è arrivata. Guarda come sta il suo disegno in vetrina!')],
+ [tr('Hanno portato la tua maglia nella prima uscita del soccorso. Rientrati tutti al sicuro.'),tr('La spedizione è partita. Questa è la nostra ultima mattina al campo base.')],
+ [tr('Il primo giorno di vela, ognuno con la sua sacca di scampoli.'),tr('Tutto esaurito sul battello. Il capitano ha ordinato la sua per primo.')],
+ [tr('Mio fratello ha finito il giro sulla bici adattata. Guardalo in testa al gruppo!'),tr('La maglia della gara è già piena di firme. La prima era la mia.')],
+ [tr('Guarda i segnapassi. Le lucine in mezzo sono lucciole vere.'),tr('Con le spille abbiamo pagato un mese di sorveglianza. Le lucciole sono tornate.')],
+ [tr('Gli artigiani hanno posato l’ultima asse. Tutti in divisa, persino per la foto.'),tr('Il parapetto è nuovo. Questa sera ci sediamo tutti qui a guardare il lago.')],
+ [tr('I ragazzi della veleria hanno portato la loro metà a bordo. Ci siamo incontrati al largo.'),tr('Abbiamo steso le tue maglie ad asciugare. Da lontano sembravano vele.')],
+ [tr('Le vedette si vedevano fin dall’altra riva. Grazie per aver pensato a loro.'),tr('La nuova radio ci ha sentiti dalla boa più lontana. Oggi nessuno ha perso la rotta.')],
+ [tr('Stanotte nessuno ha avuto freddo. I tuoi ritagli sono ancora cuciti sulle coperte.'),tr('Ci siamo svegliati con il fuoco ancora acceso. La legna ci basta per una settimana.')],
+ [tr('Il pettorale numero uno è già passato per tre mani. Tutti hanno potuto gareggiare.'),tr('I noleggi sono pagati. Domattina si torna in pista!')],
+ [tr('Le ultime guide hanno seguito i tuoi segnavia fino alle tende.'),tr('La navetta ha fatto quattro viaggi. Abbiamo brindato con l’ultimo autista.')],
+ [tr('La sarta ha venduto tutto. Le abbiamo lasciato il posto anche per domani.'),tr('Un banco lungo tutta la piazza. L’ultima felpa l’ha comprata il sindaco.')],
+ [tr('La classe ha rifatto il disegno di mia nonna. Le sarebbe piaciuto.'),tr('Il museo lo ha messo in vetrina, accanto all’originale di mia nonna.')],
+ [tr('Le guide hanno portato in cima la tua ultima stampa. Il prossimo tratto lo apriamo insieme.'),tr('Guarda quante luci sul sentiero che avete salvato. Da qui si vede perfino il garage.')]
  ];
  const arrived=b=>Number.isInteger(b)&&b>=0&&b<18&&state.valley.picks[b]!=null&&Route.total()>=Math.min(90,b*5+10);
  const all=()=>notes.map((_,b)=>b).filter(arrived).reverse();
  const key=b=>'@'+b,valid=k=>typeof k==='string'&&/^@\d{1,2}$/.test(k)&&arrived(+k.slice(1));
  const q=b=>Number(state.valley.picks[b]===1);
- const where=b=>['Dolomiti','Garda','Inverno'][Math.floor(b/6)],name=b=>cast[b%6][0];
+ const where=b=>[tr('Dolomiti'),'Garda',tr('Inverno')][Math.floor(b/6)],name=b=>cast[b%6][0];
  const cache=new Map();
  function draw(b){
   const layers=Route.postal(b),sale=q(b),id=b+'-'+layers+'-'+sale;
@@ -94,24 +94,24 @@ const Post=(()=>{
   if(cache.has(id))return cache.get(id);
   const c=tex(480),g=c.getContext('2d'),gold='#eab049',cream='#fff0cc',base=['#1b4e47','#904129','#203451'][(i-8)%3];
   box(g,0,0,480,480,0,base);g.strokeStyle=gold;g.lineWidth=5;g.strokeRect(16,16,448,448);
-  txt(g,'PRINT CLUB   /   N° '+n,240,64,25,cream,374);
+  txt(g,tr('PRINT CLUB   /   N° ')+n,240,64,25,cream,374);
   for(let k=0;k<36;k++){let a=k*Math.PI/18;dot(g,240+159*Math.sin(a),242+159*Math.cos(a),3,gold)}
   dot(g,240,242,150,gold);dot(g,240,242,143,cream);g.drawImage(compose(seq),95,96,290,290);
   for(let j=0;j<3;j++)txt(g,'★',201+39*j,410,27,gold);
   txt(g,Route.contractTitle(i-8),240,445,24,cream,404);
   if(cache.size>7)cache.delete(cache.keys().next().value);cache.set(id,c);return c
  }
- const art=k=>valid(k)?draw(+k.slice(1)):medal(k)?award(+k.slice(1)):compose(k);
+ const art=k=>k==='!eagle'?Eagle.art():valid(k)?draw(+k.slice(1)):medal(k)?award(+k.slice(1)):compose(k);
  function link(b,style=''){
-  return '<button class="postLetter '+style+'" onclick="Post.open('+b+')"><canvas width="112" height="112" data-post="'+b+'"></canvas><span>Cartolina di '+name(b)+'<small>'+where(b)+' · Leggi e appendi</small></span><i>›</i></button>'
+  return '<button class="postLetter '+style+'" onclick="Post.open('+b+')"><canvas width="112" height="112" data-post="'+b+tr('"></canvas><span>Cartolina di ')+name(b)+'<small>'+where(b)+tr(' · Leggi e appendi</small></span><i>›</i></button>')
  }
  const fill=root=>root.querySelectorAll('canvas[data-post]').forEach(c=>c.getContext('2d').drawImage(draw(+c.dataset.post),0,0,c.width,c.height));
  function gallery(){
-  const xs=all();return xs.length?'<h3>Cartoline · '+xs.length+'</h3><div class="postGallery">'+xs.map(b=>link(b)).join('')+'</div>':''
+  const xs=all();return xs.length?tr('<h3>Cartoline · ')+xs.length+'</h3><div class="postGallery">'+xs.map(b=>link(b)).join('')+'</div>':''
  }
  function open(b){
   if(!arrived(b))return;
-  show('<section class="postSolo"><small>Posta da '+cast[b%6][1]+'</small><canvas id="postArt" width="480" height="480" aria-label="Cartolina di '+name(b)+'"></canvas><p>«'+notes[b][q(b)]+'»</p><h2>'+name(b)+'</h2><button class="primary" onclick="Post.hang('+b+')" '+(state.picture===key(b)?'disabled':'')+'>'+(state.picture===key(b)?'✓ Già appesa':'Appendi in laboratorio · Gratis')+'</button><button onclick="'+(Route.active()?'pop.close()':'prize()')+'">'+(Route.active()?'Torna alla consegna':'Tutti i regali')+'</button></section>');
+  show(tr('<section class="postSolo"><small>Posta da ')+cast[b%6][1]+tr('</small><canvas id="postArt" width="480" height="480" aria-label="Cartolina di ')+name(b)+'"></canvas><p>«'+notes[b][q(b)]+'»</p><h2>'+name(b)+'</h2><button class="primary" onclick="Post.hang('+b+')" '+(state.picture===key(b)?'disabled':'')+'>'+(state.picture===key(b)?tr('✓ Già appesa'):tr('Appendi in laboratorio · Gratis'))+'</button><button onclick="'+(Route.active()?'pop.close()':'prize()')+'">'+(Route.active()?tr('Torna alla consegna'):tr('Tutti i regali'))+'</button></section>');
   $('postArt').getContext('2d').drawImage(draw(b),0,0)
  }
  function hang(b){
@@ -216,8 +216,8 @@ const WorkshopLife=(()=>{
 })();
 const Stories=(()=>{
  const script=[
-  ['La firma di Mia','Il negozio compra i miei bozzetti se togliamo la firma. Oppure possiamo stamparli qui, con il mio nome.','Lasciamo la tua firma','Un indizio gratis in più per 5 nuovi livelli.','Una tiratura senza firma','Dopo 3 nuovi lavori il negozio paga 90 G.','Una ragazza mi ha chiesto una dedica sulla prima maglia. Non mi era mai successo.','Tutto venduto. La prossima volta provo a chiedere che lascino il mio nome.','srmiFa','odlwc'],
-  ['Una promessa di Teo','Un marchio vuole tutta la produzione. Ho già promesso un piccolo lotto al club del paese. Possiamo dividere il lavoro o chiedere al club di aspettare.','Manteniamo la promessa','Il club versa 25 G su ciascuno dei prossimi 5 lavori.','Accettiamo l’esclusiva','180 G con 3 lavori perfetti nei prossimi 5.','Il club ci ha invitati alla prima partita. Hanno tenuto due posti in tribuna.','Abbiamo consegnato in tempo. Ho già richiamato il club per il prossimo lotto.','bmifBY','numfg']
+  [tr('La firma di Mia'),tr('Il negozio compra i miei bozzetti se togliamo la firma. Oppure possiamo stamparli qui, con il mio nome.'),tr('Lasciamo la tua firma'),tr('Un indizio gratis in più per 5 nuovi livelli.'),tr('Una tiratura senza firma'),tr('Dopo 3 nuovi lavori il negozio paga 90 G.'),tr('Una ragazza mi ha chiesto una dedica sulla prima maglia. Non mi era mai successo.'),tr('Tutto venduto. La prossima volta provo a chiedere che lascino il mio nome.'),'srmiFa','odlwc'],
+  [tr('Una promessa di Teo'),tr('Un marchio vuole tutta la produzione. Ho già promesso un piccolo lotto al club del paese. Possiamo dividere il lavoro o chiedere al club di aspettare.'),tr('Manteniamo la promessa'),tr('Il club versa 25 G su ciascuno dei prossimi 5 lavori.'),tr('Accettiamo l’esclusiva'),tr('180 G con 3 lavori perfetti nei prossimi 5.'),tr('Il club ci ha invitati alla prima partita. Hanno tenuto due posti in tribuna.'),tr('Abbiamo consegnato in tempo. Ho già richiamato il club per il prossimo lotto.'),'bmifBY','numfg']
  ];
  const story=i=>Crew.stats(i).project;
  const ready=i=>staff(i)&&!teamDemo&&Crew.stats(i).jobs>=(i?12:8)&&!story(i);
@@ -227,18 +227,18 @@ const Stories=(()=>{
  function talk(i){
   if(!staff(i)||busy||teamDemo)return;
   const [title,line,...opts]=script[i],a=story(i);
-  const close=Route.active()?'Torna alla consegna':'Torna al laboratorio';
+  const close=Route.active()?tr('Torna alla consegna'):tr('Torna al laboratorio');
   const face='<div class="crewStory">'+Crew.face(i)+'<small>'+name(i)+' · '+people[i][1]+'</small><h2>'+title+'</h2>';
   let body;
   if(ready(i)){
    body='<p>«'+line+'»</p>'+[0,1].map(n=>'<button class="storyOption" onclick="Stories.accept('+i+','+n+')"><strong>'+opts[n*2]+'</strong><span>'+opts[n*2+1]+'</span></button>').join('')
   }else if(!a){
-   body='<p>«'+(i?'Sto aspettando una chiamata per un lavoro importante.':'Sto disegnando qualcosa di mio. Ti farò vedere il primo bozzetto.')+'»</p><b>'+Crew.stats(i).jobs+' / '+(i?12:8)+' lavori insieme</b>'
+   body='<p>«'+(i?tr('Sto aspettando una chiamata per un lavoro importante.'):tr('Sto disegnando qualcosa di mio. Ti farò vedere il primo bozzetto.'))+'»</p><b>'+Crew.stats(i).jobs+' / '+(i?12:8)+tr(' lavori insieme</b>')
   }else{
    const p=a.pick;
-   body='<small>'+opts[p*2]+'</small><p>'+(a.done?'«'+(a.failed?'Il marchio non ha confermato il premio. Pazienza, ho tenuto una stampa per noi.':opts[4+p])+'»':opts[p*2+1])+'</p>'+
-   '<div class="crewPromise">'+a.n+' / '+quota(i,p)+(i&&p?' lavori · '+a.stars+' perfetti':' lavori')+(a.coins?' · +'+a.coins+' G':'')+'</div>'+
-   (a.done?'<button class="primary" onclick="pop.close();Room.open(\''+opts[6+p]+'\')">Appendi la stampa di '+name(i)+'</button>':'')
+   body='<small>'+opts[p*2]+'</small><p>'+(a.done?'«'+(a.failed?tr('Il marchio non ha confermato il premio. Pazienza, ho tenuto una stampa per noi.'):opts[4+p])+'»':opts[p*2+1])+'</p>'+
+   '<div class="crewPromise">'+a.n+' / '+quota(i,p)+(i&&p?tr(' lavori · ')+a.stars+tr(' perfetti'):tr(' lavori'))+(a.coins?' · +'+a.coins+' G':'')+'</div>'+
+   (a.done?'<button class="primary" onclick="pop.close();Room.open(\''+opts[6+p]+tr('\')">Appendi la stampa di ')+name(i)+'</button>':'')
   }
   show(face+body+'<button class="storyClose" onclick="pop.close()">'+close+'</button></div>')
  }
@@ -259,7 +259,7 @@ const Stories=(()=>{
  function print(i){const a=story(i);return a?.done?script[i][8+a.pick]:''}
  function link(i){
   const a=story(i);
-  return '<button class="storyLink '+(ready(i)?'waiting':'')+'" onclick="Stories.talk('+i+')">'+Crew.face(i)+'<span>'+(ready(i)?'Parla con '+name(i):script[i][0])+'<small>'+(a?(a.done?'Stampa da appendere':a.n+'/'+quota(i,a.pick)+' · '+script[i][2+a.pick*2]):ready(i)?'Decidete insieme':'Dopo '+(i?12:8)+' lavori insieme')+'</small></span><i>›</i></button>'
+  return '<button class="storyLink '+(ready(i)?'waiting':'')+'" onclick="Stories.talk('+i+')">'+Crew.face(i)+'<span>'+(ready(i)?tr('Parla con ')+name(i):script[i][0])+'<small>'+(a?(a.done?tr('Stampa da appendere'):a.n+'/'+quota(i,a.pick)+' · '+script[i][2+a.pick*2]):ready(i)?tr('Decidete insieme'):tr('Dopo ')+(i?12:8)+tr(' lavori insieme'))+'</small></span><i>›</i></button>'
  }
  const prompt=()=>state.team.filter(ready).slice(0,1).map(link).join('');
  function refreshLinks(){

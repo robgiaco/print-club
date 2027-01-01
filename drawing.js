@@ -1,4 +1,4 @@
-const places=['Borgo · Prima mattina','Porto industriale · Tramonto','Dolomiti · Lago alpino','Centro storico · Piazza','Metropoli · Notte'];
+const places=[tr('Borgo · Prima mattina'),tr('Porto industriale · Tramonto'),tr('Dolomiti · Lago alpino'),tr('Centro storico · Piazza'),tr('Metropoli · Notte')];
 function horizon(g,w,h,t){
 g.save();g.scale(w/1000,h/1000);
 let pal=[['#80bcc1','#ffe4b2','#9caf74','#3c6b56'],['#ba6863','#ffbd6a','#9b6660','#563f48'],['#5698c3','#f9f2d8','#55babc','#176471'],['#e99993','#ffdfab','#e6b29a','#b9786d'],['#111638','#694687','#28305b','#0d1631']][t];
@@ -259,7 +259,7 @@ if(t>0){for(let i=0;i<8;i++)tile(nx-16,ny-94+i*11,1,10,6,gold)}
 let walks=WorkshopLife.actors({g,nx,ny,t,live,pt,scale,shadow,cube,bar,pot,carton,look});
 if((look.keeps||state.keeps).includes('pine')){for(let k=0;k<3;k++)pot(nx-19,ny*.48,8+k*11,16-4*k,14,'#28705c');pot(nx-19,ny*.48,44,5,6,gold)}
 if((look.keeps||state.keeps).includes('flag')){bar(nx-8,0,high,nx-8,0,high+49,3,dark);face(gold,[nx-8,0,high+49],[nx-56,0,high+13],[nx-8,0,high+20])}
-if((look.goldCount??state.valley?.gold?.length)){cube(8,5,12,70,3,21,gold,gold);label(43,9,17,'ORO '+(look.goldCount??state.valley.gold.length),13,dark)}
+if((look.goldCount??state.valley?.gold?.length)){cube(8,5,12,70,3,21,gold,gold);label(43,9,17,tr('ORO ')+(look.goldCount??state.valley.gold.length),13,dark)}
 if((look.keeps||state.keeps).includes('plaque')){cube(nx-mark+7,5,12,mark-14,3,21,gold,gold);label(nx-mark/2,9,17,'28 / 28',14,dark)}
 if(live)animateShop({walks,g,nx,ny,cube,pot,bar,shadow,pt,gold,dark,paper});if(live&&hits.length){let active=hits.find(q=>q[0]===(fresh>=0?fresh:type))||hits[0];g.save();g.resetTransform();let r=w*(.022+.003*Math.sin(clock*4));let x=active[1],y=active[2]-active[3]*1.3;dot(g,x,y,r*1.15,dark);dot(g,x,y,r*.79,gold);g.restore()}
 g.restore()}
@@ -305,6 +305,6 @@ function resize(){let r=P.getBoundingClientRect(),q=Math.min(2,devicePixelRatio|
 const pop=$('pop'),pic=id=>'<canvas width="420" height="420" id="'+id+'"></canvas>';
 function show(s){pop.innerHTML=s;if(!pop.open)pop.showModal();pop.scrollTop=0}
 function sample(id,t=j){let g=$(id).getContext('2d');g.clearRect(0,0,420,420);product(g,t[3],t[1],t[0],false,t[4])}
-function zoom(){show('<small>'+types[type]+'</small><h2>'+j[0]+'</h2>'+pic('big')+'<button class="primary" onclick="pop.close()">Chiudi</button>');$('big').style.width='95%';sample('big')}
+function zoom(){show('<small>'+types[type]+'</small><h2>'+j[0]+'</h2>'+pic('big')+tr('<button class="primary" onclick="pop.close()">Chiudi</button>'));$('big').style.width='95%';sample('big')}
 function anim(ms,fn,end){let t=performance.now(),k=++frameId;busy=true;function tick(now){if(k!==frameId)return;let p=cl((now-t)/ms);fn(p*p*(3-2*p));draw();if(p<1)requestAnimationFrame(tick);else{busy=false;end()}}requestAnimationFrame(tick)}
 function toggle(){if(busy)return;studio=!studio;drag=null;zoomT=studio?0:1;sceneDirty=true;refresh();if(!studio)present()}

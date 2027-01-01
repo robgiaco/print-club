@@ -132,8 +132,8 @@ if(name==='gift'||name==='win'||name==='buy'){let tones=name==='gift'?[660,880,1
 function togglePref(key){
 prefs[key]=!prefs[key];state.sound=prefs;save();if(!prefs.music){clearInterval(timer);timer=null}
 startSound();apply();if(key==='fx'&&prefs.fx)hit('tap');labels()}
-function labels(){for(let key of ['fx','music']){let b=$('switch'+key);if(!b)continue;b.textContent=prefs[key]?'Attivi':'Disattivati';if(key==='music')b.textContent=prefs.music?'Attiva':'Disattivata';b.setAttribute?.('aria-pressed',String(prefs[key]))}
-let b=$('audioBtn');b.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h4l5-4v14l-5-4H3Z"/>'+(prefs.music||prefs.fx?'<path d="M15 8q4 4 0 8M18 5q7 7 0 14"/>':'<path d="m15 9 6 6m0-6-6 6"/>')+'</svg>';const mirror=$('prSound');if(mirror?.isConnected)mirror.innerHTML=b.innerHTML}
+function labels(){for(let key of ['fx','music']){let b=$('switch'+key);if(!b)continue;b.textContent=prefs[key]?tr('Attivi'):tr('Disattivati');if(key==='music')b.textContent=prefs.music?tr('Attiva'):tr('Disattivata');b.setAttribute?.('aria-pressed',String(prefs[key]))}
+let b=$('audioBtn');b.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h4l5-4v14l-5-4H3Z"/>'+(prefs.music||prefs.fx?'<path d="M15 8q4 4 0 8M18 5q7 7 0 14"/>':'<path d="m15 9 6 6m0-6-6 6"/>')+'</svg>';const mirror=$('prSound');if(mirror?.isConnected)mirror.innerHTML=b.innerHTML;b.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h2m4 0h12"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="19" r="2"/></svg>'}
 function volume(k,v){prefs[k]=+v;startSound();state.sound=prefs;save();apply()}
 function settings(){let box=$('audioPanel');if(!box.open)box.showModal();$('mv').value=prefs.mv;$('fv').value=prefs.fv;labels()}
 function pause(){liftBlade();if(ac&&ac.state==='running')ac.suspend().catch(()=>{})}

@@ -39,25 +39,25 @@ const Bench=(()=>{
  }
  function goalCard(){
   const i=goal(),gap=i?item(i)[1]-state.cash:0,left=Math.max(0,(steps[stage()+1]||0)-count());
-  const title=!i?'Laboratorio completo':isHire(i)?Crew.label(i):item(i)[0];
-  const stamp=!i?'Tutti i potenziamenti':isHire(i)?(state.team.length?'Seconda assunzione':'Prima assunzione'):i>=10?'Potenziamento':'Nuova sede tra '+(left===1?'1 macchina':left+' macchine');
-  const action=!i?'Shop':gap>0?'Mancano '+gap+' G':(isHire(i)?'Scegli':i<10?'Installa':'Attiva')+' · '+item(i)[1]+' G';
+  const title=!i?tr('Laboratorio completo'):isHire(i)?Crew.label(i):item(i)[0];
+  const stamp=!i?tr('Tutti i potenziamenti'):isHire(i)?(state.team.length?tr('Seconda assunzione'):tr('Prima assunzione')):i>=10?tr('Potenziamento'):tr('Nuova sede tra ')+(left===1?tr('1 macchina'):left+tr(' macchine'));
+  const action=!i?'Shop':gap>0?tr('Mancano ')+gap+' G':(isHire(i)?tr('Scegli'):i<10?tr('Installa'):tr('Attiva'))+' · '+item(i)[1]+' G';
   const pct=gap>0?100*state.cash/item(i)[1]:100;
   return '<button class="goal bnGoal'+(i&&gap<=0?' ready':'')+'" onclick="Bench.target()">'+equipment(i)+'<span class="bnMeter"><small>'+stamp+(gap>0?' · '+item(i)[1]+'&nbsp;G':'')+'</small><span><b>'+title+'</b><span>'+action+'</span></span><span class="rail"><span style="width:'+pct+'%"></span></span></span><span class="bnNext">›</span></button>'
  }
  function target(){if(canBuy()&&goal()<10)Cue.mark('machine');focusGoal()}
  function lab(n,max,customer,types,games,daily,resume){
-  $('labActions').innerHTML='<div class="actions bnShortcuts"><button id="studioStyle" onclick="customize()">'+Cue.roller+'Personalizza'+Room.tag()+'</button>'+daily+'<button onclick="Route.map()">'+icon('map')+'Mappa</button><button class="bnExtra" aria-label="Altri giochi e guida" onclick="Route.more()">'+icon('more')+'Altro</button></div>';
+  $('labActions').innerHTML='<div class="actions bnShortcuts"><button id="studioStyle" onclick="customize()">'+Cue.roller+tr('Personalizza')+Room.tag()+'</button>'+daily+'<button onclick="Route.map()">'+icon('map')+tr('Mappa</button><button class="bnExtra" aria-label="Altri giochi e guida" onclick="Route.more()">')+icon('more')+tr('Altro</button></div>');
   const next=types[n],progress=n%5,idx=n-progress;
-  const summary=n===max?'18 ordini · '+Route.medals()+' / 270 stelle':(progress===4?'Consegna per ':!progress&&!resume?'Nuovo ordine · ':'Ordine di ')+customer;
+  const summary=n===max?tr('18 ordini · ')+Route.medals()+tr(' / 270 stelle'):(progress===4?tr('Consegna per '):!progress&&!resume?tr('Nuovo ordine · '):tr('Ordine di '))+customer;
   const trail=Array.from({length:5},(_,k)=>{
    const z=k+idx;
    return '<span class="'+(z<n?'done':z===n?'now':'')+'">'+(z<n?'✓':icon(z%10===9?'contract':types[z]))+'</span>'
   }).join('');
   const msg=$('msg');
-  msg.innerHTML='<button class="bnSlip" onclick="Route.map()"><span><small>'+summary+'</small><b>'+(n===max?'Rivedi le collezioni':n%10===9?'Grande commessa':games[next]+' · '+(progress+1)+' di 5')+'</b></span>'+(n===max?icon('map'):'<span class="bnSteps" aria-hidden="true">'+trail+'</span>')+'</button>';
+  msg.innerHTML='<button class="bnSlip" onclick="Route.map()"><span><small>'+summary+'</small><b>'+(n===max?tr('Rivedi le collezioni'):n%10===9?tr('Grande commessa'):games[next]+' · '+(progress+1)+tr(' di 5'))+'</b></span>'+(n===max?icon('map'):'<span class="bnSteps" aria-hidden="true">'+trail+'</span>')+'</button>';
   $('tray').innerHTML=goalCard();
-  $('go').textContent=n===max?'Mappa · 90/90':(resume?'Riprendi':'Gioca')+' · '+(n+1);
+  $('go').textContent=n===max?tr('Mappa · 90/90'):(resume?tr('Riprendi'):tr('Gioca'))+' · '+(n+1);
  }
  function tip(line){
   const msg=$('msg');
@@ -68,13 +68,14 @@ const Bench=(()=>{
  }
  function extra(n){
   const features=[
-   ['design','Banco libero',doneCount()+' / 28 lavori · guadagna crediti','pop.close();go()'],
-   ['0','Ristampa libera','Scegli una maglietta e prova a firmarla','Press.pick()'],
-   ['2','Disegna una maglietta','Combina colori, tessuti e telai','editor(0)'],
-   ['contract','Bacheca','Commissioni e contratti','board()'],
-   ['map','Guida al gioco','Regole, laboratorio e suggerimenti','Route.guide()']
+   ['design',tr('Banco libero'),doneCount()+tr(' / 28 lavori · guadagna crediti'),'pop.close();go()'],
+   ['0',tr('Ristampa libera'),tr('Scegli una maglietta e prova a firmarla'),'Press.pick()'],
+   ['2',tr('Disegna una maglietta'),tr('Combina colori, tessuti e telai'),'editor(0)'],
+   ['contract',tr('Bacheca'),tr('Commissioni e contratti'),'board()'],
+   ['map',tr('Guida al gioco'),tr('Regole, laboratorio e suggerimenti'),'Route.guide()'],
+   ['more',bi('Impostazioni','Settings'),bi('Lingua, salvataggi, privacy e assistenza','Language, backups, privacy and support'),'Desk.open()']
   ];
-  return '<div class="giftHead"><h2>Altri giochi</h2><button onclick="pop.close()">Chiudi</button></div><div class="bnList">'+features.map(([k,a,b,fn],i)=>{
+  return tr('<div class="giftHead"><h2>Altri giochi</h2><button onclick="pop.close()">Chiudi</button></div><div class="bnList">')+features.map(([k,a,b,fn],i)=>{
     if(i===1&&!Press.available()||[2,3].includes(i)&&!n&&!doneCount())return '';
     return '<button onclick="'+fn+'">'+icon(k)+'<span><b>'+a+'</b><small>'+b+'</small></span>›</button>'
   }).join('')+'</div>'+((n||doneCount())?sprintButton():'')
@@ -134,25 +135,25 @@ const Bench=(()=>{
   const el=document.querySelector?.('.pcActions [data-act="reset"]');
   if(!el?.isConnected||el.classList.contains('bnConfirm'))return reset();
   const copy=el.innerHTML;
-  el.classList.add('bnConfirm');el.textContent=phases?'Rifai tutto?':'Ricomincia?';
+  el.classList.add('bnConfirm');el.textContent=phases?tr('Rifai tutto?'):tr('Ricomincia?');
   setTimeout(()=>{if(el.isConnected){el.classList.remove('bnConfirm');el.innerHTML=copy}},2500)
  }
  function commands(button,icon,crew,history,leg,undoCost,hintCost,repeat){
-  const undo=undoCost?'<span class="bnRisk">Annulla <b>−1★</b></span>':icon('undo')+'Annulla';
-  const clue=repeat?'Rivedi indizio':hintCost===0?'Indizio gratis':hintCost===1?'Indizio −1★':'Indizio';
+  const undo=undoCost?tr('<span class="bnRisk">Annulla <b>−1★</b></span>'):icon('undo')+tr('Annulla');
+  const clue=repeat?tr('Rivedi indizio'):hintCost===0?tr('Indizio gratis'):hintCost===1?tr('Indizio −1★'):tr('Indizio');
   return button(undo,'back',undoCost?'bnLoses':'',!history?'disabled':'')+
-    button(icon('restart')+(leg?'Da capo':'Riprova'),'reset')+
+    button(icon('restart')+(leg?tr('Da capo'):tr('Riprova')),'reset')+
     button((repeat?'':crew?Crew.face(0):icon('hint'))+clue,'hint','pcYellow')
  }
  function guide(){
   const hints=[
-   ['Come guadagno di più?', 'Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Tocca le stelle durante un livello per vedere le correzioni gratuite rimaste.'],
-   ['Cosa compro con i crediti?', 'Tocca il macchinario sotto il gioco. Il primo modello ti aiuta nei livelli, il secondo ti fa guadagnare di più. Entrambi aggiungono prodotti a Creazioni.'],
-   ['Come faccio mio il laboratorio?', 'Apri Personalizza. Puoi cambiare gratis nome, simbolo, pareti e pavimento. Prova gli arredi e appendi le Creazioni. Con il trasloco porti tutto con te.'],
-   ['Quando posso assumere?', 'Dal secondo laboratorio puoi assumere Mia o Teo, con l’ufficio entrambi. Ricevi un regalo dopo cinque lavori insieme. Mia ha un progetto dopo otto lavori, Teo dopo dodici. Tocca il loro volto per parlarne.'],
-   ['Cosa sono le grandi commesse?', 'Ogni dieci livelli arriva una commessa speciale. Le stelle valgono per tutte le prove. Dopo la consegna trovi le cartoline in Regali.']
+   [tr('Come guadagno di più?'), tr('Ogni tre vittorie di fila la paga base raddoppia. Gli indizi extra interrompono la serie. Tocca le stelle durante un livello per vedere le correzioni gratuite rimaste.')],
+   [tr('Cosa compro con i crediti?'), tr('Tocca il macchinario sotto il gioco. Il primo modello ti aiuta nei livelli, il secondo ti fa guadagnare di più. Entrambi aggiungono prodotti a Creazioni.')],
+   [tr('Come faccio mio il laboratorio?'), tr('Apri Personalizza. Puoi cambiare gratis nome, simbolo, pareti e pavimento. Prova gli arredi e appendi le Creazioni. Con il trasloco porti tutto con te.')],
+   [tr('Quando posso assumere?'), tr('Dal secondo laboratorio puoi assumere Mia o Teo, con l’ufficio entrambi. Ricevi un regalo dopo cinque lavori insieme. Mia ha un progetto dopo otto lavori, Teo dopo dodici. Tocca il loro volto per parlarne.')],
+   [tr('Cosa sono le grandi commesse?'), tr('Ogni dieci livelli arriva una commessa speciale. Le stelle valgono per tutte le prove. Dopo la consegna trovi le cartoline in Regali.')]
   ];
-  return '<div class="giftHead"><h2>Guida al gioco</h2><button onclick="pop.close()">Chiudi</button></div><p>Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti.</p><div class="bnFAQ">'+hints.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</div><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button>'
+  return tr('<div class="giftHead"><h2>Guida al gioco</h2><button onclick="pop.close()">Chiudi</button></div><p>Ogni ordine dura cinque livelli. Scegli la tua offerta, gioca e consegna. Per ogni nuovo livello incassi crediti.</p><div class="bnFAQ">')+hints.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+tr('</div><button class="primary" onclick="pop.close();Route.next()">Gioca</button><button onclick="Cue.again()">Rivedi i suggerimenti</button> <button onclick="handbook()">Guida al banco</button>')
  }
  return {icon,equipment,goalCard,target,lab,extra,jars,thread,confirmReset,commands,guide,tip}
 })();

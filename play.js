@@ -1,25 +1,29 @@
 state.lessons??=[];
 let lessonOpen=false;
 const firstPrint=()=>!project&&lv===0&&!state.stars[0]&&!repeat;
-function handbook(){show('<small>Print Club · Guida</small><h2>Dal garage allo studio</h2><div class="book"><b>01 · Il cliente</b><p>Tocca Gioca o scegli un banco. Rispondi al cliente e guarda il campione prima di iniziare.</p><b>02 · La lavorazione</b><p>Guida ti mostra il gesto senza costi. Aiuto interviene sul lavoro e può costare stelle dopo la prima maglietta.</p><b>03 · La consegna</b><p>Consegna il prodotto per incassare i crediti. I clienti tornano con nuovi ordini e a volte ti lasciano un regalo.</p><b>04 · Il prossimo traguardo</b><p>Nello Shop scegli la prossima macchina. Ogni acquisto apre due lavori e ti avvicina alla nuova sede.</p><b>05 · Stelle e Bacheca</b><p>Inizi con 3 stelle. Ogni imprecisione ne costa una, fino a un minimo di una. Con 3 consegne perfette di fila ottieni 45 G. La reputazione apre le commissioni a 5 stelle e i contratti a 8.</p></div><button class="primary" onclick="pop.close()">Torna al laboratorio</button><button onclick="opening()">Rivedi l’intro</button>')}
+function handbook(){show(tr('<small>Print Club · Guida</small><h2>Dal garage allo studio</h2><div class="book"><b>01 · Il cliente</b><p>Tocca Gioca o scegli un banco. Rispondi al cliente e guarda il campione prima di iniziare.</p><b>02 · La lavorazione</b><p>Guida ti mostra il gesto senza costi. Aiuto interviene sul lavoro e può costare stelle dopo la prima maglietta.</p><b>03 · La consegna</b><p>Consegna il prodotto per incassare i crediti. I clienti tornano con nuovi ordini e a volte ti lasciano un regalo.</p><b>04 · Il prossimo traguardo</b><p>Nello Shop scegli la prossima macchina. Ogni acquisto apre due lavori e ti avvicina alla nuova sede.</p><b>05 · Stelle e Bacheca</b><p>Inizi con 3 stelle. Ogni imprecisione ne costa una, fino a un minimo di una. Con 3 consegne perfette di fila ottieni 45 G. La reputazione apre le commissioni a 5 stelle e i contratti a 8.</p></div><button class="primary" onclick="pop.close()">Torna al laboratorio</button><button onclick="opening()">Rivedi l’intro</button>'))}
 function opening(){Imprint.cover()}
 function liftDoor(){
+ const first=!state.intro&&!Route.total()&&!doneCount()&&!keyDemo&&!!document.documentElement;
  sound.hit('lift');state.intro=true;Imprint.commit();save();pop.close();home();
  if(keyDemo){
-  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reduced=Vault.quiet();
   $('mainGame').inert=true;
   setTimeout(()=>{$('mainGame').inert=false;Crew.panel('demo')},reduced?0:1350)
+ }else if(first){
+  const game=$('mainGame');game.inert=true;
+  setTimeout(()=>{game.inert=false;if(!Route.active()&&!pop.open&&studio)Route.next()},Vault.quiet()?0:1340)
  }else $('go').focus?.()
 }
 function guideKey(){return mode==='print'&&!firstPrint()?'register2':mode==='print'?(auto?'print':'manual'):mode==='trace'?(type===2?'plotter2':'needle2'):mode==='press'?('timing'+type):mode}
 const lessonBook={
-print:['Stampa a strati','Ogni telaio aggiunge un colore.','Parti dallo sfondo e aggiungi i dettagli. L’ultimo colore copre quelli sotto. Tocca il campione per ingrandirlo.','layers'],
-manual:['Usa la racla','La racla spinge il colore attraverso il telaio.','Seleziona un colore, poi trascina il dito dall’alto verso il basso sulla maglietta. In alternativa tocca Stampa.','swipe'],
-paint:['Smalta il metallo','Qui ogni zona ha il suo colore.','Scegli uno smalto in basso e tocca la zona corrispondente sul pezzo. Ripeti per ogni colore, poi tocca Verifica.','paint'],
-line:['Firma una collezione','Il cliente vuole tre prodotti che raccontino la stessa storia.','Osserva il campione e scegli i tre oggetti con lo stesso disegno. Tocca di nuovo per deselezionare, poi premi Conferma.','line']};
+print:[tr('Stampa a strati'),tr('Ogni telaio aggiunge un colore.'),tr('Parti dallo sfondo e aggiungi i dettagli. L’ultimo colore copre quelli sotto. Tocca il campione per ingrandirlo.'),'layers'],
+manual:[tr('Usa la racla'),tr('La racla spinge il colore attraverso il telaio.'),tr('Seleziona un colore, poi trascina il dito dall’alto verso il basso sulla maglietta. In alternativa tocca Stampa.'),'swipe'],
+paint:[tr('Smalta il metallo'),tr('Qui ogni zona ha il suo colore.'),tr('Scegli uno smalto in basso e tocca la zona corrispondente sul pezzo. Ripeti per ogni colore, poi tocca Verifica.'),'paint'],
+line:[tr('Firma una collezione'),tr('Il cliente vuole tre prodotti che raccontino la stessa storia.'),tr('Osserva il campione e scegli i tre oggetti con lo stesso disegno. Tocca di nuovo per deselezionare, poi premi Conferma.'),'line']};
 function example(kind){
 let svg={
-meter:'<rect x="26" y="41" width="228" height="22" rx="8" fill="#ccc9bb"/><rect x="111" y="41" width="58" height="22" fill="#31875b"/><rect class="slider" x="137" y="32" width="6" height="40" rx="3"/><text x="140" y="91">FERMA</text>',
+meter:tr('<rect x="26" y="41" width="228" height="22" rx="8" fill="#ccc9bb"/><rect x="111" y="41" width="58" height="22" fill="#31875b"/><rect class="slider" x="137" y="32" width="6" height="40" rx="3"/><text x="140" y="91">FERMA</text>'),
 ring:'<circle cx="140" cy="55" r="41" stroke="#cbc7b9" stroke-width="8" fill="none"/><circle class="followRing" cx="140" cy="55" r="41" stroke="#d87916" stroke-width="7" stroke-dasharray="258" transform="rotate(-90 140 55)" fill="none"/><circle class="orbit" cx="140" cy="14" r="8" fill="#f8ac0b"/><path d="M130 53H151M145 46L152 53 145 60" fill="none" stroke="#1d1d1b" stroke-width="3"/>',
 swipe:'<rect x="82" y="13" width="116" height="84" fill="#fff" stroke="#b37a4a" stroke-width="6"/><rect class="inkDown" x="86" y="17" width="108" height="76" fill="#36776c"/><g class="blade"><rect x="76" y="14" width="128" height="12" rx="4" fill="#262b28"/><rect x="88" y="8" width="104" height="8" rx="3" fill="#f8ac0b"/></g>',
 paint:'<circle cx="63" cy="55" r="20" fill="#efaa36"/><circle cx="185" cy="55" r="40" fill="#fff" stroke="#292823" stroke-width="4"/><path class="flood" d="M147 55a38 38 0 0 1 76 0Z" fill="#efaa36"/><path d="M147 55H223L185 87Z" fill="#316156"/><circle class="finger" cx="63" cy="55" r="10" stroke="#121b21" fill="white" stroke-width="3"/>',
@@ -29,15 +33,15 @@ return '<svg class="demo" viewBox="0 0 280 110" aria-hidden="true">'+svg[kind]+'
 function lesson(manual=false){
 if(studio||busy||pop.open||needsReply()||paid||state.story!==null)return;
 let key=guideKey(),l=lessonBook[key];if(!l||(!manual&&(state.lessons.includes(key)||(firstPrint()))))return;
-lessonOpen=true;show('<div class="lesson"><small>'+types[type]+' · '+(manual?'Guida':'Prima volta')+'</small><h2>'+l[0]+'</h2>'+example(l[3])+'<b>'+l[1]+'</b><p>'+l[2]+'</p><button class="primary" onclick="backToWork()">Prova tu</button></div>')}
+lessonOpen=true;show('<div class="lesson"><small>'+types[type]+' · '+(manual?tr('Guida'):tr('Prima volta'))+'</small><h2>'+l[0]+'</h2>'+example(l[3])+'<b>'+l[1]+'</b><p>'+l[2]+tr('</p><button class="primary" onclick="backToWork()">Prova tu</button></div>'))}
 function backToWork(){lessonOpen=false;let k=guideKey();if(!state.lessons.includes(k)){state.lessons.push(k);save()}pop.close();refresh()}
 function coach(){
 let first=firstPrint(),on=first&&!studio&&mode==='print';
 $('how').hidden=!studio&&mode==='done';$('go').className='primary'+((studio&&!doneCount())||(!studio&&mode==='done'&&!paid&&first)?' beacon':'');
-if(studio&&!doneCount()){$('go').textContent='Apri ad Ada';say('Qualcuno bussa. Tocca «Apri ad Ada» per il primo ordine.')}
-if(studio&&doneCount()===1&&count()===0&&!available().length)say('Consegna ordini e spendi i crediti nello Shop per ampliare il garage.');
-if(on&&!sel){say(['1/3 · Tocca Sole. Lo sfondo si stampa per primo.','2/3 · Ora Roccia. Le cime coprono parte del sole.','3/3 · Tocca Bosco per aggiungere gli alberi in primo piano.'][seq.length]||'Confronta la stampa con il campione.')}
-if(!studio&&mode==='done'&&first&&!paid){say('Ci sei! Tocca Consegna per mostrare ad Ada la tua prima stampa.');$('tray').textContent='La tua prima maglietta'}
+if(studio&&!doneCount()){$('go').textContent=tr('Apri ad Ada');say(tr('Qualcuno bussa. Tocca «Apri ad Ada» per il primo ordine.'))}
+if(studio&&doneCount()===1&&count()===0&&!available().length)say(tr('Consegna ordini e spendi i crediti nello Shop per ampliare il garage.'));
+if(on&&!sel){say([tr('1/3 · Tocca Sole. Lo sfondo si stampa per primo.'),tr('2/3 · Ora Roccia. Le cime coprono parte del sole.'),tr('3/3 · Tocca Bosco per aggiungere gli alberi in primo piano.')][seq.length]||tr('Confronta la stampa con il campione.'))}
+if(!studio&&mode==='done'&&first&&!paid){say(tr('Ci sei! Tocca Consegna per mostrare ad Ada la tua prima stampa.'));$('tray').textContent=tr('La tua prima maglietta')}
 dress();if(studio)Route.setGarage();if(!studio&&!pop.open&&!needsReply()&&!busy)lesson()}
 
 function controls(){
@@ -48,21 +52,21 @@ if(mode==='pull')return;
 if(hasMeter()){t.innerHTML='<div class="meter"><div id="zone"></div><i id="needle"></i></div>';let r=radius();$('zone').style.left=((center()-r)*100)+'%';$('zone').style.width=200*r+'%';$('needle').style.left=(100*phase)+'%';return}
 if(mode==='line'){
 for(let [n,i] of options().entries()){let t1=[...jobs[i]];t1[3]=[0,1,2,4,4,1][n];if((lv===26?[0,14,19]:[7,13,27]).includes(i)){t1[1]=j[1];t1[0]=j[0]}else if(lv===26&&i===23){t1[1]='beqt'}let b=document.createElement('button');b.innerHTML=pic('p'+n)+types[t1[3]];b.className=choice.includes(i)?'sel':'';b.onclick=()=>{sound.hit('tap');if(choice.includes(i))choice=choice.filter(k=>k!==i);else if(choice.length<3)choice.push(i);refresh()};t.appendChild(b);sample('p'+n,t1)}return}
-if(mode!=='print'&&mode!=='paint'){t.textContent=mode==='done'?'Pronto per la consegna':'';return}
+if(mode!=='print'&&mode!=='paint'){t.textContent=mode==='done'?tr('Pronto per la consegna'):'';return}
 for(let id of j[2]){let b=document.createElement('button'),v=inks[id];b.className=sel===id?'sel':'';
 if(mode==='paint')b.innerHTML='<div class="swatch" style="background:'+v.v+'"></div>'+v.name;
 else{b.innerHTML=(seq.includes(id)?'<i>'+(seq.indexOf(id)+1)+'</i>':'')+'<canvas width="340" height="340"></canvas>'+v.name;b.disabled=seq.includes(id);let g=b.querySelector('canvas').getContext('2d');box(g,4,4,332,332,16,'#c38b52');box(g,20,20,300,300,5,'#ece8d8');g.drawImage(v.a,20,20)}
 if(firstPrint()&&mode==="print"&&!sel&&id===j[1][seq.length])b.className+=" beacon";b.onclick=()=>select(id);t.appendChild(b)}
 }
-function refresh(){sound.apply();$('newBuild').hidden=!studio||!window.updatePending;$('who').innerHTML=portrait(studio?(pending()[0]??owner(lv)):owner(lv))+(studio?'<small>Clienti</small>':'');$('auto').hidden=studio||mode!=='print';$('auto').textContent=auto?'Racla manuale':'Un tocco';
-$('cash').textContent=state.cash+' G · Shop';let waiting=available().length;$('joy').hidden=!waiting&&!state.opened.length;$('joy').innerHTML=giftIcon+'<span>Regali</span>'+(waiting?'<b>'+waiting+'</b>':'');$('joy').title='Regali · '+waiting+' da aprire';
-$('sub').textContent=studio?'Stage 0'+(stage()+1)+' / 05 · '+(count()+1)+' '+(count()?'macchine':'macchina'):cast[owner(lv)][0]+' · '+types[type];$('name').textContent=studio?stages[stage()]:(repeat?'↻ ':state.stars[lv]?'Prova · ':'')+j[0];$('room').textContent=studio?'Tutte le sedi':'Sede';
-$('sample').hidden=studio;$('tip').textContent=studio?'Tocca un banco per giocare':state.stars[lv]?'★'.repeat(state.stars[lv])+' · '+types[type]:'Premio '+pay()+' G';
-let label={print:seq.length===j[1].length?'Verifica':'Stampa',trace:'Passo',paint:'Verifica',press:'Ferma',line:'Conferma',done:'Consegna'};
-$('go').textContent=studio?(nextJob()<0?'Riordino':'Gioca'):mode==='done'&&paid?'Continua':auto&&mode==='print'&&seq.length<j[1].length?'Campione':label[mode];$('go').disabled=!studio&&((mode==='print'&&!auto&&!sel&&seq.length!==j[1].length)||(mode==='line'&&choice.length!==3));
-$('undo').textContent=studio?'Creazioni':mode==='done'?'Rifai':'Annulla';$('help').textContent=studio?'Squadra':has(10)&&sel&&mode==='print'?'Prova':'Aiuto';if(studio)Crew.button();
-let msg={print:seq.length===j[1].length?'Controlla il risultato e verifica la stampa.':sel?'Trascina la racla verso il basso o tocca Stampa.':'Tocca i colori in ordine. L’ultimo copre quello sotto.',paint:sel?'Tocca sul metallo la zona da riempire con '+inks[sel].name.toLowerCase()+'.':'Scegli uno smalto e tocca la zona da colorare.',trace:(type===2?'Taglia':'Cuci')+' il bordo in senso orario o usa Passo.',press:({3:'Curva la targhetta',6:'Fissa il magnete',7:'Imprimi la pelle',8:'Allinea il transfer'})[type]+' fermando il cursore sul verde.',line:'Scegli i tre oggetti con il disegno del campione.',done:'Creazione completata. Consegnala per ricevere il premio.'};
-say(studio?places[stage()]+' · '+(available().length?'Apri i regali in alto':j[0]):msg[mode]);controls();draw();coach();if(hasMeter()&&!studio&&!lessonOpen)meter()}
+function refresh(){sound.apply();$('newBuild').hidden=!studio||!window.updatePending;$('who').innerHTML=portrait(studio?(pending()[0]??owner(lv)):owner(lv))+(studio?tr('<small>Clienti</small>'):'');$('auto').hidden=studio||mode!=='print';$('auto').textContent=auto?tr('Racla manuale'):tr('Un tocco');
+$('cash').textContent=state.cash+' G · Shop';let waiting=available().length;$('joy').hidden=!waiting&&!state.opened.length;$('joy').innerHTML=giftIcon+tr('<span>Regali</span>')+(waiting?'<b>'+waiting+'</b>':'');$('joy').title=tr('Regali · ')+waiting+tr(' da aprire');
+$('sub').textContent=studio?'Stage 0'+(stage()+1)+' / 05 · '+(count()+1)+' '+(count()?tr('macchine'):tr('macchina')):cast[owner(lv)][0]+' · '+types[type];$('name').textContent=studio?stages[stage()]:(repeat?'↻ ':state.stars[lv]?tr('Prova · '):'')+j[0];$('room').textContent=studio?tr('Tutte le sedi'):tr('Sede');
+$('sample').hidden=studio;$('tip').textContent=studio?tr('Tocca un banco per giocare'):state.stars[lv]?'★'.repeat(state.stars[lv])+' · '+types[type]:tr('Premio ')+pay()+' G';
+let label={print:seq.length===j[1].length?tr('Verifica'):tr('Stampa'),trace:tr('Passo'),paint:tr('Verifica'),press:tr('Ferma'),line:tr('Conferma'),done:tr('Consegna')};
+$('go').textContent=studio?(nextJob()<0?tr('Riordino'):tr('Gioca')):mode==='done'&&paid?tr('Continua'):auto&&mode==='print'&&seq.length<j[1].length?tr('Campione'):label[mode];$('go').disabled=!studio&&((mode==='print'&&!auto&&!sel&&seq.length!==j[1].length)||(mode==='line'&&choice.length!==3));
+$('undo').textContent=studio?tr('Creazioni'):mode==='done'?tr('Rifai'):tr('Annulla');$('help').textContent=studio?tr('Squadra'):has(10)&&sel&&mode==='print'?tr('Prova'):tr('Aiuto');if(studio)Crew.button();
+let msg={print:seq.length===j[1].length?tr('Controlla il risultato e verifica la stampa.'):sel?tr('Trascina la racla verso il basso o tocca Stampa.'):tr('Tocca i colori in ordine. L’ultimo copre quello sotto.'),paint:sel?tr('Tocca sul metallo la zona da riempire con ')+inks[sel].name.toLowerCase()+'.':tr('Scegli uno smalto e tocca la zona da colorare.'),trace:(type===2?tr('Taglia'):tr('Cuci'))+tr(' il bordo in senso orario o usa Passo.'),press:({3:tr('Curva la targhetta'),6:tr('Fissa il magnete'),7:tr('Imprimi la pelle'),8:tr('Allinea il transfer')})[type]+tr(' fermando il cursore sul verde.'),line:tr('Scegli i tre oggetti con il disegno del campione.'),done:tr('Creazione completata. Consegnala per ricevere il premio.')};
+say(studio?places[stage()]+' · '+(available().length?tr('Apri i regali in alto'):j[0]):msg[mode]);controls();draw();coach();if(hasMeter()&&!studio&&!lessonOpen)meter()}
 // The same score rules apply to swipes and to one-handed timing.
 let project=null, round=0, eased=false, rhythm=false, worn=0, toastId, clock=0;
 const accurate=()=>state.models[type]===1;
@@ -90,19 +94,19 @@ function flash(s,bad=false){
  const el=$('flash');el.textContent=s;el.hidden=false;el.className=bad?'miss':'';
  clearTimeout(toastId);toastId=setTimeout(()=>el.hidden=true,1050)
 }
-function buzz(n){if(state.sound?.fx!==false)navigator.vibrate?.(n)}
+function buzz(n){if(state.sound?.fx!==false&&Vault.get('pcVibration')!=='off')navigator.vibrate?.(n)}
 function miss(msg){
  errors++;worn++;buzz(24);refresh();flash(msg,true);
- if(worn>=2)say('Riprova con il bersaglio più largo. Puoi usare Aiuto.')
+ if(worn>=2)say(tr('Riprova con il bersaglio più largo. Puoi usare Aiuto.'))
 }
 function assist(){
  if(eased)return lesson(true);
- aids++;eased=true;refresh();flash('Precisione assistita')
+ aids++;eased=true;refresh();flash(tr('Precisione assistita'))
 }
 function select(id){
  if(needsReply())return present(true);
  if(busy||studio||drag||mode==='print'&&seq.includes(id))return;
- if(firstPrint()&&mode==='print'&&id!==j[1][seq.length])return say('Parti da '+inks[j[1][seq.length]].name+'. Segui il bordo giallo.');
+ if(firstPrint()&&mode==='print'&&id!==j[1][seq.length])return say(tr('Parti da ')+inks[j[1][seq.length]].name+bi('. Segui il bordo giallo.','. Follow the yellow edge.'));
  sel=id;guide=false;pct=0;drag=null;
  if(mode==='paint')return refresh();
  lift=1;refresh();anim(155,p=>lift=1-p,()=>auto&&firstPrint()?pass():refresh())
@@ -113,7 +117,7 @@ function pass(){
  anim(Math.max(100,365*(1-from)),p=>pct=from+p*(1-from),()=>{sound.hit('hinge');anim(335,p=>lift=1-(1-p)**2,()=>{
    seq+=sel;sel='';pct=0;worn=0;buzz(8);
    if(seq.length===j[1].length){
-     if(matches(seq,j[1])){mode='done';sound.hit('drop');flash('Stampa pronta')}
+     if(matches(seq,j[1])){mode='done';sound.hit('drop');flash(tr('Stampa pronta'))}
      else return mismatch()
    }
    refresh()
@@ -122,7 +126,7 @@ function pass(){
 function mismatch(){
  let n=0;while(seq[n]&&seq[n]===j[1][n])n++;
  let bad=seq;seq=seq.slice(0,n);errors++;refresh();
- show('<small>Due strati si coprono</small><h2>Riparti da '+inks[j[1][n]].name+'</h2><div class="duo"><div>'+pic('mine')+'La tua prova</div><div>'+pic('ideal')+'Campione</div></div><p>Conservi gli strati giusti. Parti dallo sfondo e lascia i dettagli per ultimi.</p><button class="primary" onclick="pop.close()">Correggi dal colore '+(n+1)+'</button>');
+ show(tr('<small>Due strati si coprono</small><h2>Riparti da ')+inks[j[1][n]].name+'</h2><div class="duo"><div>'+pic('mine')+tr('La tua prova</div><div>')+pic('ideal')+tr('Campione</div></div><p>Conservi gli strati giusti. Parti dallo sfondo e lascia i dettagli per ultimi.</p><button class="primary" onclick="pop.close()">Correggi dal colore ')+(n+1)+'</button>');
  sample('ideal');product($('mine').getContext('2d'),type,bad,j[0])
 }
 // Meter rhythm changes with experience. There's no countdown between attempts.
@@ -149,17 +153,17 @@ function meter(){
  requestAnimationFrame(update)
 }
 function strike(){
- if(Math.abs(phase-center())>radius())return miss(phase<center()?'A sinistra del verde':'A destra del verde');
+ if(Math.abs(phase-center())>radius())return miss(phase<center()?tr('A sinistra del verde'):tr('A destra del verde'));
  worn=0;buzz(12);sound.hit(mode==='trace'?(type===4?'sew':'cut'):'press');
  if(mode==='print')return pass();
  if(mode==='trace'){
-   progress=cl(progress+.25);if(progress>=1)completePath();else{refresh();flash('Tratto preciso')}return
+   progress=cl(progress+.25);if(progress>=1)completePath();else{refresh();flash(tr('Tratto preciso'))}return
  }
- if(mode==='align'){mode='stack';refresh();flash('Tela centrata');return}
- if(mode==='transfer'){seq=j[1];mode='press';refresh();flash('Transfer centrato');return}
+ if(mode==='align'){mode='stack';refresh();flash(tr('Tela centrata'));return}
+ if(mode==='transfer'){seq=j[1];mode='press';refresh();flash(tr('Transfer centrato'));return}
  anim(480,p=>stamp=Math.sin(p*pi),()=>{
-  if(type===3&&round===0){round++;refresh();flash('Prima curva riuscita');return}
-  seq=j[1];mode='done';refresh();flash(type===6?'Magnete fissato':'Impronta perfetta')
+  if(type===3&&round===0){round++;refresh();flash(tr('Prima curva riuscita'));return}
+  seq=j[1];mode='done';refresh();flash(type===6?tr('Magnete fissato'):tr('Impronta perfetta'))
  })
 }
 function completePath(){
@@ -188,15 +192,15 @@ function follow(x,y){
    if(a>progress)sound.hit(type===4?'sew':'cut');
    progress=a;drag.engaged=true;
    if(progress>.975)completePath();else draw()
- }else if(d>tol+10&&drag.engaged){drag=null;miss('Fuori bordo · riprendi dal punto')}
- else if(!drag.engaged)say('Riparti dal punto arancione. Segui la freccia verso destra.')
+ }else if(d>tol+10&&drag.engaged){drag=null;miss(tr('Fuori bordo · riprendi dal punto'))}
+ else if(!drag.engaged)say(tr('Riparti dal punto arancione. Segui la freccia verso destra.'))
 }
 function finishPull(){
  let [lo,hi]=pullZone(),amount=pct;
  if(amount>=lo&&amount<=hi)return pass();
  drag=null;pct=0;
- if(amount<.22||firstPrint()){draw();say('Appoggia il dito in alto e trascina verso il basso.');return}
- miss(amount<lo?'Passata corta':'Troppo in basso')
+ if(amount<.22||firstPrint()){draw();say(tr('Appoggia il dito in alto e trascina verso il basso.'));return}
+ miss(amount<lo?tr('Passata corta'):tr('Troppo in basso'))
 }
 function releaseDrag(e){
  if(!e.isPrimary||!drag)return;
@@ -205,7 +209,7 @@ function releaseDrag(e){
      pullAt(...coords(e));
      if(!drag||studio||mode!=='pull')return;
      if(gate===gates.length-1&&gates[gate].near!=null){clearGate(gates[gate].near);return}
-     if(gate>0)flash('Tieni il dito sullo schermo');resetPull();refresh();return
+     if(gate>0)flash(tr('Tieni il dito sullo schermo'));resetPull();refresh();return
    }
    if(mode==='print'&&sel&&!auto)finishPull();
    if(mode==='peel'){if(progress>=.65)peel();else{progress=0;draw()}}
@@ -223,13 +227,13 @@ function go(){if(busy)return;if(needsReply())return present(true);if(studio){if(
  if(mode==='trace')return switchControl();if(mode==='print'&&sel)return zoom();
  if(mode==='print')return zoom();
 if(mode==='done'&&runJobNow())return bankRun();if(mode==='done')return project?finishDesign():paid?resumeJob():win();
-if(mode==='line'){if(choice.length!==3||!choice.every(i=>(lv===26?[0,14,19]:[7,13,27]).includes(i))){errors++;refresh();return say('Controlla il soggetto dei tre prodotti e riprova.')}seq=j[1];mode='done';return refresh()}
-if(mode==='paint'){if(![...j[1]].every(id=>painted[id]===id)){errors++;refresh();return say('Ci sono zone diverse dal campione. Usa Aiuto per il prossimo colore.')}seq=j[1];mode=type===6?'mount':'done';return refresh()}
+if(mode==='line'){if(choice.length!==3||!choice.every(i=>(lv===26?[0,14,19]:[7,13,27]).includes(i))){errors++;refresh();return say(tr('Controlla il soggetto dei tre prodotti e riprova.'))}seq=j[1];mode='done';return refresh()}
+if(mode==='paint'){if(![...j[1]].every(id=>painted[id]===id)){errors++;refresh();return say(tr('Ci sono zone diverse dal campione. Usa Aiuto per il prossimo colore.'))}seq=j[1];mode=type===6?'mount':'done';return refresh()}
 }
-function help(approved=false){if(busy)return;if(studio)return team();if(isStack())return puzzleHelp();if(mode==='done')return shareJob();if(mode==='peel')return lesson(true);if(!firstPrint()&&aids>=freeHints()+Number(!project&&!state.stars[lv]&&state.shield>0)&&rating()>1&&!(mode==='print'&&sel&&has(10))&&!eased&&approved!==true)return show('<h2>Vuoi un aiuto?</h2><p>Hai esaurito gli aiuti gratuiti. Con questo aiuto puoi ottenere una stella. La guida è sempre gratuita.</p><button class="primary" onclick="pop.close();help(true)">Usa aiuto · 1 stella</button><button onclick="pop.close();lesson(true)">Guida gratuita</button> <button onclick="pop.close()">Annulla</button>');if(hasMeter()||mode==='trace'||mode==='print'&&sel&&!has(10))return assist();
-if(mode==='print'&&sel&&has(10)){guide=!guide;draw();return say(guide?'Anteprima accesa. Tocca Prova per spegnerla.':'Anteprima spenta.')}
-if(mode==='print'){if(seq.length===j[1].length&&matches(seq,j[1]))return say('È giusta! Tocca Verifica.');if(!j[1].startsWith(seq))return say('Annulla la passata e chiedi un nuovo suggerimento.');aids++;select(j[1][seq.length])}
-if(mode==='paint'){let id=[...j[1]].find(k=>painted[k]!==k);if(id){aids++;sel=id;past.push({...painted});painted[id]=id;refresh();say('Ho riempito la zona '+inks[id].name+'.')}else say('È pronta per la verifica.')}
+function help(approved=false){if(busy)return;if(studio)return team();if(isStack())return puzzleHelp();if(mode==='done')return shareJob();if(mode==='peel')return lesson(true);if(!firstPrint()&&aids>=freeHints()+Number(!project&&!state.stars[lv]&&state.shield>0)&&rating()>1&&!(mode==='print'&&sel&&has(10))&&!eased&&approved!==true)return show(tr('<h2>Vuoi un aiuto?</h2><p>Hai esaurito gli aiuti gratuiti. Con questo aiuto puoi ottenere una stella. La guida è sempre gratuita.</p><button class="primary" onclick="pop.close();help(true)">Usa aiuto · 1 stella</button><button onclick="pop.close();lesson(true)">Guida gratuita</button> <button onclick="pop.close()">Annulla</button>'));if(hasMeter()||mode==='trace'||mode==='print'&&sel&&!has(10))return assist();
+if(mode==='print'&&sel&&has(10)){guide=!guide;draw();return say(guide?tr('Anteprima accesa. Tocca Prova per spegnerla.'):tr('Anteprima spenta.'))}
+if(mode==='print'){if(seq.length===j[1].length&&matches(seq,j[1]))return say(tr('È giusta! Tocca Verifica.'));if(!j[1].startsWith(seq))return say(tr('Annulla la passata e chiedi un nuovo suggerimento.'));aids++;select(j[1][seq.length])}
+if(mode==='paint'){let id=[...j[1]].find(k=>painted[k]!==k);if(id){aids++;sel=id;past.push({...painted});painted[id]=id;refresh();say(tr('Ho riempito la zona ')+inks[id].name+'.')}else say(tr('È pronta per la verifica.'))}
 if(mode==='line'){aids++;choice=lv===26?[0,14,19]:[7,13,27];refresh()}
 }
 function coords(e){let r=P.getBoundingClientRect();return invert((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height)}
@@ -237,12 +241,12 @@ P.onpointerdown=e=>{if(pop.open||busy||!e.isPrimary)return;P.setPointerCapture(e
 if(mode==='stack')return;
 if(mode==='pull'){
  if(auto)return;
- if(Math.hypot(x-210,y-76)>66)return flash('Parti dal mirino in alto',true);
+ if(Math.hypot(x-210,y-76)>66)return flash(tr('Parti dal mirino in alto'),true);
  drag={dx:cl(210-x,-8,8),dy:cl(76-y,-8,8)};draw();return
 }
 drag={x:e.clientX,left:x,y,rot};
 if(mode==='trace'&&!rhythm)follow(x,y);
-if(mode==='paint'&&sel){let i=Math.floor((x-115)*300/190),k=Math.floor((y-115)*300/190);if(i<0||i>299||k<0||k>299)return;let key=[...j[1]].reverse().find(id=>inks[id].mask[(k*300+i)*4+3]>100);if(key){sound.hit('drop');past.push({...painted});if(sel!==key)flash('Colore diverso dal campione',true);painted[key]=sel;refresh()}else say('Tocca più vicino al centro del disegno.')}}
+if(mode==='paint'&&sel){let i=Math.floor((x-115)*300/190),k=Math.floor((y-115)*300/190);if(i<0||i>299||k<0||k>299)return;let key=[...j[1]].reverse().find(id=>inks[id].mask[(k*300+i)*4+3]>100);if(key){sound.hit('drop');past.push({...painted});if(sel!==key)flash(tr('Colore diverso dal campione'),true);painted[key]=sel;refresh()}else say(tr('Tocca più vicino al centro del disegno.'))}}
 
 P.onpointermove=e=>{
  if(!drag||busy||!e.isPrimary||studio)return;
@@ -255,7 +259,7 @@ P.onpointermove=e=>{
   if(inside&&!drag.green)buzz(9);
   drag.green=inside;draw()
  }
- if(mode==='trace'&&!rhythm){follow(x,y);let bar=$('tray').querySelector('.stitch i');if(bar)bar.style.width=progress*100+'%';if(mode==='trace'&&drag?.engaged)say('Segui il bordo · '+Math.round(progress*100)+'%')}
+ if(mode==='trace'&&!rhythm){follow(x,y);let bar=$('tray').querySelector('.stitch i');if(bar)bar.style.width=progress*100+'%';if(mode==='trace'&&drag?.engaged)say(tr('Segui il bordo · ')+Math.round(progress*100)+'%')}
  if(drag&&mode==='peel'){progress=cl((x-drag.left)/280);draw()}
 };
 P.onpointerup=releaseDrag;
@@ -323,57 +327,57 @@ function dress(){
  $('undo').disabled=false;
  $('cash').disabled=$('who').disabled=$('joy').disabled=runJobNow();
  $('labActions').hidden=!studio;$('rank').hidden=studio;$('precision').hidden=true;
- $('how').textContent=studio?'Personalizza':'Guida';
+ $('how').textContent=studio?tr('Personalizza'):tr('Guida');
  $('auto').hidden=studio||(!swipe&&!trace)||(trace&&!rhythm);
- $('auto').textContent=touch?'Usa il dito':'Un tocco';
+ $('auto').textContent=touch?tr('Usa il dito'):tr('Un tocco');
  if(studio){
    $('how').hidden=true;return
  }
- if(project){$('who').innerHTML=project.kind||project.event?portrait(project.customer):'✎';$('sub').textContent=project.event?'Contratto · '+(project.step%3+1)+'/3':project.kind?cast[project.customer][0]+' · Su richiesta':'Edizione libera';$('name').textContent=j[0]}
+ if(project){$('who').innerHTML=project.kind||project.event?portrait(project.customer):'✎';$('sub').textContent=project.event?tr('Contratto · ')+(project.step%3+1)+'/3':project.kind?cast[project.customer][0]+tr(' · Su richiesta'):tr('Edizione libera');$('name').textContent=j[0]}
  $('rank').textContent=stars(rating())+(project?.event?' / min. 2':'');
- $('rank').title='Stelle previste alla consegna';
- $('undo').textContent=['paint','line','print'].includes(mode)?'Annulla':'Rifai';
- $('help').textContent=mode==='done'?'Condividi':has(10)&&sel&&swipe?'Prova':'Aiuto';
+ $('rank').title=tr('Stelle previste alla consegna');
+ $('undo').textContent=['paint','line','print'].includes(mode)?tr('Annulla'):tr('Rifai');
+ $('help').textContent=mode==='done'?tr('Condividi'):has(10)&&sel&&swipe?tr('Prova'):tr('Aiuto');
  if(isStack())return puzzleUI();if(mode==='done'){
-   $('tray').textContent=!paid&&gate&&gates.length===gate&&exact===gate&&(type===0||type===1)&&!project&&(repeat||!state.stars[lv])?'Tutti i centri perfetti · +20 G':project?'Salva la tua edizione':rating()===3?'Lavoro impeccabile':mistakeText();
-   if(project)$('go').textContent=project.event&&rating()<2?'Riprova':project.kind||project.event?'Consegna':'Salva';
+   $('tray').textContent=!paid&&gate&&gates.length===gate&&exact===gate&&(type===0||type===1)&&!project&&(repeat||!state.stars[lv])?tr('Tutti i centri perfetti · +20 G'):project?tr('Salva la tua edizione'):rating()===3?tr('Lavoro impeccabile'):mistakeText();
+   if(project)$('go').textContent=project.event&&rating()<2?tr('Riprova'):project.kind||project.event?tr('Consegna'):tr('Salva');
    return
  }
  let label='',tip='';
  if(swipe){
-   if(!sel){label='Campione';if(!firstPrint())tip='Scegli lo strato '+(seq.length+1)+' di '+j[1].length+' · dal fondo ai dettagli'}
-   else if(auto){label='Stampa';tip='Tocca Stampa quando il cursore è nel verde.'}
+   if(!sel){label=tr('Campione');if(!firstPrint())tip=tr('Scegli lo strato ')+(seq.length+1)+tr(' di ')+j[1].length+tr(' · dal fondo ai dettagli')}
+   else if(auto){label=tr('Stampa');tip=tr('Tocca Stampa quando il cursore è nel verde.')}
    else{
-    label='Campione';tip=firstPrint()?'Trascina la racla dall’alto in basso.':'Trascina in basso. Rilascia quando la linea a destra è nel verde.';
+    label=tr('Campione');tip=firstPrint()?tr('Trascina la racla dall’alto in basso.'):tr('Trascina in basso. Rilascia quando la linea a destra è nel verde.');
    }
  }
  if(trace){
-   label=rhythm?(type===4?'Cuci':'Taglia'):'Un tocco';
-   tip=rhythm?'Tocca '+label+' sul verde · '+Math.round(progress*100)+'%':'Segui la freccia in senso orario · '+Math.round(progress*100)+'%'
+   label=rhythm?(type===4?tr('Cuci'):tr('Taglia')):tr('Un tocco');
+   tip=rhythm?tr('Tocca ')+label+tr(' sul verde · ')+Math.round(progress*100)+'%':tr('Segui la freccia in senso orario · ')+Math.round(progress*100)+'%'
  }
- if(mode==='peel'){tip='Tira la pellicola da sinistra a destra.';label='Spellicola'}
+ if(mode==='peel'){tip=tr('Tira la pellicola da sinistra a destra.');label=tr('Spellicola')}
  if(['align','mount','transfer','press'].includes(mode)){
-   label=({align:'Allinea',mount:'Monta',transfer:'Centra',press:type===7?'Imprimi':'Premi'})[mode];
-   tip=(mode==='align'?'Tela':mode==='mount'?'Retro magnetico':mode==='transfer'?'Transfer':type===3?'Curva '+(round+1)+'/2':type===7?'Punzone':'Calore')+' · Tocca '+label+' sul verde.'
+   label=({align:tr('Allinea'),mount:tr('Monta'),transfer:tr('Centra'),press:type===7?tr('Imprimi'):tr('Premi')})[mode];
+   tip=(mode==='align'?tr('Tela'):mode==='mount'?tr('Retro magnetico'):mode==='transfer'?'Transfer':type===3?tr('Curva ')+(round+1)+'/2':type===7?tr('Punzone'):tr('Calore'))+tr(' · Tocca ')+label+tr(' sul verde.')
  }
  if(tip)say(tip);
  if(label){$('go').textContent=label;$('go').disabled=false}
  if(!hasMeter()&&(trace||mode==='peel'))$('tray').innerHTML='<div class="stitch"><i style="width:'+Math.round(progress*100)+'%"></i></div>';
- if(hasMeter()&&mode==='print')say('Strato '+(seq.length+1)+' · '+inks[sel].name+' · Tocca Stampa sul verde.')
+ if(hasMeter()&&mode==='print')say(tr('Strato ')+(seq.length+1)+' · '+inks[sel].name+tr(' · Tocca Stampa sul verde.'))
 }
 function mistakeText(){
- return aids>freeHints()+Number(state.shield>0&&!repeat&&!project&&!state.stars[lv])?'Aiuto extra usato':errors+' '+(errors===1?'imprecisione':'imprecisioni')
+ return aids>freeHints()+Number(state.shield>0&&!repeat&&!project&&!state.stars[lv])?tr('Aiuto extra usato'):errors+' '+(errors===1?tr('imprecisione'):tr('imprecisioni'))
 }
 Object.assign(lessonBook,{
- peel:['Spellicola','La lama ha completato il taglio.','Trascina verso destra per rimuovere lo scarto oppure tocca Spellicola.','swipe'],
- timing8:['Fissa il transfer','Manca il calore.','Tocca Premi quando il cursore entra nel verde.','meter'],
- manual:['La racla','Un colore per volta.','Seleziona uno strato, poi trascina la racla verso il basso. Con Un tocco puoi stampare anche senza trascinare.','swipe'],
- register2:['Ora conta la precisione','Dal secondo ordine c’è un bersaglio.','Trascina verso il basso. Rilascia nel verde a destra. Con Un tocco premi Stampa sul verde. Il bersaglio si sposta a ogni colore. Ogni errore costa una stella.','meter'],
- needle2:['Guida l’ago','Parti dalla freccia arancione.','Segui il bordo in senso orario. Puoi alzare il dito e riprendere da dove eri. Con Un tocco cuci quattro tratti a ritmo.','ring'],
- plotter2:['Segui la lama','Parti dalla freccia arancione.','Traccia il cerchio in senso orario o usa Un tocco a ritmo. Alla fine stacca la pellicola verso destra.','ring'],
- align:['Tendi la tela','Centra il telaio prima di stampare.','Tocca Allinea sul verde. Poi scegli gli strati come per le magliette.','meter'],
- transfer:['Avvolgi il disegno','Un passaggio per centrare, uno per fissare.','Tocca Centra sul verde. Poi premi nel momento giusto per trasferire la grafica.','meter'],
- timing3:['Doppia curva','Due pressioni, una per lato.','Premi quando il cursore entra nel verde. La seconda volta il bersaglio cambia posizione.','meter'],
- timing7:['Marchio a caldo','Il punzone è pronto.','Tocca Imprimi sul verde per incidere la pelle.','meter'],
- mount:['Completa il magnete','Hai smaltato il davanti. Ora monta il retro.','Tocca Monta quando il cursore passa sul verde.','meter']
+ peel:[tr('Spellicola'),tr('La lama ha completato il taglio.'),tr('Trascina verso destra per rimuovere lo scarto oppure tocca Spellicola.'),'swipe'],
+ timing8:[tr('Fissa il transfer'),tr('Manca il calore.'),tr('Tocca Premi quando il cursore entra nel verde.'),'meter'],
+ manual:[tr('La racla'),tr('Un colore per volta.'),tr('Seleziona uno strato, poi trascina la racla verso il basso. Con Un tocco puoi stampare anche senza trascinare.'),'swipe'],
+ register2:[tr('Ora conta la precisione'),tr('Dal secondo ordine c’è un bersaglio.'),tr('Trascina verso il basso. Rilascia nel verde a destra. Con Un tocco premi Stampa sul verde. Il bersaglio si sposta a ogni colore. Ogni errore costa una stella.'),'meter'],
+ needle2:[tr('Guida l’ago'),tr('Parti dalla freccia arancione.'),tr('Segui il bordo in senso orario. Puoi alzare il dito e riprendere da dove eri. Con Un tocco cuci quattro tratti a ritmo.'),'ring'],
+ plotter2:[tr('Segui la lama'),tr('Parti dalla freccia arancione.'),tr('Traccia il cerchio in senso orario o usa Un tocco a ritmo. Alla fine stacca la pellicola verso destra.'),'ring'],
+ align:[tr('Tendi la tela'),tr('Centra il telaio prima di stampare.'),tr('Tocca Allinea sul verde. Poi scegli gli strati come per le magliette.'),'meter'],
+ transfer:[tr('Avvolgi il disegno'),tr('Un passaggio per centrare, uno per fissare.'),tr('Tocca Centra sul verde. Poi premi nel momento giusto per trasferire la grafica.'),'meter'],
+ timing3:[tr('Doppia curva'),tr('Due pressioni, una per lato.'),tr('Premi quando il cursore entra nel verde. La seconda volta il bersaglio cambia posizione.'),'meter'],
+ timing7:[tr('Marchio a caldo'),tr('Il punzone è pronto.'),tr('Tocca Imprimi sul verde per incidere la pelle.'),'meter'],
+ mount:[tr('Completa il magnete'),tr('Hai smaltato il davanti. Ora monta il retro.'),tr('Tocca Monta quando il cursore passa sul verde.'),'meter']
 })

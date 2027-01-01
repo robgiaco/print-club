@@ -36,7 +36,7 @@ function pickInk(id){
  if(busy||mode!=='stack'||studio||!rackInk.includes(id))return;
  if(planInk.includes(id))planInk=planInk.replace(id,'');
  else if(planInk.length<artSlots())planInk+=id;
- else return flash('Ritocca un telaio per toglierlo',true);
+ else return flash(tr('Ritocca un telaio per toglierlo'),true);
  sound.hit('tap');refresh()
 }
 function stackPreview(){
@@ -50,7 +50,7 @@ function stackPreview(){
   let layers=i?planInk:j[1];
   if(layers)c.drawImage(compose(layers),x-size*.47,y+.035*size,size*.94,size*.94);
   else txt(c,'?',x,mid+size*.12,size*.37,'#d7cdb6');
-  txt(c,i?'LA TUA PROVA':'CAMPIONE',x,y-font*.77,font,i?'#ffbf35':'#fff9ed')
+  txt(c,i?tr('LA TUA PROVA'):tr('CAMPIONE'),x,y-font*.77,font,i?'#ffbf35':'#fff9ed')
  }
  let w=Math.min(W/(artSlots()+.9),H*.15),p=mid+size*.5+w*.27;
  for(let i=0;i<artSlots();i++){
@@ -65,9 +65,9 @@ function verifyStack(){
  if(planInk.length!==artSlots())return;
  // Check the final ink coverage, so visually equivalent stacking orders work.
  if(!matches(planInk,j[1])){
-  if(runJobNow())return loseRun('La grafica non coincide',true);
+  if(runJobNow())return loseRun(tr('La grafica non coincide'),true);
   errors++;practiceMiss++;sound.hit('press');refresh();
-  return flash([...planInk].some(k=>!j[1].includes(k))?'C’è un telaio sbagliato':'Controlla le sovrapposizioni',true)
+  return flash([...planInk].some(k=>!j[1].includes(k))?tr('C’è un telaio sbagliato'):tr('Controlla le sovrapposizioni'),true)
  }
  sound.hit('drop');mode='pull';makeGates();refresh()
 }
@@ -110,7 +110,7 @@ function guidePath(){
  dot(g,lineX,lineY,17,'#193d36');dot(g,lineX,lineY,13,'#fff6dc');dot(g,lineX,lineY,8,'#ff912a');
  if(!gate&&!drag&&!auto){
   box(g,147,26,126,28,12,'#153730');
-  txt(g,'PARTI QUI',210,46,15,'#fff6dc')
+  txt(g,tr('PARTI QUI'),210,46,15,'#fff6dc')
  }
  g.restore()
 }
@@ -135,21 +135,21 @@ function pullAt(x,y){
 function clearGate(distance){
  if(distance>gateRadius()){
   const failed=gate+1;
-  if(runJobNow()){loseRun('Fuori dal punto '+failed);return false}
-  errors++;practiceMiss++;resetPull();buzz(25);refresh();flash('Mancato il '+failed+' · riprova',true);return false
+  if(runJobNow()){loseRun(tr('Fuori dal punto ')+failed);return false}
+  errors++;practiceMiss++;resetPull();buzz(25);refresh();flash(tr('Mancato il ')+failed+tr(' · riprova'),true);return false
  }
  if(distance<gateRadius()*.45)exact++;
  gate++;sound.hit('ink');buzz(7);
  if(gate===gates.length){
   drag=null;seq=planInk;mode='done';sound.hit('win');refresh();
-  if(runJobNow())finishLeg();else flash(exact+' centri perfetti su '+gate);
+  if(runJobNow())finishLeg();else flash(exact+tr(' centri perfetti su ')+gate);
   return false
  }
  if(auto){lineY=gates[gate].y;lineX=210+132*Math.sin(performance.now()*(.0028+.00022*demanding())*(eased?.63:accurate()?.81:1)+gate*1.6);refresh()}
  else{
   let nodes=$('tray').querySelector('.steps')?.children;
   if(nodes?.length===gates.length){nodes[gate-1].className='hit';nodes[gate].className='here'}
-  say('Punto '+(gate+1)+' di '+gates.length+' · segui il tratteggio')
+  say(tr('Punto ')+(gate+1)+tr(' di ')+gates.length+tr(' · segui il tratteggio'))
  }
  return true
 }
@@ -167,21 +167,21 @@ function pullClock(){
 }
 function puzzleUI(){
  let stack=mode==='stack',run=runJobNow();
- $('rank').title=run?'Premio di questa maglietta':'Stelle previste alla consegna';
+ $('rank').title=run?tr('Premio di questa maglietta'):tr('Stelle previste alla consegna');
  if(run){
-   $('sub').textContent='Sfida · '+(project.index+1)+'/3';$('name').textContent=project.title;
+   $('sub').textContent=tr('Sfida · ')+(project.index+1)+'/3';$('name').textContent=project.title;
    $('who').innerHTML='⚡';$('rank').textContent=prizes[project.index]+' G';
-   $('room').textContent='Esci'
+   $('room').textContent=tr('Esci')
  }
  $('sample').hidden=true;$('go').disabled=stack&&planInk.length!==artSlots();
- $('auto').hidden=stack;$('auto').textContent=auto?'Usa il dito':'Un tocco';
- $('go').textContent=stack?(planInk.length===artSlots()?'Verifica →':planInk.length+' / '+artSlots()+' telai'):auto?'Centra':'Ricomincia';
- $('undo').textContent=stack?'Indietro':'Telai';$('undo').disabled=stack&&!planInk;
- $('help').textContent=run?'Regole':'Aiuto';
- if(stack)say('Scegli '+artSlots()+' telai su '+rackInk.length+' in ordine. Tocca di nuovo per toglierne uno.');
+ $('auto').hidden=stack;$('auto').textContent=auto?tr('Usa il dito'):tr('Un tocco');
+ $('go').textContent=stack?(planInk.length===artSlots()?tr('Verifica →'):planInk.length+' / '+artSlots()+tr(' telai')):auto?tr('Centra'):tr('Ricomincia');
+ $('undo').textContent=stack?tr('Indietro'):tr('Telai');$('undo').disabled=stack&&!planInk;
+ $('help').textContent=run?tr('Regole'):tr('Aiuto');
+ if(stack)say(tr('Scegli ')+artSlots()+tr(' telai su ')+rackInk.length+tr(' in ordine. Tocca di nuovo per toglierne uno.'));
  else{
   $('tray').innerHTML='<div class="steps">'+gates.map((a,i)=>'<b class="'+(i<gate?'hit':i===gate?'here':'')+'">'+(i+1)+'</b>').join('')+'</div>';
-  say(auto?'Tocca Centra quando il mirino è nel punto giallo.':'Trascina il mirino attraverso i punti in ordine, senza staccare il dito.');
+  say(auto?tr('Tocca Centra quando il mirino è nel punto giallo.'):tr('Trascina il mirino attraverso i punti in ordine, senza staccare il dito.'));
   if(auto)pullClock()
  }
 }
@@ -194,38 +194,38 @@ function puzzleHelp(){
  if(runJobNow())return rulesSprint();
  if(mode==='pull'&&eased)return lesson(true);
  if(aids>=freeHints()+Number(!project&&!state.stars[lv]&&state.shield>0)&&rating()>1)
-  return show('<h2>Vuoi un aiuto?</h2><p>Otterrai una stella al massimo. Puoi sempre riprovare senza aiuti.</p><button class="primary" onclick="pop.close();giveClue()">Usa aiuto</button><button onclick="pop.close()">Annulla</button>');
+  return show(tr('<h2>Vuoi un aiuto?</h2><p>Otterrai una stella al massimo. Puoi sempre riprovare senza aiuti.</p><button class="primary" onclick="pop.close();giveClue()">Usa aiuto</button><button onclick="pop.close()">Annulla</button>'));
  giveClue()
 }
 function giveClue(){
  if(mode==='pull')return assist();
  let n=0;while(planInk[n]&&planInk[n]===j[1][n])n++;
- if(n===artSlots())return say('Il disegno è pronto. Tocca Verifica.');
- aids++;planInk=j[1].slice(0,n+1);refresh();flash('Strato '+(n+1)+' · '+inks[j[1][n]].name)
+ if(n===artSlots())return say(tr('Il disegno è pronto. Tocca Verifica.'));
+ aids++;planInk=j[1].slice(0,n+1);refresh();flash(tr('Strato ')+(n+1)+' · '+inks[j[1][n]].name)
 }
 Object.assign(lessonBook,{
- stack:['Trova i telai','Alcuni telai sono degli intrusi.','Ricrea il campione a sinistra. Scegli prima lo sfondo, poi le forme che gli passano davanti. Puoi cambiare idea fino a Verifica.','layers'],
- pull:['Segui i punti','Il mirino arancione guida la racla.','Passa nei cerchi in ordine, senza alzare il dito. Con «Un tocco» puoi invece fermare il mirino quando arriva al centro.','swipe']
+ stack:[tr('Trova i telai'),tr('Alcuni telai sono degli intrusi.'),tr('Ricrea il campione a sinistra. Scegli prima lo sfondo, poi le forme che gli passano davanti. Puoi cambiare idea fino a Verifica.'),'layers'],
+ pull:[tr('Segui i punti'),tr('Il mirino arancione guida la racla.'),tr('Passa nei cerchi in ordine, senza alzare il dito. Con «Un tocco» puoi invece fermare il mirino quando arriva al centro.'),'swipe']
 })
 
 // Optional consecutive orders. Only the provisional prize is ever at risk.
 const prizes=[35,85,180];
 const nightSets=[
- [['Luna Park','nxz'],['Larici','omp'],['Litorale','bqt'],['Dopo il sole','odf'],['In vetta','smi']],
- [['Fuori rotta','oekw'],['Baita','ndpa'],['Marea','beqw'],['Alba rosa','omip'],['Luce fredda','numf']],
- [['Notte al lago','numlw'],['Passo ovest','omifa'],['Luce radente','ordpa'],['Cala rossa','oeqht'],['Prima neve','bmipa']]
+ [[tr('Luna Park'),'nxz'],[tr('Larici'),'omp'],[tr('Litorale'),'bqt'],[tr('Dopo il sole'),'odf'],[tr('In vetta'),'smi']],
+ [[tr('Fuori rotta'),'oekw'],[tr('Baita'),'ndpa'],[tr('Marea'),'beqw'],[tr('Alba rosa'),'omip'],[tr('Luce fredda'),'numf']],
+ [[tr('Notte al lago'),'numlw'],[tr('Passo ovest'),'omifa'],[tr('Luce radente'),'ordpa'],[tr('Cala rossa'),'oeqht'],[tr('Prima neve'),'bmipa']]
 ];
 function sprintButton(){
- return '<button class="sprint" onclick="rulesSprint()"><b>⚡ Sfida · 3 magliette</b><span>Fino a 180 G →</span></button>'
+ return tr('<button class="sprint" onclick="rulesSprint()"><b>⚡ Sfida · 3 magliette</b><span>Fino a 180 G →</span></button>')
 }
 function rulesSprint(){
  if(busy||state.story!==null||(!doneCount()&&!Route.total()))return;
  let inside=runJobNow();
- show('<small>Serie speciale · '+(state.wonSprints||0)+' vinte</small><h2>Ti fermi o ci provi?</h2>'+
+ show(tr('<small>Serie speciale · ')+(state.wonSprints||0)+tr(' vinte</small><h2>Ti fermi o ci provi?</h2>')+
  '<div class="purse"><span>35 G</span>→<span>85 G</span>→<span>180 G</span></div>'+
- '<p>Tre grafiche a sorpresa, una più difficile dell’altra. Dopo ogni maglietta puoi incassare o continuare.</p>'+
- '<p>Un disegno sbagliato alla verifica o un punto mancato azzera solo il premio della sfida. I tuoi crediti restano al sicuro.</p>'+
- (inside?'<button class="primary" onclick="pop.close()">Riprendi</button><button onclick="leaveRun()">Abbandona la sfida</button>':'<button class="primary" onclick="launchRun(0)">Prova la prima · 35 G</button><button onclick="pop.close()">Chiudi</button>'))
+ tr('<p>Tre grafiche a sorpresa, una più difficile dell’altra. Dopo ogni maglietta puoi incassare o continuare.</p>')+
+ tr('<p>Un disegno sbagliato alla verifica o un punto mancato azzera solo il premio della sfida. I tuoi crediti restano al sicuro.</p>')+
+ (inside?tr('<button class="primary" onclick="pop.close()">Riprendi</button><button onclick="leaveRun()">Abbandona la sfida</button>'):tr('<button class="primary" onclick="launchRun(0)">Prova la prima · 35 G</button><button onclick="pop.close()">Chiudi</button>')))
 }
 function launchRun(n){
  runCash=0;
@@ -240,23 +240,23 @@ function leaveRun(){if(runCash)return bankRun();returnToShop()}
 function loseRun(why,compare=false){
  let n=project.index,actual=planInk,expected=j[1];
  sound.hit('press');buzz(26);returnToShop();
- show('<small>Sfida · '+(n+1)+'/3</small><h2>'+why+'</h2>'+
- (compare?'<div class="duo"><div>'+pic('expectedInk')+'Campione</div><div>'+pic('actualInk')+'La tua prova</div></div>':'')+
- '<p>'+(n?'Premio provvisorio perso. ':'')+'Il saldo resta di '+state.cash+' G.</p><button class="primary" onclick="launchRun(0)">Nuova sfida →</button><button onclick="home()">Laboratorio</button>');
+ show(tr('<small>Sfida · ')+(n+1)+'/3</small><h2>'+why+'</h2>'+
+ (compare?'<div class="duo"><div>'+pic('expectedInk')+tr('Campione</div><div>')+pic('actualInk')+tr('La tua prova</div></div>'):'')+
+ '<p>'+(n?tr('Premio provvisorio perso. '):'')+tr('Il saldo resta di ')+state.cash+tr(' G.</p><button class="primary" onclick="launchRun(0)">Nuova sfida →</button><button onclick="home()">Laboratorio</button>'));
  if(compare){$('expectedInk').getContext('2d').drawImage(compose(expected),0,0,420,420);$('actualInk').getContext('2d').drawImage(compose(actual),0,0,420,420)}
 }
 function finishLeg(){
  let n=project.index;
  runCash=prizes[n];archive(project,3);
  if(n===2)return bankRun();
- show('<small>Sfida · '+(n+1)+'/3 · '+exact+' centri perfetti</small><h2>'+runCash+' G in palio</h2>'+pic('winSprint')+
- '<p>La prossima ha '+(4+n)+' strati. Se sbagli, perdi i '+runCash+' G della sfida.</p>'+
- '<button class="primary" onclick="launchRun('+(n+1)+')">Provo per '+prizes[n+1]+' G →</button><button onclick="bankRun()">Incasso '+runCash+' G</button>');sample('winSprint')
+ show(tr('<small>Sfida · ')+(n+1)+'/3 · '+exact+tr(' centri perfetti</small><h2>')+runCash+tr(' G in palio</h2>')+pic('winSprint')+
+ tr('<p>La prossima ha ')+(4+n)+tr(' strati. Se sbagli, perdi i ')+runCash+tr(' G della sfida.</p>')+
+ '<button class="primary" onclick="launchRun('+(n+1)+tr(')">Provo per ')+prizes[n+1]+tr(' G →</button><button onclick="bankRun()">Incasso ')+runCash+' G</button>');sample('winSprint')
 }
 function bankRun(){
  if(!runCash||!runJobNow())return;
  let won=runCash,perfect=project.index===2;
  if(perfect)state.wonSprints=(state.wonSprints||0)+1;
  state.cash+=won;save();returnToShop();sound.hit('gift');
- show('<small>Saldo · '+state.cash+' G</small><h2>'+(perfect?'Tre su tre! ':'Incassati ')+'+'+won+' G</h2><p>Le magliette riuscite sono in Creazioni.</p>'+rewardLink()+'<button class="'+(canBuy()?'wide':'primary')+'" onclick="launchRun(0)">Nuova sfida</button><button onclick="home()">Laboratorio</button>');if(perfect)Finish.legacy(3)
+ show(tr('<small>Saldo · ')+state.cash+' G</small><h2>'+(perfect?tr('Tre su tre! '):tr('Incassati '))+'+'+won+tr(' G</h2><p>Le magliette riuscite sono in Creazioni.</p>')+rewardLink()+'<button class="'+(canBuy()?'wide':'primary')+tr('" onclick="launchRun(0)">Nuova sfida</button><button onclick="home()">Laboratorio</button>'));if(perfect)Finish.legacy(3)
 }

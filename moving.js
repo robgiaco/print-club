@@ -4,22 +4,22 @@ const Moving=(()=>{
  const host=$('premiere');
  const book=[
   null,
-  ['Porto industriale','18:42','Oltre il garage',
-   'Nel garage, per aprire la porta, dovevi spostare gli scatoloni. Qui al porto fai tre passi e ti fermi. È la prima volta che senti l’eco nel tuo laboratorio.',
-   'Alza il portone','M4 13l8-8 8 8M12 5v15'],
-  ['Lago alpino','07:15','Un tavolo sul lago',
-   'Finora disegnavi sul retro delle bolle di consegna. Adesso hai una scrivania tutta tua. Sotto il vetro metti il primo ordine di Ada.',
-   'Apri le vetrate','M9 6l-6 6 6 6M15 6l6 6-6 6M12 3v18'],
-  ['Centro storico','09:30','La prima vetrina',
-   'Hai appena appeso la prima maglietta. In piazza una bambina si ferma, tira la manica di suo padre e indica la tua stampa. Non hai ancora aperto.',
-   'Alza la tenda','M4 15l8-8 8 8M4 20l8-8 8 8'],
-  ['Metropoli','22:08','A luci accese',
-   'Dalle finestre vedi tutta la città. Sul tavolo, una collezione intera. E lì, in un angolo, la vecchia pressa usata. Le hai tenuto il posto migliore.',
-   'Accendi lo studio','M12 2v10M6.5 5.8a9 9 0 1 0 11 0']
+  [tr('Porto industriale'),'18:42',tr('Oltre il garage'),
+   tr('Nel garage, per aprire la porta, dovevi spostare gli scatoloni. Qui al porto fai tre passi e ti fermi. È la prima volta che senti l’eco nel tuo laboratorio.'),
+   tr('Alza il portone'),'M4 13l8-8 8 8M12 5v15'],
+  [tr('Lago alpino'),'07:15',tr('Un tavolo sul lago'),
+   tr('Finora disegnavi sul retro delle bolle di consegna. Adesso hai una scrivania tutta tua. Sotto il vetro metti il primo ordine di Ada.'),
+   tr('Apri le vetrate'),'M9 6l-6 6 6 6M15 6l6 6-6 6M12 3v18'],
+  [tr('Centro storico'),'09:30',tr('La prima vetrina'),
+   tr('Hai appena appeso la prima maglietta. In piazza una bambina si ferma, tira la manica di suo padre e indica la tua stampa. Non hai ancora aperto.'),
+   tr('Alza la tenda'),'M4 15l8-8 8 8M4 20l8-8 8 8'],
+  [tr('Metropoli'),'22:08',tr('A luci accese'),
+   tr('Dalle finestre vedi tutta la città. Sul tavolo, una collezione intera. E lì, in un angolo, la vecchia pressa usata. Le hai tenuto il posto migliore.'),
+   tr('Accendi lo studio'),'M12 2v10M6.5 5.8a9 9 0 1 0 11 0']
  ];
  let site=0,mode='',phase='',timer=0;
  const pending=()=>state.siteEntry?.site===stage()&&stage()>0&&has(state.siteEntry?.machine);
- const reduce=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const reduce=()=>!!Vault.quiet();
  const icon=d=>'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
  const series=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
  function light(x,y,r,delay=0){
@@ -58,15 +58,15 @@ const Moving=(()=>{
   site=t;mode=source;phase=parcel?'parcel':'story';
   if(pop.open)pop.close();
   const [where,time,title,line,action,path]=book[t];
-  const titleBar=source==='demo'||festa?'Anteprima':source==='replay'?'Ricordi':'Nuova sede';
-  const next=source==='demo'||festa?'Torna al gioco':source==='replay'?'Torna alle sedi':Route.active()?'Continua l’ordine':'Entra in laboratorio';
+  const titleBar=source==='demo'||festa?tr('Anteprima'):source==='replay'?tr('Ricordi'):tr('Nuova sede');
+  const next=source==='demo'||festa?tr('Torna al gioco'):source==='replay'?tr('Torna alle sedi'):Route.active()?tr('Continua l’ordine'):tr('Entra in laboratorio');
   const detail=source==='replay'?'':gear[id][0]+' · '+machineModel(id);
   const memory=source==='replay'?state.openingShots?.[site]:null;
   const photo=source!=='replay'||memory;
   host.className='mvSite'+t+(parcel?' frBoxFirst':'');
-  host.innerHTML='<div class="mvBack"><canvas id="moveView" aria-label="Il nuovo laboratorio"></canvas>'+
+  host.innerHTML=tr('<div class="mvBack"><canvas id="moveView" aria-label="Il nuovo laboratorio"></canvas>')+
     '<div class="mvDestination"><small>'+titleBar+' · 0'+(t+1)+' / 05</small><strong>'+stages[t]+'</strong>'+(photo?OpeningPhoto.button(site,'arrival'):'')+'</div>'+
-    '<div class="mvWelcome">'+(t===1&&source==='first'&&Crew.vacancy()?'<b class="mvHire">'+Crew.face(0)+Crew.face(1)+'Prima assunzione sbloccata</b>':'')+(t===2&&source==='first'&&Crew.vacancy()?'<b class="mvHire">Ora hai due posti in squadra</b>':'')+(detail?'<span>✓ '+detail+'</span><p>'+(Route.active()?Route.toolDescription(id):gear[id][2])+'</p>':'')+
+    '<div class="mvWelcome">'+(t===1&&source==='first'&&Crew.vacancy()?'<b class="mvHire">'+Crew.face(0)+Crew.face(1)+tr('Prima assunzione sbloccata</b>'):'')+(t===2&&source==='first'&&Crew.vacancy()?tr('<b class="mvHire">Ora hai due posti in squadra</b>'):'')+(detail?'<span>✓ '+detail+'</span><p>'+(Route.active()?Route.toolDescription(id):gear[id][2])+'</p>':'')+
     '<button id="mvNext" onclick="Moving.leave()" disabled>'+next+' '+icon('M4 12h16M14 6l6 6-6 6')+'</button></div></div>'+
     '<div class="mvStory"><div class="mvMast"><b>'+Imprint.icon(memory?.emblem??Imprint.index())+(memory?cleanName(memory.labName)||'Print Club':Finish.name())+'</b><span>'+titleBar+' · 0'+(t+1)+' / 05</span></div>'+
     '<div class="mvHero">'+illustration(t)+OpeningPhoto.cut()+'</div><div class="mvCopy">'+

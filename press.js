@@ -1,7 +1,7 @@
 // Print Club · banco serigrafico. The campaign and the edition table share the same blade.
 // Coordinates are relative to the 300 x 300 stencil. The wet film never enters the puzzle state.
 const Press=(()=>{
- const reduce=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const reduce=()=>!!Vault.quiet();
  const sheet='<canvas class="wetPass" width="684" height="800" aria-hidden="true"></canvas>';
  const ease=t=>1-(1-t)**3, smooth=t=>t*t*(3-2*t);
  function frames(el,ms,paint,done=()=>{}){
@@ -96,7 +96,7 @@ const Press=(()=>{
   const flash=document.createElement('div');flash.className='prGlint';flash.style.animationDelay=(from?.29:.68)+'s';el.appendChild(flash)
  }
  // Different inks, same separations. Re-colour individual pigments, retaining cutouts and fine details.
- const finishes=['Originale','Rame','Aurora'];
+ const finishes=[tr('Originale'),tr('Rame'),'Aurora'];
  const stock=['#fff6df','#173d39','#1a2442'];
  const dyes=[
   [],
@@ -208,7 +208,7 @@ const Press=(()=>{
  const count=a=>record(a).filter(x=>x===a.layers.length).length;
  function label(a){
   const n=tee(a)&&count(a);
-  return n?'<span class="prAward">✦ Firmate '+n+'/3</span>':''
+  return n?tr('<span class="prAward">✦ Firmate ')+n+'/3</span>':''
  }
  function mark(n){
   const best=record(job);
@@ -237,7 +237,7 @@ const Press=(()=>{
   dot(g,240,265,165,c);
   g.save();g.translate(30,57);g.drawImage($('prTee'),0,0,420,420);g.drawImage(plateArt,115,115,190,190);g.restore();
   txt(g,job.title.toUpperCase(),240,482,31,'#fff1d2',404);
-  txt(g,'✦   '+finishes[mode].toUpperCase()+'   /   EDIZIONE FIRMATA   ✦',240,517,15,c,400);
+  txt(g,'✦   '+finishes[mode].toUpperCase()+tr('   /   EDIZIONE FIRMATA   ✦'),240,517,15,c,400);
   txt(g,'P R I N T   C L U B',240,564,11,'#feefd6');
   const a=document.createElement('a');a.download='Print-Club-'+finishes[mode]+'.png';
   a.href=paper.toDataURL('image/png');room.appendChild(a);a.click();a.remove()
@@ -264,11 +264,11 @@ const Press=(()=>{
   const list=shirts(limited),off=page*9,part=list.slice(off,off+9);
   if(!part.length)return menu(album,limited);
   const pager=(p,label)=>'<button onclick="Press.pick('+p+','+album+','+limited+')">'+label+'</button>';
-  show('<div class="giftHead"><h2>Ristampa libera</h2><button onclick="menu('+album+','+limited+')">Creazioni</button></div>'+
-   '<p class="bnNote">Scegli una maglietta. Centra tutte le passate per ottenere una firma. Una per finitura.</p><div class="personal bnPrints">'+part.map((a,i)=>{
+  show(tr('<div class="giftHead"><h2>Ristampa libera</h2><button onclick="menu(')+album+','+limited+tr(')">Creazioni</button></div>')+
+   tr('<p class="bnNote">Scegli una maglietta. Centra tutte le passate per ottenere una firma. Una per finitura.</p><div class="personal bnPrints">')+part.map((a,i)=>{
     const seals=record(a).map((n,k)=>'<i class="'+(n===a.layers.length?'signed':'')+'" title="'+finishes[k]+'">'+(n===a.layers.length?'✦':'')+'</i>').join('');
-    return '<button aria-label="'+a.title+' · '+count(a)+' su 3 firmate" onclick="Press.chosen('+(i+off)+','+album+','+limited+')">'+pic('bnProof'+i)+'<b>'+a.title+'</b><span>'+seals+'</span></button>'
-   }).join('')+'</div><div class="bnPager">'+(page?pager(page-1,'‹ Indietro'):'')+'<small>'+(page+1)+' / '+Math.ceil(list.length/9)+'</small>'+(list.length>off+9?pager(page+1,'Altre ›'):'')+'</div>');
+    return '<button aria-label="'+a.title+' · '+count(a)+bi(' su 3 firmate',' of 3 signed')+'" onclick="Press.chosen('+(i+off)+','+album+','+limited+')">'+pic('bnProof'+i)+'<b>'+a.title+'</b><span>'+seals+'</span></button>'
+   }).join('')+'</div><div class="bnPager">'+(page?pager(page-1,tr('‹ Indietro')):'')+'<small>'+(page+1)+' / '+Math.ceil(list.length/9)+'</small>'+(list.length>off+9?pager(page+1,tr('Altre ›')):'')+'</div>');
   part.forEach((a,i)=>sample('bnProof'+i,asJob(a)))
  }
  function chosen(i,album,limited){
@@ -283,7 +283,7 @@ const Press=(()=>{
  function open(a){
   if(!tee(a)||room.open)return;
   job=a;
-  room.innerHTML='<section class="prDesk"><div class="prTop"><button id="prSound" data-mute aria-label="Musica ed effetti">'+$('audioBtn').innerHTML+'</button><div><small>RISTAMPA LIBERA</small><h2 id="prTitle"></h2></div><button id="prClose" aria-label="'+(pressDemo?'Torna al gioco':'Chiudi ristampa')+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div>'+
+  room.innerHTML=tr('<section class="prDesk"><div class="prTop"><button id="prSound" data-mute aria-label="Musica ed effetti">')+$('audioBtn').innerHTML+tr('</button><div><small>RISTAMPA LIBERA</small><h2 id="prTitle"></h2></div><button id="prClose" aria-label="')+(pressDemo?tr('Torna al gioco'):tr('Chiudi ristampa'))+'"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6L18 18M6 18L18 6"/></svg></button></div>'+
    '<div class="prBench"><div class="prStage" id="prStage"></div></div>'+
    '<div class="prInfo" aria-live="polite"><div id="prMarks"></div><strong id="prText"></strong><p id="prHint"></p></div>'+
    '<div class="prBase"><div id="prChoice">'+finishes.map((s,i)=>'<button aria-pressed="false"><i></i>'+s+'</button>').join('')+'</div><div id="prRow"></div></div></section>';
@@ -304,13 +304,13 @@ const Press=(()=>{
   const el=$('prStage');
   el.className='prStage';el.innerHTML='<div id="prCotton"><canvas id="prTee" width="840" height="840"></canvas><canvas id="prDesign" width="600" height="600"></canvas></div>'+
     '<div id="prLid"><canvas id="prMesh" width="840" height="900"></canvas><canvas id="prTool" width="840" height="900"></canvas><span class="prArrow" aria-hidden="true"><svg width="26" height="32" viewBox="0 0 26 32" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M13 4V27M4 18L13 27L22 18"/></svg></span></div>'+
-    '<button id="prTouch" aria-label="Stendi il colore"></button>';
+    tr('<button id="prTouch" aria-label="Stendi il colore"></button>');
   garment($('prTee'),n?stock[n]:job.fabric||stock[0]);
   const b=$('prTouch');
   b.onpointerdown=down;b.onpointermove=move;b.onpointerup=up;
   b.onpointercancel=b.onlostpointercapture=e=>{if(grip?.pid===e.pointerId)cancel()};
   b.onclick=e=>{if(!e.detail&&!shown)tap()};
-  $('prRow').innerHTML='<button class="prAction" id="prTap">Stendi con un tocco</button>';
+  $('prRow').innerHTML=tr('<button class="prAction" id="prTap">Stendi con un tocco</button>');
   $('prTap').onclick=tap;
   [...$('prChoice').children].forEach((el,i)=>{
    el.setAttribute('aria-pressed',String(i===n));el.classList.toggle('prSigned',record(job)[i]===plates.length);el.onclick=()=>{
@@ -331,10 +331,10 @@ const Press=(()=>{
   front=0;
   const ink=plates[step];
   screen($('prMesh'),ink,mode);
-  $('prTouch').setAttribute('aria-label','Stendi '+inkName()+' · '+(step+1)+' di '+plates.length);
+  $('prTouch').setAttribute('aria-label',tr('Stendi ')+inkName()+' · '+(step+1)+tr(' di ')+plates.length);
   marksLine();paint(0);
   $('prText').textContent=(step+1)+' / '+plates.length+'  ·  '+inkName();
-  $('prHint').textContent=step===0?'Rilascia sulla linea dorata. Puoi solo scendere.':marks.at(-1)===true?'★ Centrata! Fai il pieno di stelle per firmarla.':marks.at(-1)===null?'Prova a trascinare fino alla linea dorata.':'Fuori centro. Rilascia tra i segni dorati.';
+  $('prHint').textContent=step===0?tr('Rilascia sulla linea dorata. Puoi solo scendere.'):marks.at(-1)===true?tr('★ Centrata! Fai il pieno di stelle per firmarla.'):marks.at(-1)===null?tr('Prova a trascinare fino alla linea dorata.'):tr('Fuori centro. Rilascia tra i segni dorati.');
   $('prStage').classList.toggle('prGuide',step===0)
  }
  function inkName(){return inks[plates[step].id].name}
@@ -376,7 +376,7 @@ const Press=(()=>{
   let dy=e.clientY-h.y,dx=e.clientX-h.x;
   if(!h.moved&&Math.hypot(dy,dx)<6)return;
   h.moved=true;
-  if(shown){$('prHint').textContent='Scegli una finitura per ristampare.';shine(cl((e.clientX-h.r.left)/h.r.width),cl((e.clientY-h.r.top)/h.r.height));return}
+  if(shown){$('prHint').textContent=tr('Scegli una finitura per ristampare.');shine(cl((e.clientX-h.r.left)/h.r.width),cl((e.clientY-h.r.top)/h.r.height));return}
   // Ink is permanent. Keep the furthest contact, including points the browser
   // groups in one event. Passing the far edge can never be undone on release.
   const at=y=>cl(h.start+(y-h.y)/h.h,0,1.14);
@@ -386,10 +386,10 @@ const Press=(()=>{
   peak=Math.max(peak,h.position);
   if(peak<=front)return;
   if(peak>1.05&&front<=1.05){
-   $('prStage').classList.remove('prOn');$('prHint').textContent='Oltre la linea. Questa passata è fuori centro.';
+   $('prStage').classList.remove('prOn');$('prHint').textContent=tr('Oltre la linea. Questa passata è fuori centro.');
    sound.hit('tap');buzz([7,36,7])
   }else if(inBand(peak)&&front<.95){
-   buzz(9);sound.hit('register');$('prHint').textContent='★ Ora lascia!';
+   buzz(9);sound.hit('register');$('prHint').textContent=tr('★ Ora lascia!');
    $('prStage').classList.add('prOn')
   }
   front=peak;paint(Math.min(front,1.08),h.meter(front),dx)
@@ -412,7 +412,7 @@ const Press=(()=>{
   if(!room.open)return;
   if(shown){$('prCotton').style.transform='';return}
   controls();
-  if(front<=1.05)$('prHint').textContent=front?'Riprendi da qui. Il colore resta sul tessuto.':'Rilascia sulla linea dorata. Puoi solo scendere.'
+  if(front<=1.05)$('prHint').textContent=front?tr('Riprendi da qui. Il colore resta sul tessuto.'):tr('Rilascia sulla linea dorata. Puoi solo scendere.')
  }
  window.addEventListener('blur',cancel);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
@@ -437,22 +437,22 @@ const Press=(()=>{
   const tag=$('prTee').getContext('2d');
   txt(tag,job.title.toUpperCase(),210,314,11,mode?'#ffedd0':'#183839',156);
   if(marks.every(Boolean))sign();
-  sound.hit('hinge');$('prStage').classList.add('prLift');$('prText').textContent='Via il telaio…';$('prHint').textContent='';
+  sound.hit('hinge');$('prStage').classList.add('prLift');$('prText').textContent=tr('Via il telaio…');$('prHint').textContent='';
   frames($('prTool'),reduce()?0:715,()=>{},()=>{
    shown=true;locked=false;controls();$('prLid').hidden=true;
    const stars=marks.filter(Boolean).length,all=stars===marks.length,manual=marks.some(m=>m!==null);
-   const report=stars+' su '+marks.length+' al centro';
+   const report=stars+tr(' su ')+marks.length+tr(' al centro');
    const best=grade>=0&&stars>grade;
    if(manual){mark(stars);grade=record(job)[mode]}
    if(all)$('prChoice').children[mode].classList.add('prSigned');
    const total=count(job),still=total<3;
-   $('prText').textContent=all?(still?'Perfetta! Firmate '+total+' su 3':'Tris di firme!'):best?'Nuovo record · '+report:manual?report:'Stampa pronta!';
-   $('prHint').textContent=all?'Passa il dito per muovere la luce.':manual?'Record '+grade+'/'+marks.length+' · Centra ogni passata per firmarla.':'Centra ogni passata a mano per firmarla.';
-   $('prTouch').setAttribute('aria-label','Muovi la luce sulla maglietta');
+   $('prText').textContent=all?(still?tr('Perfetta! Firmate ')+total+tr(' su 3'):tr('Tris di firme!')):best?tr('Nuovo record · ')+report:manual?report:tr('Stampa pronta!');
+   $('prHint').textContent=all?tr('Passa il dito per muovere la luce.'):manual?tr('Record ')+grade+'/'+marks.length+tr(' · Centra ogni passata per firmarla.'):tr('Centra ogni passata a mano per firmarla.');
+   $('prTouch').setAttribute('aria-label',tr('Muovi la luce sulla maglietta'));
    $('prTouch').onclick=e=>{if(!e.detail)glow()};
-   $('prRow').innerHTML='<button id="prAgain" class="prAction">↻  Ancora</button>'+(pressDemo?'<button id="prNext">Altro disegno →</button>':'<button id="prBack">Torna indietro</button>');
+   $('prRow').innerHTML=tr('<button id="prAgain" class="prAction">↻  Ancora</button>')+(pressDemo?tr('<button id="prNext">Altro disegno →</button>'):tr('<button id="prBack">Torna indietro</button>'));
    if(all){
-    const keep=document.createElement('button');keep.id='prKeep';keep.textContent='Salva PNG';keep.onclick=souvenir;
+    const keep=document.createElement('button');keep.id='prKeep';keep.textContent=tr('Salva PNG');keep.onclick=souvenir;
     $('prStage').appendChild(keep)
    }
    $('prAgain').onclick=()=>reset(mode);
