@@ -72,8 +72,8 @@ const Desk=(()=>{
    line('motion',bi('Riduci movimento','Reduce motion'),yesno(Vault.quiet()))+
    line(3,bi('Partita e backup','Game and backups'))+line(1,bi('Guida e assistenza','Help and support'))+
    page('privacy','Privacy')+line(2,bi('Riconoscimenti','Credits'));
-  if(n===1)p='<p>'+bi('Nel garage puoi provare i telai. Quando apri ai clienti, rispondi ad Ada e stampa la sua prima maglietta. Tocca le stelle per vedere le regole del livello.','Practise with the screens in your garage. Once you open for business, reply to Ada and print her first T-shirt. Tap the stars for the rules.')+'</p><p>'+
-   bi('Ogni macchina ha 100 livelli. Usa le lire guadagnate negli spazi tratteggiati del laboratorio. Dal capannone puoi assumere la tua squadra.','Each machine has 100 levels. Use your lire in a dashed spot in the workshop. Hire your team once you reach the warehouse.')+'</p><p>'+
+  if(n===1)p='<p>'+bi('La storia comincia con Ada, che ha una richiesta per te. Segui il pulsante giallo per scoprire che cosa succede in valle.','Practise with the screens in your garage. Once you open for business, reply to Ada and print her first T-shirt. Tap the stars for the rules.')+'</p><p>'+
+   bi('Vuoi fare pratica per conto tuo? Scegli una macchina in laboratorio. Puoi tornarci quando vuoi, senza far aspettare nessun cliente.','Each machine has 100 levels. Use your lire in a dashed spot in the workshop. Hire your team once you reach the warehouse.')+'</p><p>'+
    bi('In Personalizza puoi cambiare gratis nome, simbolo, pareti e pavimento. Cerca l’aquila tra le stampe.','In Customise, change your name, emblem, walls and floor for free. Look for the eagle among the prints.')+'</p>'+
    '<a class="line44" href="mailto:golden@gldn.it">golden@gldn.it <b>↗</b></a>'+page('support',bi('Assistenza','Support'))+line('report',bi('Copia dati tecnici','Copy diagnostics'),'⧉');
   if(n===2)p='<div class="makers45"><img src="./eagle.webp" alt=""><div><small>'+bi('Le origini','Our roots')+'</small><h3>Luigino Giacomolli</h3></div></div>'+
@@ -92,7 +92,7 @@ const Desk=(()=>{
   if(n===4&&pending)p='<p>'+bi('Sostituire la partita attuale con questa copia?','Replace your current game with this backup?')+'</p><h3>'+(cleanName(pending.labName)||'Print Club')+'</h3><p>'+(pending.valley?.scores?.length||0)+bi(' livelli completati',' levels completed')+' · '+pending.cash+' G</p>'+line('restore',bi('Conferma ripristino','Confirm restore'))+line(3,bi('Annulla','Cancel'));
   if(n===5)p='<p>'+bi('Verranno eliminati tutti i progressi e la copia precedente da questo browser. Scrivi RESET per confermare.','This removes all progress and the previous save from this browser. Type RESET to confirm.')+'</p><input type="text" maxlength="5" autocomplete="off" placeholder="RESET" aria-label="RESET" id="erase44">'+line('erase',bi('Elimina partita','Delete game'))+line(3,bi('Annulla','Cancel'));
   if(n===6)p='<p>'+bi('Il gioco si riaprirà nella lingua scelta. I progressi salvati restano.','The game will restart in your chosen language. Saved progress is kept.')+'</p>'+line('it','Italiano',English?'':'✓')+line('en','English',English?'✓':'');
-  d.innerHTML='<div class="top44"><small>PRINT CLUB · 5.0</small><button data-id="'+(n?n===4||n===5?3:0:'close')+'">'+(n?bi('Indietro','Back'):bi('Chiudi','Close'))+'</button></div><h2 id="title44">'+titles[n]+'</h2>'+p+'<div role="status" id="notice44"></div>';
+  d.innerHTML='<div class="top44"><small>PRINT CLUB · 5.1</small><button data-id="'+(n?n===4||n===5?3:0:'close')+'">'+(n?bi('Indietro','Back'):bi('Chiudi','Close'))+'</button></div><h2 id="title44">'+titles[n]+'</h2>'+p+'<div role="status" id="notice44"></div>';
   d.setAttribute('aria-labelledby','title44');d.setAttribute('data-mute','');
   d.oncancel=e=>{e.preventDefault();if(!screen)close();else open(screen===4||screen===5?3:0)};
   d.onclick=async e=>{
@@ -116,7 +116,7 @@ const Desk=(()=>{
     open();d.querySelector('[data-id="'+id+'"]').focus();return
    }
    if(id==='report'){
-    const report=['Print Club 5.0',document.documentElement.lang,innerWidth+' × '+innerHeight,'Level '+Math.min(Route.total()+1,90),'Site '+stage()].join(' · ');
+    const report=['Print Club 5.1',document.documentElement.lang,innerWidth+' × '+innerHeight,'Level '+Math.min(Route.total()+1,90),'Site '+stage()].join(' · ');
     try{await navigator.clipboard.writeText(report);notice(bi('Dati copiati. Nessun invio automatico.','Copied. Nothing was sent.'))}catch{notice(report)}return
    }
    if(Vault.preview())return;

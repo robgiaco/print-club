@@ -9,9 +9,9 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
   let r=route.request(),u=new URL(r.url());
   if(u.hostname==='print-club-classifica.golden-bc1.workers.dev'){
    const data=r.postDataJSON?.bind(r),p=r.postData()?JSON.parse(r.postData()):null;
-   const player={alias:'Test 1',position:1,levels:1,stars:3,place:0,best:1};
-   if(p){assert.equal(p.key.length,64);assert.ok(Array.isArray(p.tracks)&&p.tracks.length===10&&p.tracks[0]===1);updates++}
-   return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:p?.action==='delete'?{removed:true}:{me:p?player:null,rows:p?[player]:[],total:p?1:0}})
+   const board=Number(u.searchParams.get('board')),player={alias:'Test 1',position:1,levels:1,stars:3,place:0},visible=p&&p.scores?.[board]?.[0];
+   if(p){assert.equal(p.key.length,64);assert.ok(Array.isArray(p.scores)&&p.scores.length===11&&p.scores[0][0]===1&&p.scores[1][0]===0);updates++}
+   return route.fulfill({headers:{'Access-Control-Allow-Origin':'*'},json:p?.action==='delete'?{removed:true}:{board,me:visible?player:null,rows:visible?[player]:[],total:visible?1:0}})
   }
   if(u.hostname!=='localhost')return route.abort();
   let name=u.pathname.split('/').pop()||'index.html';if(!/^[\w.-]+$/.test(name)||!fs.existsSync(name))return route.abort();
@@ -24,23 +24,26 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  try{
  await page.goto(start);
  await page.locator('#pop .cover button.primary').waitFor();
- await checkView('intro');await pic('intro');await tap('#pop .cover button.primary');await tap('#pop .cover button.primary');
+ await checkView('intro');await pic('intro');await tap('#pop .cover button.primary');await tap('#keyOptions button[aria-label="Aquila"]');await pic('eagle');await tap('#keyOptions button[aria-label="Stella"]');await pic('star');await tap('#pop .cover button.primary');
  await tap('#day45 button.primary');await tap('#day45 .dayInks45 button:enabled');await tap('#day45 .dayInks45 button:enabled');await tap('#day45 button.primary');
  await checkView('tour');await pic('tour');
- for(let i=0;i<12;i++)await tap('dialog.tour50 button.primary');
- await log('order');await tap('.answer50');await tap('.explain50 .primary');await checkView('press');await pic('press');
+ await tap('dialog.tour50 button.primary');await tap('dialog.tour50 button.primary');await pic('ada');await tap('dialog.tour50 button.primary');
+ await log('order');await pic('order');await tap('[data-act="pick:0"]');await tap('.explain50 .primary');await checkView('press');await pic('press');
  for(let id of 'srmif')await tap('[data-act="ink:'+id+'"]');
  await page.locator('.pcTicket').waitFor();await checkView('payment');await pic('payment');
- await tap('.pcTicket .pcMain');await tap('[data-act="exit"]');
+ await tap('[data-act="exit"]');assert.deepEqual(await page.evaluate(()=>[Route.total(),Officina.levels(),state.emblem]),[1,0,5]);
  await checkView('lab');await pic('lab');
- await tap('#rank50');await tap('.shop50 .wide');await page.locator('.myRank50').waitFor();await log('rank');
- await tap('.shop50 .plain');await tap('.shop50 .primary');await page.locator('.shop50 .wide').waitFor();assert.equal(updates,2);
- await tap('#pop .shop50 button:last-child');await tap('.bay50');await checkView('bay');await pic('bay');
- await page.evaluate(()=>{pop.close();state.cash=10000;state.labName='Cime e colori';state.picture='srmif';save();home()});
+ await tap('#rank50');await tap('.shop50 .wide');await page.locator('.myRank50').waitFor();await log('rank');await pic('rank');await page.selectOption('.switch51 select','5');await page.locator('#online50').waitFor({state:'detached'});await log('rank5');await tap('.storyTab51');await page.locator('.myRank50').waitFor();
+ await tap('.shop50 .plain');await tap('.shop50 .primary');await page.locator('.shop50 .wide').waitFor();assert.equal(updates,4);
+ await tap('.rankHead51 button');await tap('.bay50');await checkView('bay');await pic('bay');
+ await page.evaluate(()=>{pop.close();home()});await tap('.unit50');await tap('.path50 button.primary:not(.levels50 button)');await page.locator('.pcTable').waitFor();
+ for(let id of 'srmif')await tap('[data-act="ink:'+id+'"]');
+ await page.locator('#made50').waitFor();await pic('machine1');await tap('.pcTicket .pcMain');await tap('[data-act="exit"]');assert.deepEqual(await page.evaluate(()=>[Route.total(),Officina.levels(),state.shop50.gift.length]),[1,1,0]);
+  await page.evaluate(()=>{pop.close();state.cash=10000;state.labName='Cime e colori';state.picture='srmif';save();home()});
  await tap('.bay50');await tap('button.bnItem');await log('models');await tap('.pcModel');await log('machine');await tap('.frParcel');await tap('.frUnwrapped button');await checkView('book');await pic('book');
  await page.evaluate(()=>{pop.close();home();for(let i=1;i<=9;i++)if(!has(i))purchaseTool(i,1);delete state.siteEntry;home()});
  for(let m=0;m<10;m++){
-  await page.evaluate(m=>{Officina.play(m,0);if(pop.querySelector('.answer50')&&pop.open)pop.querySelector('.answer50').click();while(pop.open&&pop.querySelector('.explain50'))pop.querySelector('.primary').click()},m);
+  await page.evaluate(m=>{Officina.play(m,0);if(pop.open&&pop.querySelector('.answer50'))throw Error('choice');while(pop.open&&pop.querySelector('.explain50'))pop.querySelector('.primary').click()},m);
   await checkView('game '+m);if(m===2||m===8)await pic('game'+m);await tap('[data-act="exit"]')
  }
  await page.evaluate(()=>{if(!Vault.unpack(Vault.pack(state)).shop50.books[0].stars.length||state.labName!=='Cime e colori'||state.picture!=='srmif')throw Error('migration')})
@@ -48,7 +51,9 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  await page.evaluate(()=>{let b=Officina.books[0];b.stars=[3,3,3,3];b.choices=[1];delete b.run;Officina.play(0,4);pop.querySelector('.explain50 button')?.click()});
  const pieces=await page.evaluate(()=>plates50[0][4][0]);await tap('[data-act="strip:1"]');
  for(let id of pieces.slice(2))await tap('[data-act="ink:'+id+'"]');
- await page.locator('#made50').waitFor();await log('delivery');await tap('.pcTicket .pcMain');await tap('#joy');await log('gift');await tap('.art50 button');await tap('#pop>button:last-child');await tap('#studioStyle');await log('room');
+ await page.locator('#made50').waitFor();await log('fifth');await tap('.pcTicket .pcMain');await tap('.explain50 .primary');let order=await page.evaluate(()=>plates50[0][5][0]);for(let id of order.slice(0,2))await tap('[data-act="ink:'+id+'"]');await pic('cover');await tap('.peek51');await tap('[data-act="exit"]');
+ assert.deepEqual(await page.evaluate(()=>[Route.total(),Officina.levels(),state.shop50.gift.length]),[1,5,0]);
+ await page.evaluate(()=>{state.valley.scores=[3,3,3,3];state.valley.run=null;Route.next()});for(let id of 'omif')await tap('[data-act="ink:'+id+'"]');await page.locator('.pcTicket').waitFor();await pic('delivery');await tap('[data-act="exit"]');await tap('#joy');await log('gift');await tap('.art50 button');await tap('#pop>button:last-child');await tap('#studioStyle');await log('room');await pic('room');
  await page.evaluate(()=>{Room.close();pop.close();home();Officina.open(0);Officina.play(0,0)});
  await page.setViewportSize({width:320,height:568});await checkView('short');await pic('short');
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{Route.leaveStation(); pop.close();home()});
@@ -59,21 +64,21 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
   for(let m=0;m<10;m++){
    let b=bh[m];b.stars=[];b.choices=[];delete b.run;
    for(let n=0;n<100;n++){
-    if(n%5===0){ Officina.play(m,n);let qs=pop.querySelectorAll('.answer50');if(!pop.open||qs.length!==2||pop.textContent.includes('undefined'))throw Error('choice '+m+' '+n); qs[n%2].click(); }
-    if(n%5!==0)Officina.play(m,n);if(!l||l.m!==m||l.n!==n)throw Error('machine '+m+' '+n);
+    Officina.play(m,n);if(pop.open&&!pop.querySelector('.explain50'))throw Error('non machine choice '+m+' '+n);
+    if(!l||l.m!==m||l.n!==n)throw Error('machine '+m+' '+n);
     while(pop.open&&pop.querySelector('.explain50 button'))pop.querySelector('.explain50 button').click();
     if(l.t>=0&&(!$('pcTip')||!$('pcTip').textContent))throw Error('tip '+n);
     if(l.t<0&&!$('trigger50'))throw Error('timing '+m+' '+n);
     if(n===99||n===4)Officina.finish(l,3);else b.stars.push(2);delete b.run;
    }
   }
-  Route.leaveStation();if(Officina.levels()!==1000)throw Error('levels');
+  Route.leaveStation();if(Route.total()!==5||Officina.levels()!==1000)throw Error('levels');
   const copy=Vault.unpack(Vault.pack(state));if(copy.shop50.books.some(x=>x.stars.length!==100))throw Error('bad results');
   if(copy.labName!=='Cime e colori'||copy.picture!=='srmif')throw Error('move');
   console.log('TEST 1000')
  });console.log('TEST 1000 LOADS, SAVES AND TEN ENDINGS');
  await page.goto('http://localhost/?lang=en&debutto=1');await page.locator('#pop .cover button.primary').waitFor();await log('english');await checkView('english');
  assert.deepEqual(errors,[]);console.log('TEST OK')
- }catch(e){console.error(e.message.slice(0,450));await log('failure');process.exitCode=1}
+ }catch(e){console.error(e.message.slice(0,450));await log('failure');await pic('error');process.exitCode=1}
  finally{await browser.close()}
 })()

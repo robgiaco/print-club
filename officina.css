@@ -89,3 +89,43 @@ dialog.tour50{border:none;background:none;position:fixed;inset:0;width:100vw;hei
 
 .game50 .plate50 svg{display:block;margin:auto}.game50 #status50{text-align:center}.game50 #trigger50{user-select:none;-webkit-user-select:none}.pc.timing50 .game50{padding-block:10px}.pc.timing50 .game50 .plate50{margin-inline:auto}.pc.timing50 .game50:has(.dial50) .plate50 svg{height:min(14dvh,108px)}
 @media (max-height:640px){.pc.timing50 .game50{gap:5px}.pc.timing50 .game50:has(.dial50) .plate50 svg{height:9dvh}.pc.timing50 .game50 h2{font-size:23px}.pc.timing50 .game50 p{font-size:14px}.pc.timing50 .dial50{width:20dvh;margin:6px auto}.pc.timing50 .game50 button.primary{min-height:48px}}
+
+/* Notes clipped to the actual workbench, with room for a thumb. */
+dialog.tour50::backdrop{background:transparent}
+dialog.tour50>i{box-shadow:0 0 0 3000px #081c1a99,0 0 16px 3px #fbc45488;cursor:pointer}
+dialog.tour50 .note51{padding:16px 18px 14px;max-width:380px;color:#18382f;overflow:auto;box-sizing:border-box;box-shadow:0 8px 18px #18201755,0 3px #e3c587;background:linear-gradient(115deg,#fff9e9,#fff1d2)}
+dialog.tour50 .note51 header,dialog.tour50 .note51 footer{position:static;inset:auto;display:flex;align-items:center;justify-content:space-between;margin:0;padding:0;gap:9px;min-height:0;height:auto;border:0;box-shadow:none;background:none;transform:none;width:auto;color:inherit}
+.note51 header>svg,.note51 header>img,.note51 header>div{flex:none;width:39px;height:39px;border-radius:50%;object-fit:cover}
+dialog.tour50 .note51 h2{flex:1;font-size:clamp(20px,5.9vw,25px);line-height:1.04;margin:0}
+dialog.tour50 .note51 p{font:500 clamp(15px,4.2vw,17px)/1.35 system-ui;letter-spacing:-.02em;margin:10px 0 15px}
+dialog.tour50 .note51 button{margin:0;flex:none;min-height:42px;width:auto;line-height:1.15}
+dialog.tour50 .note51 button:not(.primary){padding:0 6px;min-width:34px;min-height:36px;font-size:23px;background:none;border:0;color:#465943;box-shadow:none}
+dialog.tour50 .note51 button.primary{font:800 15px/1.1 system-ui;padding:9px 16px}
+.note51 .walk51 span{display:flex;flex-wrap:wrap;gap:4px;flex:1;align-items:center}
+.note51 .walk51 i{width:5px;height:5px;background:#d1c5a5;border-radius:12px}
+.note51 .walk51 i.now{width:14px;background:#22634e}
+#mainGame.bnLab #msg .story51{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left}
+#mainGame.bnLab #msg .story51 span{min-width:0}#mainGame.bnLab #msg .story51 b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mainGame.bnLab #go{font-size:clamp(13px,3.8vw,18px);line-height:1.08;padding-inline:5px}
+.pcHead .mark51{width:40px;height:40px;flex:none}.mark51 svg{width:100%;height:100%}
+.pcStage .bar51{display:block;accent-color:#c26b35;width:min(22vw,108px);height:8px;margin:6px 0 0 auto}
+.pc .pcSample{position:relative}
+.pc .pcSample .peek51,.pc .pcSample .peek51:disabled{position:absolute;inset:0;z-index:4;width:100%;height:100%;border-radius:8px;background:repeating-linear-gradient(45deg,#155341,#155341 7px,#194b3d 8px,#194b3d 10px);color:#fff2c8;border:3px double #f9d697;box-shadow:none;opacity:1;font:750 14px/1.2 system-ui;margin:0;padding:8px}
+.pc .pcSample .peek51.look51:disabled{opacity:0}
+.rank51 .rankHead51,.rank51 .switch51{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#pop .rank51 h2{margin:3px 0;font:700 clamp(25px,7vw,34px)/1.1 Georgia}
+#pop .rank51 .rankHead51 button{margin:0;padding:8px 12px;font-size:14px;min-height:40px}
+#pop .rank51 .switch51{margin:18px 0 9px;border-radius:14px;background:#e8ddc1;padding:4px;gap:3px}
+#pop .rank51 .switch51>*{display:block;box-sizing:border-box;border:0;min-width:0;height:44px;background:transparent;color:#365445;padding:5px;margin:0;border-radius:11px;font:800 15px/1.1 system-ui;box-shadow:none;text-align:center}
+#pop .rank51 .switch51 button{flex:0 0 32%}
+#pop .rank51 .switch51 select{flex:1;cursor:pointer;text-align-last:center}
+#pop .rank51 .switch51 .selected{background:#1b503f;color:#fff4d8}
+#pop .rank51 .me50{font-weight:700;color:#41634f}
+#pop .rank51 .plain{margin:16px auto 0;display:block;font-size:14px}
+#pop .rank51 h3{margin:20px auto 10px;font-size:16px}
+#pop .rank51 .myRank50{padding:12px;border-radius:13px;border:1px solid #dbab60;background:#ffedbc}
+#pop .rank51 .player50{grid-template-columns:30px minmax(0,1fr) auto;gap:9px}
+#pop .rank51 .player50 strong{white-space:nowrap}
+#pop .rank51 .player50 small{overflow-wrap:normal}
+#pop .path50 button:not(.levels50 button):not(.pages50 button):not(.primary){min-height:39px;font-size:14px;padding:8px 12px}
+@media(max-height:500px){dialog.tour50 .note51{padding:8px 14px}dialog.tour50 .note51 p{font-size:14px;margin:4px 0 8px}.note51 header>svg{width:30px;height:30px}}

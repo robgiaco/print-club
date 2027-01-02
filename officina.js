@@ -31,18 +31,18 @@ function lab(){
  $('cash').textContent=money(state.cash);$('cash').title=T('Cassa e potenziamenti','Funds and upgrades');
  $('who').innerHTML=(data.met.length?portrait(data.met.at(-1)):'')+'<small>'+tr('Clienti')+'</small>';
  $('joy').hidden=!data.gift.length&&!state.opened.length&&!g;$('joy').innerHTML=giftIcon+'<span>'+tr('Regali')+'</span>'+(g?'<b>'+g+'</b>':'');$('joy').title=tr('Regali')+' · '+g;
- $('go').textContent=n===100?T('Rigioca','Replay'):n%5===0&&books[m].choices[n/5]==null?T('Leggi l’ordine','Read order'):T('Livello ','Level ')+(n+1);
- $('tip').textContent=T('Tocca una macchina o lo spazio +','Tap a machine or the + space');
+ const chapter=Route.total(),client=cast[Math.floor(chapter/5)%6];
+ $('go').textContent=chapter===90?T('Rivivi la storia','Replay story'):chapter?T('Continua la storia','Continue story'):T('Inizia la storia','Start story');
+ $('tip').textContent=T('Sfide sulle macchine','Machine challenges');
  $('labActions').innerHTML='<div class="actions bnShortcuts"><button id="studioStyle" onclick="customize()">'+Cue.roller+tr('Personalizza')+Room.tag()+'</button><button id="rank50" onclick="Officina.rank()">'+T('Classifica','Ranking')+'</button><button id="plus50" onclick="Officina.more()">'+Bench.icon('more')+tr('Altro')+'</button></div>';
- $('msg').innerHTML='<button class="bnSlip" onclick="Officina.open('+m+')"><span><small>'+gear[m][0]+' · '+n+'/100</small><b>'+names[m]+'</b></span><strong>'+h+' / 1.000</strong></button>';
- $('tray').innerHTML='<div class="line50">'+state.owns.filter(i=>i<10).map(i=>btn((i?Bench.equipment(i):Bench.icon(0))+'<span>'+gear[i][0]+'<small>'+books[i].stars.length+' / 100</small></span>','Officina.open('+i+')','unit50'+(i===m?' sel50':''))).join('')+'</div>'+(count()<9?btn('<b>+</b>'+T('Spazio libero','Free space'),'Officina.stock()','bay50'):'');
+ $('msg').innerHTML='<button class="bnSlip story51" onclick="Route.map()"><span><small>'+T('Storia','Story')+' · '+chapter+'/90</small><b>'+(chapter===90?T('La valle è tua','Your valley'):client[0]+' · '+client[1])+'</b></span><strong>'+T('Mappa','Map')+' →</strong></button>';
+ $('tray').innerHTML='<div class="line50">'+state.owns.filter(i=>i<10).map(i=>btn((i?Bench.equipment(i):Bench.icon(0))+'<span>'+gear[i][0]+'<small>'+books[i].stars.length+T(' / 100 · Sfide',' / 100 · Challenges')+'</small></span>','Officina.open('+i+')','unit50'+(i===m?' sel50':''))).join('')+'</div>'+(count()<9?btn('<b>+</b>'+T('Spazio libero','Free space'),'Officina.stock()','bay50'):'');
  $('tray').querySelector('.sel50')?.scrollIntoView?.({inline:'nearest',block:'nearest'});
  $('sub').textContent=stages[stage()]+' · '+(count()+1)+' / 10 '+tr('macchine');
  $('name').textContent=state.labName||'Print Club'
 }
 function more(){show(title('Print Club',T('Altri percorsi','More to explore'))+
- btn(T('Tour del laboratorio','Workshop tour'),'Officina.tour()')+
- btn(T('Storia della valle · ','Valley story · ')+Route.total()+'/90','Route.map()','')+
+ btn(T('Giro del laboratorio','Workshop tour'),'Officina.tour()')+
  btn(T('Sfida di oggi','Daily challenge'),'Route.daily()','')+
  btn(tr('Potenziamenti'),'shop(1)','')+
  btn(T('Banco libero e disegno','Free play and design'),'Route.more()','')+close())}
@@ -50,7 +50,7 @@ let buying=false;
 function stock(){
  if(!ready()||count()===9)return;
  buying=true;
- show(title(T('Spazio libero · ','Free space · ')+money(state.cash),T('Scegli una macchina','Pick a machine'))+'<p>'+T('Ogni macchina aggiunge 100 livelli. Tocca un modello per confrontare le versioni.','Each machine adds 100 levels. Tap to compare models.')+'</p><div class="shopList">'+order.filter(i=>i<10&&!has(i)).map(i=>btn(Bench.equipment(i)+'<b>'+gear[i][0]+'</b><span>'+money(item(i)[1])+'</span><div>'+desc[i]+'</div>','Officina.compare('+i+')','store bnItem')).join('')+'</div>'+close())
+ show(title(T('Spazio libero · ','Free space · ')+money(state.cash),T('Scegli una macchina','Pick a machine'))+'<p>'+T('Che cosa ti piacerebbe creare? Ogni macchina ha 100 sfide tutte sue.','Each machine adds 100 levels. Tap to compare models.')+'</p><div class="shopList">'+order.filter(i=>i<10&&!has(i)).map(i=>btn(Bench.equipment(i)+'<b>'+gear[i][0]+'</b><span>'+money(item(i)[1])+'</span><div>'+desc[i]+'</div>','Officina.compare('+i+')','store bnItem')).join('')+'</div>'+close())
 }
 function perk(i,k=state.models[i]){
  return k===2?T('Incassi ₤ 15.000 in più per ogni nuovo livello.','Earn an extra ₤ 15.000 for each new level.'):
@@ -62,46 +62,57 @@ function compare(i){
  show('<div class="toolTicket">'+Bench.equipment(i)+title(money(state.cash),gear[i][0])+'<p>'+desc[i]+'</p><div class="pcModels">'+[1,2].map(k=>'<button class="store pcBuy pcModel" '+(gap>0?'disabled':'onclick="Officina.buy('+i+','+k+')"')+'><b>'+(gap>0?tr('Versione'):tr('Compra la versione'))+' '+machineModel(i,k)+'</b><span>'+money(price)+'</span><div>'+perk(i,k)+'</div></button>').join('')+'</div>'+(gap>0?'<p>'+T('Ti mancano ','You need ')+money(gap)+'</p>':'')+btn(tr('Indietro'),'Officina.stock()','')+'</div>')
 }
 function install(i,k){if(!buying||!ready()||!pop.open||!pop.querySelector('.pcModel')||state.cash<item(i)[1]||has(i)||i<1||i>9)return;buying=false;data.last=i;buy(i,k,true)}
-function resume(){let m=last();if(books[m].stars.length===100)open(m);else play(m,books[m].stars.length)}
+function resume(){Route.next()}
 function open(m,section){
  if(!has(m)||m>9||busy)return;
  if(Route.active())Route.leaveStation();
  data.last=m;save();lab();
  let book=books[m],n=book.stars.length,part=section??Math.min(3,Math.floor(n/25));
- show('<div class="path50">'+title(machineModel(m)||gear[m][0],names[m])+'<p>'+desc[m]+'</p><small>'+n+' / 100 · '+sum(book.stars)+' ★</small><div class="pages50">'+[0,1,2,3].map(i=>btn((i*25+1)+'–'+(i*25+25),'Officina.open('+m+','+i+')',part===i?'on':'')).join('')+'</div><div class="levels50">'+Array.from({length:25},(_,j)=>{let i=j+part*25;return '<button '+(i>n?'disabled':'onclick="Officina.play('+m+','+i+')"')+' class="'+(i===n?'primary':'')+'">'+(i+1)+'<small>'+(book.stars[i]?'★'.repeat(book.stars[i]):i===n?'▶':'·')+'</small></button>'}).join('')+'</div>'+(n<100?btn((n%5===0&&book.choices[n/5]==null?T('Leggi l’ordine','Read order'):T('Gioca','Play'))+' · '+(n+1),'Officina.play('+m+','+n+')'):'')+close()+'</div>')
+ show('<div class="path50">'+title(machineModel(m)||gear[m][0],names[m])+'<p>'+desc[m]+'</p><small>'+T('Sfide · ','Challenges · ')+n+' / 100 · '+sum(book.stars)+' ★</small><div class="pages50">'+[0,1,2,3].map(i=>btn((i*25+1)+'–'+(i*25+25),'Officina.open('+m+','+i+')',part===i?'on':'')).join('')+'</div><div class="levels50">'+Array.from({length:25},(_,j)=>{let i=j+part*25;return '<button '+(i>n?'disabled':'onclick="Officina.play('+m+','+i+')"')+' class="'+(i===n?'primary':'')+'">'+(i+1)+'<small>'+(book.stars[i]?'★'.repeat(book.stars[i]):i===n?'▶':'·')+'</small></button>'}).join('')+'</div>'+(n<100?btn((T('Gioca','Play'))+' · '+(n+1),'Officina.play('+m+','+n+')'):'')+btn(T('Classifica','Ranking'),'Officina.rank(0,0,'+(m+1)+')','')+close()+'</div>')
 }
 // The tour follows the position of each real control as the viewport changes.
 const tourSteps=[
- ['cash',T('La cassa','Your till'),T('₤ significa lire. Ogni ordine ti paga. Qui vedi il saldo e puoi acquistare potenziamenti.','₤ means lire. Every order pays you. Check your balance here and buy upgrades.')],
- ['.sel50',T('Le tue macchine','Your machines'),T('Tocca una macchina qui o nel garage. Ogni macchina ha 100 livelli. Il bottone giallo riprende il tuo lavoro.','Tap a machine here or on the floor. Each has 100 levels. The gold button resumes your work.')],
- ['.bay50',T('Scegli come crescere','Plan your next step'),T('Solo gli spazi tratteggiati con il + aprono il catalogo. Confronta le versioni prima di spendere.','Only the dashed + spaces open the catalogue. Compare models before spending your lire.')],
- ['studioStyle',T('Dagli il tuo nome','Make it yours'),T('Nome, simbolo, pareti e pavimento sono gratis. Puoi appendere le stampe dei clienti.','Your name, emblem, walls and floor are free. Hang client prints here too.')],
- ['who',T('Le persone della valle','People of the valley'),T('Qui trovi chi hai già incontrato. I regali compaiono in alto a destra dopo la prima consegna.','Find people you have met here. Gifts appear at the top right after your first delivery.')],
- ['undo',tr('Creazioni'),T('Qui ritrovi i prodotti che hai realizzato. Scegli una maglietta per ristamparla.','Browse finished pieces here. Choose a shirt to print again.')],
- ['room',T('Le nuove sedi','New workshops'),T('Tre acquisti ti portano al capannone. Porti con te macchine, insegna, arredi e poster.','Three machines take you to the warehouse. Your equipment, sign, furniture and posters come along.')],
- ['help',tr('Squadra'),T('Dal capannone puoi assumere. Mia protegge le stelle, Teo aumenta gli incassi.','Hire at the warehouse. Mia protects stars, Teo raises earnings.')],
- ['rank50',T('La classifica','Leaderboard'),T('Confronta i tuoi livelli con gli altri laboratori. Partecipare è facoltativo.','Compare completed levels with other workshops. Joining is optional.')],
- ['plus50',tr('Altro'),T('Qui puoi rivedere il tour, giocare la storia della valle e provare la sfida di oggi.','Replay the tour, explore Valley Story or try today’s challenge.')],
- ['audioBtn',T('Impostazioni e salvataggi','Settings and saves'),T('Regola musica ed effetti, cambia lingua o esporta la partita prima di cambiare telefono.','Adjust audio, change language or export your game before switching phones.')],
- ['go',T('Apriamo?','Ready to open?'),T('Leggi la richiesta, scegli come aiutare il cliente e completa cinque livelli per consegnare.','Read the request, choose how to help and finish five levels to deliver.')]
+ ['.sel50',T('La vecchia pressa','The old press'),T('Quanto ci metterai a farci la mano? Qui puoi metterti alla prova tutte le volte che vuoi.','How long until you get the hang of it? Try a challenge here whenever you feel like it.'),T('E qui accanto?','What goes next to it?')],
+ ['.bay50',T('Un angolo tutto tuo','Room to grow'),T('Ci starebbe una ricamatrice. O un plotter. Quando avrai messo da parte abbastanza lire, scegli tu.','An embroidery machine would fit. Or a cutter. Once you’ve saved up, it’s your call.'),T('Sento bussare…','Someone’s knocking…')],
+ ['go',T('È Ada, del rifugio','It’s Ada from the hut'),T('«Scusa, ho visto la luce accesa. Sei tu che disegni le montagne?»','“Sorry, I saw your light on. Are you the one who draws mountains?”'),T('Sì, entra!','Yes, come in!')]
 ];
-let tourEl,step=0,first=false,steps=[];
+const extraSteps=[
+ ['cash',T('Il primo incasso','Your first earnings'),T('Le lire che metti via pagano attrezzi e migliorie. Qui puoi dare un’occhiata ai prezzi.','Your lire will buy tools and upgrades. Check the prices here.')],
+ ['studioStyle',T('Sulla porta manca un nome','Your sign needs a name'),T('Come chiamerai il laboratorio? Anche pareti, pavimento e simbolo sono gratis.','What will you call it? The walls, floor and emblem are free too.')],
+ ['who',T('Facce amiche','Familiar faces'),T('Qui ritrovi i clienti che sono passati da te. Qualcuno torna anche con un regalo.','Meet the people who dropped by. Some even come back with a gift.')],
+ ['undo',T('Fatto a mano','Made by you'),T('Una copia di ogni lavoro resta qui. Una maglietta che ti piace puoi anche ristamparla.','A copy of every piece stays here. You can print your favourite shirts again.')],
+ ['room',T('Sogni in grande?','Thinking bigger?'),T('Con altre tre macchine si lascia il garage. Le cose a cui tieni vengono con te.','Three new machines will take you out of the garage. Your things move with you.')],
+ ['help',T('Un paio di mani in più','A helping hand'),T('Nel capannone ci sarà posto per Mia e Teo. Lei rimedia agli errori, lui sa trattare sul prezzo.','Once you move, Mia can fix a slip and Teo can negotiate a better deal.')],
+ ['rank50',T('Fin dove sei arrivato?','How far have you come?'),T('La prima classifica segue la storia. Ogni macchina ha anche i suoi campioni.','Story comes first. Each machine has champions of its own.')],
+ ['audioBtn',T('Prima di cambiare telefono','Switching phones?'),T('Qui puoi portare con te la partita, cambiare lingua o abbassare la musica.','Take your game with you, switch languages or turn down the music here.')],
+ ['plus50',T('Tra un ordine e l’altro','Between orders'),T('C’è una sfida nuova ogni giorno. Oppure puoi disegnare qualcosa solo per te.','Try a daily challenge or make something just for yourself.')],
+ ['go',T('Di nuovo al lavoro','Back to work'),T('Riprendi la storia da qui. Le prove sulle macchine ti aspettano sui loro banchi.','Pick up your story here. For a separate challenge, choose any machine.')]
+];
+let tourEl=null,first=false,step=0,steps=[];
+const tourTarget=k=>k.startsWith('.')?document.querySelector(k):$(k);
 function focusTour(){
  if(!tourEl?.isConnected)return;
- let e=steps[step][0],r=(e[0]==='.'?document.querySelector(e):$(e)).getBoundingClientRect();
+ const r=tourTarget(steps[step][0]).getBoundingClientRect(),box=tourEl.lastElementChild,above=r.top>innerHeight-r.bottom;
+ const margin=12,space=above?r.top:innerHeight-r.bottom;
  Object.assign(tourEl.firstChild.style,{top:r.top-4+'px',left:r.left-4+'px',width:r.width+8+'px',height:r.height+8+'px'});
- tourEl.lastChild.style.cssText=r.top+r.height/2<innerHeight/2?'bottom:6%':'top:6%'
+ box.style.cssText=(above?'bottom:'+(innerHeight-r.top+16):'top:'+(r.bottom+16))+'px;max-height:'+Math.max(108,space-30)+'px;--tail:'+Math.max(25,Math.min(box.offsetWidth-25,r.left+r.width/2-(innerWidth-box.offsetWidth)/2))+'px';
+ box.classList.toggle('above51',above)
 }
 function tour(i=0,init=false){
- if(!i&&!tourEl){
-  home();first=init;if(first){data.touring=true;save()}steps=tourSteps.filter(([k])=>k[0]!=='.'||document.querySelector(k));
+ if(!tourEl){
+  pop.close();home();first=init;if(first){data.touring=true;save()}
+  steps=(first?tourSteps:[...tourSteps.slice(0,2),...extraSteps]).filter(([k])=>tourTarget(k)?.offsetWidth);
   tourEl=document.createElement('dialog');tourEl.className='tour50';document.body.appendChild(tourEl);tourEl.oncancel=e=>{e.preventDefault();endTour()};tourEl.showModal()
  }
- step=i;let [,a,b]=steps[i],end=i===steps.length-1;
- tourEl.innerHTML='<i></i><div>'+title('Print Club · '+(i+1)+' / '+steps.length,a)+'<p>'+b+'</p>'+btn(end?(first?T('Leggi l’ordine di Ada','Read Ada’s order'):T('Torna al laboratorio','Back to workshop')):T('Avanti →','Next →'),end?'Officina.endTour(true)':'Officina.tour('+(i+1)+')')+'<section>'+(i?btn(tr('Indietro'),'Officina.tour('+(i-1)+')',''):'')+btn(T('Salta il tour','Skip tour'),'Officina.endTour()','')+'</section></div>';focusTour();tourEl.querySelector('button').focus()
+ step=i;const [k,a,b,go]=steps[i],end=i===steps.length-1,action=end?'Officina.endTour(true)':'Officina.tour('+(i+1)+')';
+ tourEl.innerHTML='<i role="button" aria-label="'+a+'" onclick="'+action+'"></i><div class="note51"><header>'+(first&&end?portrait(0):Imprint.icon(Imprint.index()))+'<h2>'+a+'</h2>'+btn('×','Officina.endTour()','dismiss51')+'</header><p>'+b+'</p><footer class="walk51">'+(i?btn('←','Officina.tour('+(i-1)+')','prev51'):'')+'<span>'+steps.map((_,j)=>'<i'+(i===j?' class="now"':'')+'></i>').join('')+'</span>'+btn(end&&!first?T('Ho capito','Got it'):go&&first?go:T('Avanti','Next'),action)+'</footer></div>';
+ tourEl.querySelector('.dismiss51').setAttribute('aria-label',T('Chiudi la guida','Close guide'));tourEl.querySelector('.primary').focus({preventScroll:true});focusTour()
 }
 window.addEventListener('resize',focusTour);
-function endTour(go=false){delete data.touring;save();tourEl.close();tourEl.remove();tourEl=null;if(first&&go){sound.hit('ring');play(0,0)}}
+function endTour(go=false){
+ if(!tourEl)return;delete data.touring;save();tourEl.close();tourEl.remove();tourEl=null;
+ if(first&&go){sound.hit('ring');resume()}
+}
 const tips=[
  [T('Dal fondo ai dettagli','Back to front'),'☀ → ▲ → ♠',T('Guarda il campione. Tocca i telai o trascinali verso il basso. Ciò che stampi per ultimo copre il resto. Scegli solo i colori che servono.','Study the sample. Tap or drag screens down. The last colour covers earlier layers. Some screens are decoys.')],
  [T('Separa i colori','Sort the dyes'),'① → ②',T('Tocca il barattolo di partenza e poi quello di arrivo. Versa solo sullo stesso colore o nel vuoto. Ogni barattolo deve finire pieno di un colore o vuoto.','Tap source then destination. Pour only onto a matching colour or into an empty jar. Fill each jar with one colour or leave it empty.')],
@@ -114,11 +125,12 @@ const tips=[
  [T('La pressione giusta','Just enough pressure'),'→ ▣ ←',T('Premi quando la lancetta entra nella fascia dorata. Il centro vale tre stelle. Centra tutte le pieghe.','Press when the needle reaches the gold band. The centre earns three stars. Complete every bend.')],
  [T('Il marchio a caldo','Hot stamping'),'↓ ▰ ↑',T('Tieni premuto per scaldare il punzone. Lascia appena la barra arriva nella fascia dorata. Se la superi bruci la pelle.','Hold to heat the stamp. Release in the gold band. Overshoot and the leather burns.')],
  [T('Segui la rotazione','Follow the rotation'),'◴ → ◎',T('Guarda la tazza ruotare. Tocca ogni volta che il riferimento bianco attraversa il settore dorato.','Watch the mug turn. Tap each time the white mark crosses the gold sector.')],
- [T('La collezione','The collection'),'◆ ? ◆',T('Osserva i disegni prima che le carte si girino. Scopri due carte uguali alla volta e completa tutte le coppie prima di finire i tentativi.','Remember the designs before the cards flip. Reveal matching pairs before running out of turns.')]
+ [T('La collezione','The collection'),'◆ ? ◆',T('Osserva i disegni prima che le carte si girino. Scopri due carte uguali alla volta e completa tutte le coppie prima di finire i tentativi.','Remember the designs before the cards flip. Reveal matching pairs before running out of turns.')],
+ [T('Una sola occhiata','One last look'),'◉ → ◌',T('Dopo due colori il campione si copre. Puoi sbirciarlo ancora una volta.','The sample hides after two colours. You can peek once more.')]
 ];
 let queue=[],after;
 function teach(l,rotate=false,cb=null,force=false){
- let list=l.m===9?[11]:l.m===8?[10]:l.m===7?[9]:l.m===3?[8]:[l.t,...(rotate?[6]:[]),...(l.repair?[7]:[])];
+ let list=l.m===9?[11]:l.m===8?[10]:l.m===7?[9]:l.m===3?[8]:[l.t,...(rotate?[6]:[]),...(l.repair?[7]:[]),...(l.m===0&&l.n>=5?[12]:[])];
  queue=list.filter(x=>force||!data.seen.includes(x));after=cb;lesson()
 }
 function lesson(){
@@ -127,68 +139,10 @@ function lesson(){
  show('<div class="explain50">'+title(T('Al banco','At the bench'),t)+'<div class="demo50">'+s+'</div><p>'+p+'</p>'+btn(queue.length?tr('Avanti'):T('Provo io','I’m ready'),'Officina.learn('+id+')')+'</div>')
 }
 function learn(id){if(!data.seen.includes(id))data.seen.push(id);save();lesson()}
-const chapters=[
- ['Il sentiero di Ada','Ada’s trail','Una frana ha chiuso il sentiero. Ho i soldi per ringraziare chi lo riapre o per una serie da vendere per riparare il ponte.','A landslide closed the trail. I can thank the volunteers or sell a series to repair the bridge.','Per i volontari','For the volunteers','Per il ponte','For the bridge','Hanno riconosciuto i volontari fin dal fondovalle.','They spotted our volunteers from the valley floor.','Abbiamo già ordinato le prime assi.','We’ve ordered the first planks.'],
- ['Il giro del lago','Around the lake','Tre ragazze non possono pagare la quota. Facciamo un lotto per la squadra o una serie da vendere ai tifosi?','Three girls cannot afford the fee. Make a team batch or a series for the fans?','Per tutta la squadra','For the whole team','Serie per i tifosi','A fan edition','Sono partite tutte, una di fianco all’altra.','Every girl started, side by side.','Con le vendite paghiamo il pulmino per la finale.','Sales covered the van to the final.'],
- ['La pioggia di luglio','July rain','Temporale sul campeggio. Il cartone è bagnato. Riutilizziamo gli imballi asciutti o consegniamo subito con scatole nuove?','The storm soaked our boxes. Reuse the dry ones or ship now with new packaging?','Recuperiamo il cartone','Reuse the cardboard','Partiamo oggi','Ship today','I bambini hanno decorato le scatole recuperate.','The kids decorated the old boxes.','Il furgone ha preso l’ultimo traghetto.','The van made the last ferry.'],
- ['Un banco in piazza','A stall in the square','Al mercato resta un solo posto. Lo dividiamo con la nuova bottega o teniamo tutta la vetrina?','One market stall is left. Share it with the new shop or take the entire space?','Dividiamo il banco','Share the stall','Espongo la serie intera','Show the full collection','La sarta accanto mi ha lasciato il suo numero per te.','The seamstress left her number for you.','Hanno chiesto il tuo nome in tre.','Three people asked for your name.'],
- ['La firma','The signature','Il disegno è di una giovane illustratrice. Le diamo una quota su ogni pezzo o compriamo subito la licenza?','A young illustrator made the design. Pay royalties or buy the licence now?','Una quota per pezzo','Pay royalties','Licenza per la stagione','A seasonal licence','È la prima volta che guadagna da ogni copia.','She’s earning from every copy for the first time.','Ha preso uno studio in affitto.','She rented her own studio.'],
- ['Prima dell’alba','Before sunrise','Il club festeggia la centesima salita. Dedichiamo la serie al soccorso o la vendiamo per finanziare la prossima spedizione?','It’s our hundredth climb. Dedicate the series to mountain rescue or sell it to fund an expedition?','Per il soccorso','For mountain rescue','Per la spedizione','For the expedition','Il tuo disegno è in centrale.','Your design is at the station.','Nello zaino c’è spazio anche per la tua firma.','Your emblem will travel with us.']
-];
-const letters=[
- ['Al telefono rendi i conti ai tuoi fratelli. Poi chiedi se hanno tenuto il primo scontrino.','You tell your brothers the figures. Then ask if they kept that first receipt.'],
- ['Da Milano arriva un pacco. Dentro, il vecchio grembiule della latteria.','A parcel arrives from Milan. Inside is your old dairy apron.'],
- ['Un bambino riconosce le tue montagne su una maglia. Ti chiede una matita.','A child spots your peaks on a shirt and asks for a pencil.'],
- ['Oggi al rifugio riconosci un disegno su uno zaino consumato. È tuo.','You spot a familiar drawing on a battered backpack. It’s yours.'],
- ['Uno dei tuoi fratelli chiede di passare una settimana al banco. Gli prepari il grembiule.','One brother wants to spend a week at the bench. You get his apron ready.'],
- ['Alla finestra della latteria c’è una foto del tuo laboratorio. Dietro si vedono le cime.','A picture of your workshop hangs in the dairy window. The peaks rise behind it.']
-];
-const commissions50=[
- null,
- ['Abbiamo finito i sacchetti per la gara. Tingiamo le shopper rimaste in cantina o facciamo un lotto speciale per gli sponsor?','We need bags for the race. Dye our leftover totes or make a range for sponsors?','Recupero le shopper','Reuse the totes','Serie per gli sponsor','Sponsor edition','Non ci è rimasta una shopper in cantina.','We used up every bag.','Lo sponsor ci paga le iscrizioni dei ragazzi.','The sponsor covered the junior entry fees.'],
- ['Gli adesivi del campeggio piacciono ai bambini. Li mettiamo sulle mappe gratuite o li vendiamo per sistemare le altalene?','The kids love our camp stickers. Give them away with maps or sell them for a new swing?','Sulle mappe','On the maps','Per le altalene','Fund the swings','Adesso i piccoli fanno da guida ai genitori.','The kids are guiding their parents.','La prima altalena è già montata.','The first swing is up.'],
- ['Un falegname ci ha regalato i bastoni. Dedichiamo le targhette a lui o incidiamo il nome del cliente sul momento?','A carpenter donated the sticks. Honour him on the badges or add the hikers’ names?','La firma del falegname','His signature','Incisioni su misura','Custom lettering','Si è commosso quando ha letto il suo nome.','He was moved to see his name.','Ho già una lista di nomi per domani.','I have a list for tomorrow.'],
- ['Una toppa può coprire lo strappo di uno zaino. Facciamo un pomeriggio di riparazioni o una serie da collezione?','One patch can save a torn backpack. Host a repair day or make a limited edition?','Rammendiamo insieme','Repair day','Patch numerate','Numbered patches','Quindici zaini sono tornati sui sentieri.','Fifteen packs are back on the trail.','Una signora ha preso la numero uno per suo nipote.','A woman bought number one for her grandson.'],
- ['Una spilla per i soci di ieri o una per i nuovi iscritti? Il vecchio stampo regge ancora un lotto.','One run left in the old mould. Pins for our oldest members or a recruiting drive?','Per i veterani','For the veterans','Apriamo le iscrizioni','New memberships','Mio nonno l’ha messa sul cappello.','Grandad put his on his hat.','Quest’anno ci sono due cordate in più.','Two new teams this year.'],
- ['Ho trovato una vecchia foto del rifugio. Regaliamo i magneti a chi lo costruì o li vendiamo per rifare il tetto?','I found an old photo. Give the magnets to the builders or sell them to fund the roof?','Ai costruttori','For the builders','Per il tetto','For the roof','Uno di loro ha riconosciuto suo padre nella foto.','One of them recognised his father.','La prima falda è pronta prima della neve.','Half the roof is ready before the snow.'],
- ['Dal sellaio avanzano strisce di pelle. Ne facciamo portachiavi per i ciclisti o usiamo cuoio nuovo per una serie su misura?','Our saddler has offcuts. Make keyrings for the riders or use new leather for a custom range?','Uso gli avanzi','Use the offcuts','Serie su misura','Custom range','Nemmeno un ritaglio da buttare.','Not a scrap wasted.','I corridori hanno voluto le loro iniziali.','The riders asked for their initials.'],
- ['Le tazze del campeggio sono tutte sbeccate. Le sostituiamo per gli ospiti o vendiamo una serie per comprare un forno?','The camp mugs are chipped. Replace them or sell a souvenir range to buy an oven?','Le tazze per gli ospiti','New guest mugs','Finanziamo il forno','Fund the oven','Stamattina tutti volevano fare colazione qui.','Everyone came for breakfast.','Ti tengo il primo pane caldo.','The first loaf is yours.'],
- ['Vorrei una linea dello chalet. Invitiamo i bambini del paese a disegnare o lanciamo una collezione per la fiera?','Shall we let local kids design our chalet range or launch a collection for the fair?','Disegni del paese','Village drawings','Collezione per la fiera','Fair collection','Hanno disegnato tutti la stessa cima, in venti modi diversi.','Twenty versions of the same peak.','Il primo ordine è arrivato prima di pranzo.','Our first order came before lunch.']
-];
-const nextStories=[
- ['Le guide hanno perso l’ultimo autobus. Facciamo una piccola serie per chi le riporta a casa o la vendiamo per finanziare una corsa serale?','The guides missed the bus. Thank the volunteer drivers or sell a range to fund an evening bus?','Per chi dà un passaggio','Thank the drivers','Una corsa serale','An evening bus','Nessuno è rimasto al passo.','Everyone got home.','Sabato parte la prima corsa serale.','The first late bus runs on Saturday.'],
- ['Due ragazze vorrebbero correre. Dedichiamo il lotto a chi presta le bici o lo vendiamo per comprarne una al club?','Two girls want to race. Thank the bike lenders or sell a range to buy a club bike?','Grazie a chi presta','Thank the lenders','Una bici per il club','A club bike','Hanno prestato anche i caschi.','They lent us helmets too.','La bici ha già fatto il giro del lago.','That bike has been around the lake.'],
- ['Le luci del campeggio disturbano le lucciole. Regaliamo la serie a chi ci aiuta a spegnerle o la vendiamo per cambiare le lampade?','Our lights disturb the fireflies. Thank the volunteers or fund new lamps?','Per i volontari','For the volunteers','Lampade nuove','New lamps','Al buio si è illuminato tutto il prato.','The meadow lit up in the dark.','Adesso illuminiamo soltanto i vialetti.','The new lamps just light the paths.'],
- ['Una burrasca ha rovinato il pontile. Facciamo un lotto per i falegnami o una raccolta fondi estiva?','Waves broke the jetty. A thank-you for the carpenters or a summer fundraiser?','Ai falegnami','For the carpenters','Raccolta estiva','Summer fundraiser','Hanno lavorato anche domenica.','They worked through Sunday.','Abbiamo rifatto persino il parapetto.','We even replaced the railings.'],
- ['In bottega arriva un apprendista. Gli lasciamo le prime copie per fare pratica o prepariamo tutto per la mostra?','We have a new apprentice. Set a few pieces aside for practice or prepare the whole exhibition?','Insegniamogli','Teach him','La mostra completa','Full exhibition','Il ragazzo ha portato il primo pezzo a casa.','The apprentice took his first piece home.','Il curatore chiede il tuo numero.','The curator wants your number.'],
- ['Per la traversata del lago ci servono vedette. Un pensiero per loro o una vendita per comprare una radio?','We need lookouts for the crossing. Thank them or sell the batch to buy a radio?','Per le vedette','For the lookouts','Radio di bordo','A radio','Si sono presentati in dodici.','Twelve turned up.','Prima chiamata alle sei. Tutti al sicuro.','First call at six. All safe.'],
- ['La neve ha fermato il treno. Dedichiamo la serie a chi ospita i viaggiatori o la vendiamo per pagare la legna?','Snow stopped the trains. Thank our hosts or fund firewood?','Un dono a chi ospita','Thank the hosts','Legna per tutti','Firewood for all','Ogni famiglia ha aperto una porta.','Every family opened a door.','Il camino resterà acceso un’altra settimana.','A week’s worth of firewood.'],
- ['Il percorso sul ghiaccio è troppo stretto. Un lotto per i battipista o una vendita per affittare una nuova pista?','Our ice track is narrow. Thank the trail crew or raise money to rent a wider track?','Per i battipista','For the trail crew','Una pista più grande','Larger track','Hanno allargato la curva più difficile.','They widened the tricky corner.','Ci siamo allenate tutte insieme.','We trained together.'],
- ['Il corriere non sale con la neve. Aspettiamo domani o consegniamo a piedi per la festa di stasera?','Snow stopped the courier. Wait until morning or walk up for the party?','Aspettiamo domani','Wait until tomorrow','Salgo io','I’ll walk up','È arrivato tutto col primo sole.','It came at sunrise.','Sei arrivato appena prima della torta.','Just in time for cake.'],
- ['Al mercatino una sarta ha perso il posto. Le lasciamo mezzo banco o esponiamo tutto il lotto in vetrina?','A tailor lost her stall. Share ours or display the whole range?','Metà alla sarta','Share the stall','Espongo tutto','Display it all','Ha venduto l’ultima sciarpa prima del tramonto.','Her last scarf sold before dusk.','C’era la fila fino alla fontana.','The queue stretched to the fountain.'],
- ['Ho trovato un disegno di mia nonna. Lo dedichiamo alla scuola o facciamo una tiratura numerata per il museo?','I found my grandmother’s sketch. Give it to the school or make a numbered museum edition?','Per la scuola','For the school','Per il museo','For the museum','I bambini hanno ricalcato ogni tratto.','The children traced every line.','Il museo lo ha esposto accanto alla prima prova.','The museum displayed it beside our first proof.'],
- ['Per la fiaccolata abbiamo un solo lotto. Lo regaliamo alle guide o lo vendiamo per mantenere il sentiero?','One batch for the torchlight walk. Give it to the guides or sell it for trail repairs?','Alle guide','For the guides','Adotta il sentiero','Adopt the trail','Le guide ti invitano alla prossima salita.','The guides invited you on their next climb.','Con questa serie il sentiero resterà aperto.','You kept the trail open.']
-];
-function story(m,b){
- let i=(m+b)%6,s=chapters[i];if(b<6&&(!m||b))return {i,title:T(...s),line:T(...s.slice(2)),choices:[T(...s.slice(4)),T(...s.slice(6))],results:[T(...s.slice(8)),T(...s.slice(10))]};
- let script=b===0?commissions50[m]:nextStories[i+(b>=12?6:0)];
- let reasons=[
- [T('La scuola di montagna ha esaurito il budget. Puoi riservarci metà del lotto o fare una serie numerata per raccogliere fondi?','The mountain school ran out of funds. Reserve half the batch or sell a numbered series?'),T('Metà alla scuola','Half for the school'),T('Serie numerata','Numbered edition'),T('Li abbiamo distribuiti ai ragazzi prima della salita.','We shared them with the kids before the climb.'),T('Con il ricavato paghiamo le uscite di ottobre.','We can pay for our October hikes.')],
- [T('La neve ha isolato due frazioni. Aspettiamo che la strada riapra o saliamo a piedi per la festa?','Snow closed two roads. Wait for them to reopen or hike up in time for the festival?'),T('Una sola spedizione','One shipment'),T('Porto tutto in spalla','I’ll carry it'),T('Con un viaggio solo abbiamo risparmiato benzina.','We saved fuel with a single trip.'),T('Sei arrivato giusto in tempo per la foto!','Just in time for the photo!')]];
- if(b>=18){let [line,a,c,r,u]=reasons[b-18];return {i,title:names[m],line,choices:[a,c],results:[r,u]}}
- const say=j=>T(script[j],script[j+1]);
- return {i,title:names[m],line:say(0),choices:[say(2),say(4)],results:[say(6),say(8)]}
-}
 function play(m,n){
- if(busy||!has(m)||!books[m]||n<0||n>books[m].stars.length||n>=100)return;
- const b=Math.floor(n/5),s=story(m,b),who=cast[s.i],a=books[m],q=a.choices[b];data.last=m;
- if(q==null){
-  if(!data.met.includes(s.i))data.met.push(s.i);save();
-  const prior=b>=6?'<p class="echo50">'+T('Ti ricordi? ','Remember? ')+story(m,b-6).results[a.choices[b-6]]+'</p>':'';
-  show('<div class="order50"><div>'+portrait(s.i)+title(who[1]+' · '+names[m],who[0])+'</div>'+prior+'<p>«'+s.line+'»</p><small>'+T('Ordine ','Order ')+(b+1)+'/20 · '+T('Livelli ','Levels ')+(n+1)+'–'+(n+5)+'</small>'+s.choices.map((label,j)=>btn('<b>'+label+'</b><span>'+money(j?80:30)+T(' alla consegna · ',' on delivery · ')+(j?m===6?T('Un indizio gratis in meno','One fewer free hint'):T('Meno margine di errore','Less room for error'):[3,7,8,9].includes(m)?T('Un errore in più per livello','One extra mistake per level'):T('Un aiuto gratis in ogni livello','A free hint every level'))+'</span>','Officina.answer('+m+','+n+','+j+')','answer50')).join('')+'</div>');
-  return
- }
- const t=[0,1,2,-1,4,5,3,-1,-1,-1][m],index=n%100,k=n%5,entry={m,n,index,b:s.i,k,t,bet:q===1,title:names[m]+' · '+(n+1),layers:plates50[0][(n+13*m)%100][0],who:s.i};
+ if(busy||!Number.isInteger(m)||!Number.isInteger(n)||!has(m)||!books[m]||n<0||n>books[m].stars.length||n>=100)return;
+ data.last=m;
+ const t=[0,1,2,-1,4,5,3,-1,-1,-1][m],k=n%5,entry={m,n,index:n,b:0,k,t,bet:false,title:names[m]+' · '+(n+1),layers:plates50[0][(n+13*m)%100][0]};
  let p=plates50[t]?.[n];
  if(!t){entry.rack=p[1];entry.repair=n>=4&&k===4}
  if(t===1)entry.jars=p;
@@ -198,12 +152,12 @@ function play(m,n){
  if(t===5)[entry.enamel,entry.par]=p;
  save();Route.station(entry)
 }
-function answer(m,n,q){let b=n/5;if(!Number.isInteger(b)||books[m].choices[b]!=null||n!==books[m].stars.length)return;books[m].choices[b]=q;save();play(m,n)}
 function corrections(l){
- return Math.max(0,3-Math.floor(l.n/34)-Number(l.bet)+Number(state.models[l.m]===1)+Number(has(12))+2*Number(staff(0))+Number(data.claimed.includes(3)&&l.t===2)+Number(has(16)&&l.t===5))
+ const base=l.n<10?2:l.n<55?1:0;
+ return base+Number(state.models[l.m]===1)+Number(has(12))+Number(staff(0))+Number(data.claimed.includes(3)&&l.t===2)+Number(has(16)&&l.t===5)
 }
-const slots=l=>7-Number(l.n>=30)-Number(l.n>=75)+Number(state.models[6]===1);
-const clues=l=>Number(!l.bet)+Number(staff(0))+Number(state.models[l.m]===1)+Number(data.claimed.includes(1)&&l.t===0)+Number(has(10)&&!l.t);
+const slots=l=>6-Number(l.n>=45)+Number(state.models[6]===1);
+const clues=l=>Number(state.models[l.m]===1)+Number(staff(0))+Number(data.claimed.includes(1)&&l.t===0)+Number(has(10)&&!l.t);
 function limit(l,r){return ((l.t===1||l.t===5)?r.par:0)+corrections(l)}
 function meter(l,r){let active=l.t===1||l.t===5;
  return active?T('Mosse rimaste ','Moves left ')+Math.max(0,limit(l,r)-r.hist.length-r.undo):l.t===3?T('Posti liberi ','Free slots ')+(slots(l)-r.s.bar.length):T('Correzioni ','Corrections ')+Math.max(0,limit(l,r)-r.undo)
@@ -227,25 +181,24 @@ function gifts(){
  for(let i of data.gift)$('gift50'+i).getContext('2d').drawImage(compose(gifts50[i][2]),0,0)
 }
 function prints(add){data.claimed.forEach(i=>add(gifts50[i][2],T(...gifts50[i])))}
-function finish(l,points,assist=false){
- const {m,n,who}=l,a=books[m],fresh=a.stars.length===n,delivery=n%5===4,s=story(m,Math.floor(n/5)),last=n===99,old=a.stars[n]||0;
+function arrived(i){if(!data.met.includes(i)){data.met.push(i);save()}}
+function delivery(i,points){
+ const bonus=(data.claimed.includes(2)?5:0);
+ if(!data.gift.includes(i))data.gift.push(i);
+ return bonus
+}
+function finish(l,points){
+ const {m,n}=l,a=books[m],fresh=a.stars.length===n,last=n===99,old=a.stars[n]||0;
+ if(n>a.stars.length||!has(m)||$v.querySelector('#made50'))return;
  a.stars[n]=Math.max(old,points);
- let gain=0,gift=false,report=null;
- if(fresh){
-  report=Crew.work(points,true,assist);
-  gain=16+points*4+Math.floor(n/10)*2+(m?state.models[m]===2?15:5:0)+(report.bonus||0)+(report.project||0)+(data.claimed.includes(5)&&points===3?5:0);
-  if(delivery){
-   gain+=(l.bet?80:30)+(data.claimed.includes(2)?5:0);
-   if(!data.gift.includes(who)){gift=true;data.gift.push(who)}
-  }
-  state.cash+=gain;delete a.run
- }
- let layers=l.layers+(!m&&has(17)&&points===3?'G':'');
- if(!m||delivery||points>old)archive({title:l.title,productType:m,layers,tray:layers,fabric:m?null:'#fff6df',valley:true},points);
- save();if(fresh||points>old)sync();sound.hit('win');buzz(points===3?[12,50,12]:10);
- const serial=levels(),next=last||delivery||!fresh;
- const tell=delivery&&fresh?'<p><b>'+cast[who][0]+'</b> · «'+s.results[Number(l.bet)]+'»</p><p class="echo50">'+T(...letters[(sum(books.map(b=>Math.floor(b.stars.length/5)))-1)%letters.length])+'</p>':next?'':'<p>'+T('Per ','For ')+cast[who][0]+' · '+(n%5+1)+'/5</p>';
- $v.insertAdjacentHTML('beforeend','<div class="pcWin"><div class="pcTicket'+(points===3?' frTop':'')+'"><small>'+gear[m][0]+' · '+(n+1)+'/100</small><h2>'+(last?T('Maestria','Mastery'):delivery?T('Consegnato!','Delivered!'):points===3?T('Perfetto!','Perfect!'):T('Fatto!','Done!'))+'</h2><canvas class="result50" width="420" height="420" id="made50"></canvas><b>'+'★'.repeat(points)+'☆'.repeat(3-points)+(fresh?' · +'+money(gain):'')+'</b>'+tell+(gift?'<small>'+T('Trovi un regalo in laboratorio','A gift awaits in the workshop')+'</small>':'')+(report?Crew.receipt(report):'')+btn(next?tr('Torna al laboratorio'):T('Continua con ','Continue with ')+cast[who][0]+' · '+(n+2),next?'Route.leaveStation()':'Officina.play('+m+','+(n+1)+')','pcMain')+'</div></div>');
+ const gain=fresh?12+points*3+Math.floor(n/10)*2+(m?state.models[m]===2?15:5:0)+(data.claimed.includes(5)&&points===3?5:0):0;
+ if(fresh){state.cash+=gain;delete a.run}
+ const layers=l.layers+(!m&&has(17)&&points===3?'G':'');
+ if(points>old)archive({title:l.title,productType:m,layers,tray:layers,fabric:m?null:'#fff6df',valley:true},points);
+ save();if(fresh||points>old)sync(m+1);sound.hit('win');buzz(points===3?[12,50,12]:10);
+ const line=last?T('Maestria!','Mastery!'):points===3?T('Perfetto!','Perfect!'):old&&points>old?T('Nuovo record!','New best!'):T('Fatto!','Done!');
+ const go=last?btn(T('Vedi la classifica','See your rank'),'Officina.rank(0,0,'+(m+1)+')','pcMain'):btn(T('Livello ','Level ')+(n+2)+' →','Officina.play('+m+','+(n+1)+')','pcMain');
+ $v.insertAdjacentHTML('beforeend','<div class="pcWin"><div class="pcTicket'+(points===3?' frTop':'')+'"><small>'+gear[m][0]+' · '+(n+1)+'/100</small><h2>'+line+'</h2><canvas class="result50" width="420" height="420" id="made50"></canvas><b>'+'★'.repeat(points)+'☆'.repeat(3-points)+(fresh?' · +'+money(gain):'')+'</b>'+go+btn(tr('Laboratorio'),'Route.leaveStation()','pcPlain')+'</div></div>');
  let item=[l.title,layers,layers,m,m?null:'#fff6df'];if(m)edge(item);sample('made50',item);edge(j);
  if(points===3)Finish.perfect($v.querySelector('.pcTicket'))
 }
@@ -263,18 +216,18 @@ function special(l,heading){
  }
  let amt=n/99,adv=state.models[m]===1;
  if(m===9){
-  let count=6+Number(n>=20)*2+Number(n>=60)*2;
+  let count=8+Number(n>=32)*2;
   const pick=['▲','✹','♥','⬟','✦','☾','♣','☂','♫','✿'],palette=['#205545','#b34932','#90344b','#1d5272','#81521c','#563879','#306333','#bf582b','#1a354e','#a63c72'];
-  let seed=50197+n*7947,cards=Array.from({length:count*2},(_,i)=>i%count);
+  let seed=50197+n*7947+Math.floor(Math.random()*2047),cards=Array.from({length:count*2},(_,i)=>i%count);
   for(let i=cards.length-1;i>0;i--){let j=(seed=seed*16807%2147483647)%(i+1);[cards[i],cards[j]]=[cards[j],cards[i]]}
   field.className='memory50';field.style.setProperty('--across',count===10?5:4);
   field.innerHTML=cards.map((v,i)=>'<button style="--dye:'+palette[v]+'" aria-label="'+T('Carta ','Card ')+(i+1)+'" disabled><span>'+pick[v]+'</span></button>').join('');
-  let prev=null,found=0,wrong=0,lock=true,limit=6-Math.floor(amt*4)+Number(!l.bet)+Number(adv)+Number(staff(0)),cells=[...field.children];
+  let prev=null,found=0,wrong=0,lock=true,limit=5-Math.floor(amt*3)+Number(adv)+Number(staff(0)),cells=[...field.children];
   let info=()=>status.textContent=found+'/'+count+' · '+T('Errori rimasti ','Mistakes left ')+(limit-wrong);
   clue.textContent=T('Memorizza i simboli. Dopo il via avrai pochi secondi per guardarli.','After you start, memorise the symbols in a few seconds.');go.textContent=T('Mostra la collezione','Reveal designs');info();
   go.onclick=()=>{
    started=true;$('rule50').hidden=true;go.hidden=true;field.classList.add('look50');clue.textContent=T('Ricorda dove sono le coppie.','Remember where the pairs are.');
-   timer=setTimeout(()=>{if(trial!==live)return;field.classList.remove('look50');lock=false;cells.forEach(b=>b.disabled=false);clue.textContent=T('Scopri due carte uguali alla volta.','Find two matching designs at a time.')},4600-2150*amt+Number(adv)*400)
+   timer=setTimeout(()=>{if(trial!==live)return;field.classList.remove('look50');lock=false;cells.forEach(b=>b.disabled=false);clue.textContent=T('Scopri due carte uguali alla volta.','Find two matching designs at a time.')},3850-1580*amt+Number(adv)*400)
   };
   cells.forEach((b,i)=>b.onclick=()=>{
    if(lock||b.disabled||trial!==live)return;b.disabled=true;b.classList.add('found50');sound.hit('tap');
@@ -285,24 +238,28 @@ function special(l,heading){
   });
   teach(l);return
  }
- let presses=3+Math.floor(n/25),hit=0,bad=0,quality=0,down=false,lock=false,position=0,startTime=null,target=0;
- const width=(.214-.103*amt)*(adv?1.18:1)*(l.bet?.89:1)*(has(11)?1.08:1),allow=Number(!l.bet)+Number(staff(0))+Number(adv);
+ let presses=4+Math.floor(n/25),hit=0,bad=0,quality=0,down=false,lock=false,position=0,startTime=null,target=0;
+ const width=(.167-.069*amt)*(adv?1.13:1)*(has(11)?1.08:1),allow=Number(n<35)+Number(staff(0))+Number(adv);
  const info=()=>status.textContent=hit+'/'+presses+' · '+T('Errori rimasti ','Mistakes left ')+Math.max(0,allow-bad);
  function setup(){
-  target=.24+((n*29+hit*41+m*7)%53)/100;
+  target=.27+((n*29+hit*41+bad*11+m*7)%51)/100;
   field.innerHTML='<div class="plate50">'+Bench.equipment(m)+'</div><div class="'+(m===8?'dial50':'bar50')+'"><i></i><b></b></div>';
   field.style.setProperty('--start',(target-width/2)*100+'%');field.style.setProperty('--width',width*100+'%');position=0;startTime=null;
   info();lock=false;go.disabled=false;down=false
  }
  function run(time){
   if(trial!==live)return;
+  if((document.hidden||pop.open)&&!lock){startTime=null;down=false}
   if(!lock&&(m!==7||down)&&!pop.open&&!document.hidden){
    if(startTime==null)startTime=time;
-   let dt=(time-startTime)/1000,speed=(.87+.65*amt+.059*hit)*(Vault.quiet()?.81:1);
-   position=m===8?(dt*speed*.59)%1:m===7?Math.max(0,dt*speed*.74):1-Math.abs(1-(dt*speed)%2);
+   let dt=(time-startTime)/1000,speed=(1.03+.46*amt+.036*((hit*3+n)%5))*(Vault.quiet()?.82:1);
+   const phase=dt*speed,arc=phase+.044*Math.sin(phase*6.28)*(n>=3?1:.4),backward=n>=7&&(n+hit)%2;
+   if(m===8){position=(arc*.69)%1;if(backward)position=1-position}
+   else if(m===7)position=phase*.62+phase*phase*(.08+.055*(hit%3));
+   else{position=1-Math.abs(1-(arc%2));if(backward)position=1-position}
    let bar=field.querySelector('b');
    if(m===8)bar.style.transform='rotate('+position*360+'deg)';else bar.style.left=(100*position)+'%';
-   if(m===7&&position>=1)press()
+   if(m===7&&position>=1){bar.style.left='100%';press()}
   }
   if(trial===live)frame=requestAnimationFrame(run)
  }
@@ -324,42 +281,54 @@ function special(l,heading){
  }else go.onclick=press;
  teach(l,false,()=>{started=true;frame=requestAnimationFrame(run)})
 }
-const total=levels,overall=()=>books.map(b=>b.stars.length),wrap=h=>show('<div class="shop50">'+h+'</div>'),label=(n,s)=>title(s,n);
+const wrap=h=>show('<div class="shop50 rank51">'+h+'</div>'),label=(n,s)=>title(s,n);
 const boardBtn=(s,fn,cls='')=>btn(s,'Officina.'+fn,cls);
- const api='https://print-club-classifica.golden-bc1.workers.dev/api';
- const boardKey='printClubBoard50',key=()=>Vault.preview()?null:Vault.get(boardKey);
- let chain=Promise.resolve(),seq=0;
- function request(action,page=0){
-  let token=key(),payload=token&&action!=='view'?{key:token,action,tracks:overall(),stars:stars50(),place:stage()}:null;
-  async function send(){
-   let controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
-   try{
-    let response=await fetch(api+'?page='+page,{method:payload?'POST':'GET',body:payload?JSON.stringify(payload):undefined,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});
-    if(!response.ok)throw Error('offline');return await response.json()
-   }finally{clearTimeout(timer)}
-  }
-  chain=chain.catch(()=>{}).then(send);return chain
- }
- function sync(){if(key()&&total())request('update').catch(()=>{})}
- async function rank(page=0,action='show'){
-  if(action==='join'&&!key()&&!Vault.preview()&&total()){
-   let bytes=crypto.getRandomValues(new Uint8Array(32));if(!Vault.put(boardKey,Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')))return flash(T('Salvataggio non disponibile','Storage unavailable'))
-  }
-  if(action==='delete'&&key()){
-   wrap(label(T('Esci dalla classifica?','Leave leaderboard?'),T('Classifica','Ranking'))+'<p>'+T('Rimuovi solo il tuo record online. Il laboratorio resta qui.','Only the online entry will be deleted. Your workshop stays here.')+'</p>'+boardBtn(T('Rimuovi il record','Remove entry'),'rank(0,2)','primary')+boardBtn(T('Annulla','Cancel'),'rank()'));return
-  }
-  const id=++seq,h=label(T('Classifica','Rankings'),T('Livelli superati · Poi stelle','Levels first · Then stars'))+'<div class="me50">'+T('Tu','You')+' · '+total()+' / 1.000 · '+stars50()+' ★</div>';
-  wrap(h+'<p id="online50">'+T('Controllo i risultati…','Checking results…')+'</p>'+close());
+const api='https://print-club-classifica.golden-bc1.workers.dev/api';
+const boardKey='printClubBoard50',key=()=>Vault.preview()?null:Vault.get(boardKey);
+const consent='printClubJoin51',joined=()=>key()&&Vault.get(consent)==='yes';
+const standings=()=>[[Route.total(),Route.medals()],...books.map(b=>[b.stars.length,sum(b.stars)])];
+let chain=Promise.resolve(),seq=0,removing=false;
+function request(action,page=0,board=0){
+ const token=key(),payload=token&&action!=='view'?{key:token,action,scores:standings(),place:stage()}:null;
+ async function send(){
+  if(payload&&token!==key())throw Error('withdrawn');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
   try{
-   let out=await request(action==='remove'?'delete':total()?'update':'view',page);
-   if(out.removed){localStorage.removeItem(boardKey);if(id===seq&&pop.open&&$('online50'))return rank();return}
-   if(id!==seq||!pop.open||!$('online50'))return;
-   const player=p=>'<div class="player50"><b>'+Number(p.position)+'°</b><span>'+String(p.alias).replace(/[^A-Za-z0-9 ]/g,'')+'<small>'+stages[Number(p.place)]+' · '+T('Record ','Best ')+Number(p.best)+'/100</small></span><strong>'+Number(p.levels)+'<small>'+Number(p.stars)+' ★</small></strong></div>';
-   let welcome=out.me?'<div class="myRank50">'+T('La tua posizione','Your position')+player(out.me)+'</div>':Vault.preview()?'<p>'+T('Nelle anteprime puoi solo guardare.','Previews are read only.')+'</p>':!total()?'<p>'+T('Finisci il primo livello di una macchina per partecipare.','Finish a machine level to join.')+'</p>':
-    '<p>'+T('Se partecipi, pubblichiamo con uno pseudonimo automatico il record di questa partita, le stelle e la sede. Aggiornamento automatico. Puoi ritirarti da questo browser.','Join to share your score, stars and location under a generated alias. Updates are automatic. Leave from this browser.')+' <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a></p>'+boardBtn(T('Partecipa','Join'),'rank(0,1)','primary wide');
-   wrap(h+welcome+'<h3>'+out.total+' '+(out.total===1?T('laboratorio','workshop'):T('laboratori','workshops'))+'</h3>'+out.rows.map(player).join('')+(page?boardBtn(T('Precedenti','Previous'),'rank('+(page-1)+')'):'')+((page+1)*25<out.total?boardBtn(T('Successivi','Next'),'rank('+(page+1)+')'):'')+
-   (key()?boardBtn(T('Esci dalla classifica','Withdraw'),'rank(0,3)','plain'):'')+close())
-  }catch{if(id===seq&&pop.open&&$('online50'))wrap(h+'<p>'+T('Classifica non raggiungibile. I progressi restano sul dispositivo.','Ranking unavailable. Progress stays on this device.')+'</p>'+boardBtn(T('Riprova','Try again'),'rank()')+close())}
+   const response=await fetch(api+'?board='+board+'&page='+page,{method:payload?'POST':'GET',body:payload?JSON.stringify(payload):undefined,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});
+   if(!response.ok)throw Error('offline');const out=await response.json();
+   if(!out.removed&&(out.board!==board||!Array.isArray(out.rows)))throw Error('version');
+   return out
+  }finally{clearTimeout(timer)}
  }
-return {lab,open,play,answer,resume,learn,tour,endTour,more,stock,compare,buy:install,perk,rank:(p,a)=>rank(p,[null,'join','remove','delete'][a]??'show'),gifts,claim,print:i=>gifts50[i][2],prints,levels,money,books,met:data.met,teach,finish,meter,special,cancel:()=>cancel(),clues,corrections,slots,limit,fail}
+ chain=chain.catch(()=>{}).then(send);return chain
+}
+function sync(board=0){if(joined()&&!removing&&(levels()+Route.total()))request('update',0,board).catch(()=>{})}
+async function rank(page=0,op=0,board=0){
+ if(removing||!Number.isInteger(board)||board<0||board>10)return;
+ const id=++seq,all=standings(),max=board?100:90,[completed,score]=all[board],anything=levels()+Route.total(),opt=T('Partecipa','Join');
+ if(op===1&&!key()&&!Vault.preview()&&anything){
+  let bytes=crypto.getRandomValues(new Uint8Array(32));if(!Vault.put(boardKey,Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')))return flash(T('Salvataggio non disponibile','Storage unavailable'))
+ }
+ if(op===1&&key()&&anything&&!Vault.put(consent,'yes'))return flash(T('Salvataggio non disponibile','Storage unavailable'));
+ if(op===3&&key()){
+  wrap(label(T('Ritirarti dalle classifiche?','Leave the rankings?'),'Print Club')+'<p>'+T('Rimuovi tutti i tuoi record online. Il laboratorio e le stelle restano qui.','Remove all online records. Your workshop and stars stay here.')+'</p>'+boardBtn(T('Rimuovi i record','Remove entries'),'rank(0,2,'+board+')','primary')+boardBtn(tr('Indietro'),'rank(0,0,'+board+')'));return
+ }
+ const selector='<div class="switch51">'+btn(T('Storia','Story'),'Officina.rank()','storyTab51'+(board?'':' selected'))+'<select class="'+(board?'selected':'')+'" aria-label="'+T('Classifica della macchina','Machine rankings')+'" onchange="Officina.rank(0,0,+this.value)"><option disabled '+(!board?'selected':'')+'>'+T('Macchine','Machines')+' ▾</option>'+gear.slice(0,10).map(([name],i)=>'<option value="'+(i+1)+'" '+(board===i+1?'selected':'')+'>'+name+'</option>').join('')+'</select></div>';
+ const h='<div class="rankHead51"><h2>'+T('Classifiche','Rankings')+'</h2>'+close()+'</div>'+selector+'<div class="me50">'+T('Tu','You')+' · '+completed+' / '+max+' · '+score+' ★</div>';
+ const pending=()=>id===seq&&pop.open&&$('online50');
+ wrap(h+'<p id="online50">'+(op===2?T('Ritiro in corso…','Withdrawing…'):T('Cerco i risultati…','Fetching scores…'))+'</p>');
+ try{
+  removing=op===2;
+  const out=await request(removing?'delete':joined()?'update':'view',page,board);
+  if(out.removed){localStorage.removeItem(boardKey);localStorage.removeItem(consent);removing=false;if(pending())return rank(0,0,board);return}
+  if(!pending())return;
+  const player=p=>'<div class="player50"><b>'+Number(p.position)+'°</b><span>'+String(p.alias).replace(/[^A-Za-z0-9 ]/g,'')+'<small>'+stages[Number(p.place)]+'</small></span><strong>'+Number(p.levels)+' / '+max+'<small>'+Number(p.stars)+' ★</small></strong></div>';
+  const welcome=out.me?'<div class="myRank50">'+T('La tua posizione','Your position')+player(out.me)+'</div>':Vault.preview()?'<p>'+T('Questa è una prova. La classifica si può solo guardare.','In this preview you can only view the rankings.')+'</p>':joined()||!anything?'<p>'+T('Completa il primo livello per entrare qui.','Complete the first level to rank here.')+'</p>':'<p>'+T('Giochi con uno pseudonimo. Pubblicheremo sede, livelli e stelle della storia e delle macchine. Puoi ritirarti da questo browser.','Play under a nickname. Your workshop stage, levels and stars are shared across the rankings until you leave from this browser.')+'</p>'+boardBtn(opt,'rank(0,1,'+board+')','primary wide');
+  const pages=(page?boardBtn(T('Indietro','Previous'),'rank('+(page-1)+',0,'+board+')'):'')+((page+1)*25<out.total?boardBtn(T('Avanti','Next'),'rank('+(page+1)+',0,'+board+')'):'');
+  wrap(h+welcome+'<h3>'+(board?gear[board-1][0]:T('Storia','Story'))+' · '+out.total+' '+(out.total===1?T('giocatore','player'):T('giocatori','players'))+'</h3>'+out.rows.map(player).join('')+pages+'<small>'+T('A pari livello contano le stelle.','Stars break ties.')+'</small>'+(key()?boardBtn(T('Esci dalle classifiche','Leave rankings'),'rank(0,3,'+board+')','plain'):''))
+ }catch{
+  if(pending())wrap(h+'<p>'+T('Classifica non raggiungibile. I progressi restano sul dispositivo.','Ranking unavailable. Progress stays on this device.')+'</p>'+boardBtn(T('Riprova','Try again'),'rank('+page+','+(op===2?3:0)+','+board+')'))
+ }finally{if(op===2)removing=false}
+}
+return {lab,open,play,resume,learn,tour,endTour,more,stock,compare,buy:install,perk,rank,sync,arrived,delivery,gifts,claim,print:i=>gifts50[i][2],prints,levels,money,books,met:data.met,teach,finish,meter,special,cancel:()=>cancel(),clues,corrections,slots,limit,fail}
 })();

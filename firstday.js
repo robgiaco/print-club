@@ -57,28 +57,28 @@ const FirstDay=(()=>{
  }
  function render(){
   const n=state.lesson45,sheet=$('daySheet45'),view=$('dayScene45');
-  const label=(n===4&&state.tried45?bi('La prima tiratura','The first run'):bi('Prima di aprire','Before opening'))+' · '+(n===1?'1':n===4?'3':'2')+' / 3';
+  const label=(n===4&&state.tried45?bi('La prima tiratura','The first run'):bi('Prima di aprire','Before opening'));
   view.classList.toggle('dayLabMode45',n===1);
   if(n===1){
    drawLab();
    sheet.innerHTML=title(label,bi('Il tuo garage','Your garage'),
-    bi('Un banco, una pressa usata e una pila di magliette. Ricordi la cima sullo scontrino? Prova a stamparla.','A workbench, a used press and a stack of T-shirts. Remember the peak on the receipt? Try printing it.'))+
+    bi('C’è ancora odore d’olio. E sul banco, la montagna che disegnavi a Milano. Vediamo come sta su una maglietta?','A workbench, a used press and a stack of T-shirts. Remember the peak on the receipt? Try printing it.'))+
     action(bi('Prova la pressa','Try a print'),'step(2)')+
     action(bi('Salta la prova','Skip practice'),'step(4)','daySkip45')
   }else if(n===2||n===3){
    drawSample(n===2?'':'s');
    sheet.innerHTML=title(label,bi('Un colore alla volta','One colour at a time'),n===2?
-     bi('Ogni telaio aggiunge un colore. Parti dallo sfondo. Tocca il sole.','Each screen adds one colour. Start with the background. Tap the sun.'):
-     bi('Ora tocca la roccia. Le montagne copriranno una parte del sole, come all’alba.','Now tap the rock. The mountains will cover part of the sun, just like at dawn.'))+
+     bi('Il sole spunta dietro le cime. Stampalo per primo.','Each screen adds one colour. Start with the background. Tap the sun.'):
+     bi('Ora la roccia. Guarda dove scompare il sole.','Now tap the rock. The mountains will cover part of the sun, just like at dawn.'))+
     '<div class="dayInks45">'+['s','m'].map((id,i)=>'<button '+(n===2+i?'class="dayPulse45"':'disabled')+' onclick="FirstDay.ink('+i+')"><canvas width="130" height="130" aria-hidden="true"></canvas><span>'+(n===3&&!i?'✓ ':i+1+' · ')+inks[id].name+'</span></button>').join('')+'</div>';
    sheet.querySelectorAll('canvas').forEach((a,i)=>a.getContext('2d').drawImage(inks[i?'m':'s'].a,0,0,130,130));
   }else{
    const cost=gear[4][1];
    if(state.tried45)drawSample('sm');else {drawLab();view.classList.add('dayLabMode45');view.querySelector('button').remove()}
    sheet.innerHTML=title(label,state.tried45?bi('La tua prima stampa','Your first print'):bi('Il primo traguardo','Your first goal'),
-    bi('Qui si paga in lire. Ogni livello nuovo porta soldi in cassa. Completa cinque lavorazioni per incassare anche la consegna.','You get paid in lire. Each new level pays you. Finish five jobs to earn the delivery bonus too.'))+
-    '<div class="dayGoal45"><b>'+bi('La pressa usata','Used press')+'</b><span>₤ 500.000</span><div>'+bi('Già pagata con i risparmi. Reinvesti gli incassi in macchine, arredi e persone.','Already paid for with your savings. Reinvest your earnings in machines, furnishings and people.')+'</div></div>'+
-    action(bi('Scopri il laboratorio →','Tour the workshop →'),'customers()')+
+    bi('Con le ultime 500.000 lire hai pagato la pressa. Ora in cassa ci sono ₤ 0. Per la prossima macchina serviranno i primi clienti.','Your last 500,000 lire paid for the press. The till reads ₤ 0. Time to find your first customers.'))+
+    '<div class="dayGoal45"><b>'+bi('La pressa usata','Used press')+'</b><span>₤ 500.000</span><div>'+bi('Pagato · coi risparmi della latteria','Already paid for with your savings. Reinvest your earnings in machines, furnishings and people.')+'</div></div>'+
+    action(bi('Mi guardo intorno →','Tour the workshop →'),'customers()')+
     action(bi('Rivedi il garage','See the garage again'),'step(1)','daySkip45')
   }
   if($('day45').open)$('dayTitle45').focus({preventScroll:true});
