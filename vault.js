@@ -55,11 +55,11 @@ const Vault=(()=>{
   if(s.shop50){
    const d=s.shop50;
    check(int(d.last,9)&&s.owns.includes(d.last)&&list(d.books,10,(b)=>b&&list(b.stars,100,n=>int(n,3)&&n>0)&&list(b.choices,20,n=>int(n,1)))&&d.books.length===10);
-   for(const a of ['gift','met','claimed','seen'])check(list(d[a],a==='seen'?12:6,n=>int(n,a==='seen'?11:5)));
+   for(const a of ['gift','met','claimed','seen'])check(list(d[a],a==='seen'?13:6,n=>int(n,a==='seen'?12:5)));
    check(d.claimed.every(i=>d.gift.includes(i)));
-   d.books.forEach((b,m)=>check((!b.stars.length||s.owns.includes(m))&&b.choices.length>=Math.ceil(b.stars.length/5)&&b.choices.length<=Math.floor(b.stars.length/5)+1))
+   d.books.forEach((b,m)=>check((!b.stars.length||s.owns.includes(m))))
   }
-  check(int(s.last??0,jobs.length-1)&&int(s.siteFloor??0,4)&&int(s.emblem??0,4)&&int(s.poster??0,3));
+  check(int(s.last??0,jobs.length-1)&&int(s.siteFloor??0,4)&&int(s.emblem??0,5)&&int(s.poster??0,3));
   check(s.story==null||int(s.story,5)||int(s.story,15)&&s.story>=10);
   for(let k of ['team','badges','opened','readPlaces','readJobs','deck'])check(list(s[k]||[],150,n=>int(n,({team:1,badges:2,opened:18,deck:5})[k]??150)));
   check(new Set(s.owns).size===s.owns.length);

@@ -109,7 +109,7 @@ const sheetLayouts=[["BCCC","BBAC","BBAA","DDDA"],["EEDDD","ECCAD","BBCAA","BBCA
 const patchLayouts=[["dea","cac","adb","bde","bec"],["dcb","ebd","bad","efe","acf","acf"],["gce","ade","bga","abe","bcf","fdc","fdg"],["ccdfdg","bbaabe","efaeag","gdecea","dfbgdb","bfgcca","egfdcf"],["gedebh","bfdabh","aefchg","decgbg","baeagc","dhedfd","abhchc","ffgfac"],["edagdeba","hhcdbfgh","effcdcce","affgegac","dhbdaghb","gbbfaech"]];
 const names=[tr('Stampa'),tr('Inchiostri'),tr('Adesivi'),'Patch'];
 const batches=[
- [tr('Sole alto'),'srmf','mdfrps',tr('Creste di luce'),'omif','bmif','msfoidb'],
+ [tr('Sole alto'),'srmif','dmfrlkusi',tr('Creste di luce'),'omif','bmif','msfoidb'],
  [tr('Lago vivo'),'bmlw','mbqwlso',tr('Sulle ruote'),'odlwc','smlwc','lcdwsobm'],
  [tr('Fuoco al campo'),'nupv','pvnudmb',tr('Cielo aperto'),'numifv','orumfv','nvofiurmp'],
  [tr('Riva sud'),'beqht','hbeotqkl',tr('Terrazza'),'srdlf','nudlp','sulndprfm'],
@@ -123,7 +123,7 @@ const id2=(n)=>String(n).padStart(2,'0');
 // The quoted consequence always uses the same numbers as settlement.
 // Previously accepted offers keep their original art and payout.
 const briefs=[
- [tr('Alba al rifugio'),tr('I volontari hanno riaperto il sentiero. Ho abbastanza budget per le loro maglie oppure per una serie da vendere al rifugio.'),
+ [tr('Alba al rifugio'),tr('I ragazzi hanno riaperto il sentiero a mani nude. Gli facciamo delle magliette? O le vendiamo qui per rifare la terrazza?'),
  [tr('Vestiamo i volontari'),35,tr('Lia ti concede una correzione in più per livello.'),tr('Le guide sono già sul sentiero con le tue maglie. Ho parlato di te a Lia.')],
  [tr('Finanziamo il rifugio'),80,tr('Un telaio in più nella stampa finale.'),tr('Le prime vendite ci pagano le assi per la terrazza.')]],
  [tr('Il giro del lago'),tr('Per le nuove iscritte la divisa costa troppo. Posso usare il contributo dello sponsor per loro o per il premio della gara.'),
@@ -315,6 +315,7 @@ ink('B',tr('Baita'),'#ad4828',(g,v)=>{
  path(g,'M51 218Q132 234 231 214L241 229Q162 250 51 228Z','#fff4d6')
 });
 function showBrief(){
+ if(!isPreview&&!teamDemo)Officina.arrived(face(L.b));
  let b=L.b,i=L.index,[title,line]=briefs[b],thanks=helped(b-1)&&debtNotes[b-1];
  let memory='';
  if(b>=6){
@@ -325,11 +326,11 @@ function showBrief(){
  let offers=(b>=6&&b%3===1?[1,0]:[0,1]).map(q=>{
   let [answer,fee,impact]=briefs[b][q+2],final=artworkFor(b,q);
   if(b>=6&&!q&&seasons[b-6][7]==='reuse')impact=tr('Più 85 G di recupero inclusi nel saldo finale.');
-  let cost=final.length+tr(' telai alla consegna invece di ')+artworkFor(b,0).length+'.';
+  let cost=final.length+bi(' telai alla consegna',' screens on delivery');
   if(b===17&&q)cost=tr('8 telai e la stella del sentiero.');
   return btn(canvasTag('offer'+q,420)+'<b>'+answer+'</b><strong>+'+orderFee(b,q)+' G</strong><span>'+(q?cost:impact)+'</span>','pick:'+q)
  }).join('');
- mount(topBar()+'<div class="pcBrief"><div class="pcStory pcDecision"><small>'+areas[chapter(b)]+tr(' · Livelli ')+(i+1)+'–'+(i+5)+'</small><h1>'+title+'</h1>'+person(face(b),memory+line)+(thanks?'<div class="pcEcho">'+thanks+'</div>':'')+'<div class="pcOffers">'+offers+'</div><p>'+(b%2?tr('Grande commessa al livello ')+(i+5)+' · '+commissions[Math.floor(b/2)][0]:tr('Il premio si somma alla paga dei cinque livelli.'))+'</p></div></div>','pcTalk pcLand'+chapter(b));
+ mount(topBar()+'<div class="pcBrief"><div class="pcStory pcDecision"><small>'+areas[chapter(b)]+tr(' · Livelli ')+(i+1)+'–'+(i+5)+'</small><h1>'+title+'</h1>'+person(face(b),memory+line)+(thanks?'<div class="pcEcho">'+thanks+'</div>':'')+'<div class="pcOffers">'+offers+'</div><p>'+(b%2?tr('Grande commessa al livello ')+(i+5)+' · '+commissions[Math.floor(b/2)][0]:bi('Il cliente salda il conto alla consegna.','Your client will pay the balance on delivery.'))+'</p></div></div>','pcTalk pcLand'+chapter(b));
  for(let k=0;k<2;k++)plot('offer'+k,artworkFor(b,k),true)
 }
 
@@ -586,9 +587,9 @@ function btn(label,action,cl='',attrs=''){
 }
 function svgBtn(name,key,action=key){return btn(icon(key),action,'pcRound','aria-label="'+name+'"')}
 function topBar(map=false){
- if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn(tr('Torna al gioco'),'home','exit')+tr('<div class="pcBrand">PRINT <span>CLUB</span><em>5.0</em></div><b class="pcCash">Prova</b>')+svgBtn(tr('Musica ed effetti'),'audio')+'</div>';
+ if(isPreview||teamDemo)return '<div class="pcBar">'+svgBtn(tr('Torna al gioco'),'home','exit')+tr('<div class="pcBrand">PRINT <span>CLUB</span><em>5.1</em></div><b class="pcCash">Prova</b>')+svgBtn(tr('Musica ed effetti'),'audio')+'</div>';
  return '<div class="pcBar">'+svgBtn(tr('Laboratorio'),'home','exit')+
- '<div class="pcBrand">PRINT <span>CLUB</span><em>5.0</em></div><b class="pcCash">'+state.cash+' G</b>'+
+ '<div class="pcBrand">PRINT <span>CLUB</span><em>5.1</em></div><b class="pcCash">'+state.cash+' G</b>'+
  svgBtn(tr('Musica ed effetti'),'audio')+(map?'':svgBtn(tr('Mappa dei livelli'),'map'))+'</div>'
 }
 function showPanel(){
@@ -830,14 +831,14 @@ function next(){if(total()>=size)return map();openLevel(total())}
 function station(l){
  if(!showPanel())return;clearTimers();won=false;R=null;L=l;sheet=null;
  if(L.t<0)return Officina.special(L,topBar(true));
- setSheet();let book=Officina.books[L.m];R=book.run?.index===L.index?book.run:createRun();
+ setSheet();let book=Officina.books[L.m];R=book.run?.index===L.index&&book.run.v===51?book.run:createRun();
  rememberRun();render();Officina.teach(L,sheet?.rotation)
 }
 function openLevel(i){
  if(!Number.isInteger(i)||i<0||i>total()||i>=size||!showPanel())return;
  clearTimers();won=false;L=levelInfo(i);R=null;
  if(C.picks[L.b]==null)return showBrief();
- const saved=i===total()&&C.run?.index===i?C.run:null;
+ const saved=i===total()&&C.run?.index===i&&(i!==0||C.run.v===51)?C.run:null;
  if(!saved||saved.leg!=null)L=legFor(i,saved?.leg||0);
  setSheet();R=saved||createRun();
  if(festa&&i===4&&!saved&&!isPreview&&!teamDemo&&total()===4){
@@ -853,9 +854,9 @@ function createRun(){
  return {index:L.index,leg:L.leg,s:bad?L.layers[0]+bad+L.layers[1]:initial,hist:[],fixed:!!bad,undo:0,help:0,twists:sheet?sheet.parts.map(()=>0):[],par:L.t===1?sortPlan(initial).length:L.t===5?(L.par||floodPar[L.b-6]):0,failed:false}
 }
 function rememberRun(){
- if(L.m!=null){let book=Officina.books[L.m];if(!won&&L.n===book.stars.length){book.run=R;save()}return}
+ if(L.m!=null){let book=Officina.books[L.m];if(!won&&L.n===book.stars.length){R.v=51;book.run=R;save()}return}
  if(L.daily){if(!won){C.dayRun={d:L.daily.d,mode:L.t,layers:L.daily.layers,run:R};save()}return}
- if(L.index===total()){C.run=R;save()}
+ if(L.index===total()){R.v=51;C.run=R;save()}
 }
 function choose(k){
  if(!L||C.picks[L.b]!=null)return;
@@ -863,7 +864,7 @@ function choose(k){
  C.picks[L.b]=k;C.terms??=[];C.terms[L.b]=1;save();openLevel(L.index)
 }
 function regularAllowance(){if(L.m!=null)return Math.max(0,Officina.corrections(L)-2*Number(staff(0))-1);
- return [0,2,2,0,1,0][L.t]+Number(!L.daily&&favor(L.b-1)==="undo")+Number(has(12))+freeMoves(L.t)+Number(!L.daily&&(L.b===1||L.b===5)&&helped(L.b-1))
+ return [0,2,2,0,1,0][L.t]+Number(!L.daily&&L.t===2&&!!state.shop50?.claimed.includes(3))+Number(!L.daily&&favor(L.b-1)==="undo")+Number(has(12))+freeMoves(L.t)+Number(!L.daily&&(L.b===1||L.b===5)&&helped(L.b-1))
 }
 // The score charges one star per two excess corrections. Mia covers only the first such star.
 function allowance(){return regularAllowance()+(staff(0)?2:0)}
@@ -871,14 +872,24 @@ function miaSaved(){return staff(0)&&effort()>regularAllowance()&&score()>1}
 function effort(undo=false){return R.undo+Number(undo)+(L.t===1||L.t===5?Math.max(0,R.hist.length-Number(undo)-R.par):0)}
 function freeClues(){if(L.m!=null)return Officina.clues(L);
  if(isPreview)return 1;
- return Stories.clue()+Number(!L.daily&&favor(L.b-1)==="clue")+Number(staff(0))+Number(has(10)&&L.t===0)+Number(precise([5,8,2,4,4,5][L.t]))+Number(L.b===2&&helped(1))
+ return Stories.clue()+Number(!L.daily&&L.t===0&&!!state.shop50?.claimed.includes(1))+Number(!L.daily&&favor(L.b-1)==="clue")+Number(staff(0))+Number(has(10)&&L.t===0)+Number(precise([5,8,2,4,4,5][L.t]))+Number(L.b===2&&helped(1))
 }
 function hintPenalty(){return Math.max(0,R.help-freeClues())}
 function score(undo=false){
  return Math.max(1,3-(R.fees||0)-hintPenalty()-Math.ceil(Math.max(0,effort(undo)-allowance())/2))
 }
+function storyLimit(){return Math.max(1,3-Math.floor(L.index/30)-Number(L.bet))+allowance()}
 function check50(){
- if(L.m==null||won)return false;
+ if(won)return false;
+ if(L.m==null){
+  if(isPreview||teamDemo||L.daily)return false;
+  const tight=L.t===5||L.t===1,margin=storyLimit();
+  if(R.undo>margin||tight&&R.hist.length+R.undo>=R.par+margin){
+   won=true;C.run=null;C.chain=0;save();
+   root.insertAdjacentHTML('beforeend','<div class="pcWin"><div class="pcTicket"><h2>'+bi('Facciamo un’altra prova?','Give it another go?')+'</h2><p>'+bi('Hai finito le mosse. Le lire restano in cassa.','Out of moves. You keep your lire.')+'</p>'+btn(tr('Riprova'),'open:'+L.index,'pcMain')+btn(tr('Laboratorio'),'exit','pcPlain')+'</div></div>');return true
+  }
+  return false
+ }
  const tight=L.t===5||L.t===1;
  if(R.undo>Officina.corrections(L)||tight&&R.hist.length+R.undo>=Officina.limit(L,R)){
   won=true;Officina.fail(L);return true
@@ -931,7 +942,8 @@ function finish(){
    }
    if(L.b===5&&helped(5)&&!state.keeps.includes('flag'))state.keeps.push('flag')
   }
-  reward+=delivery;state.cash+=reward
+  if(L.k===4)delivery+=Officina.delivery(face(L.b),points);
+  reward+=delivery+(points===3&&state.shop50.claimed.includes(5)?5:0);state.cash+=reward
  }
  if(L.t===0){
   let gold=has(17)&&points===3,print=L.layers+(gold?'G':'');let a={title:(gold?tr('Oro · '):'')+L.title,layers:print,tray:print,fabric:'#fff6df',valley:true};
@@ -945,7 +957,7 @@ function finish(){
   else for(const i of toolsFor(part.t))archive({title:types[i]+' · '+L.contract,layers:L.layers,tray:L.layers,productType:i,fabric:null,valley:true},points)
  }
  let products=madeToOrder();
- save();sound.hit('win');buzz(15);
+ save();if(fresh||points>old)Officina.sync(0);sound.hit('win');buzz(15);
  let bank=root.querySelector('.pcCash');if(bank)bank.textContent=state.cash+' G';
  let memo={n,fresh,points,reward,delivery,doubled,previous,products,bonus,crewReport};
  postTimer=setTimeout(()=>celebrate(memo),restful()?210:[1080,795,980,840,885,815][L.t])
@@ -969,7 +981,7 @@ function celebrate(m){
   detail='<span class="frStat">'+Finish.caption(L.t,R.hist.length,R.par,tally)+'</span>'
  }
  let growth='';
- let received=m.fresh&&m.n%10===9?tr('<small class="awardLine">Premio in Regali</small>'):'';
+ let received=m.fresh&&last&&(m.n%10===9||i<6&&!state.shop50.claimed.includes(i))?'<small class="awardLine">'+bi('Ti aspetta un regalo in laboratorio','You have a gift at the workshop')+'</small>':'';
  const party=false;
  if(party)growth='';
  const frameIt=!party&&i===0&&last&&m.fresh&&!state.picture&&!state.roomWish&&!Cue.done('hang')&&L.t===0&&Room.printable(L.layers);
@@ -982,6 +994,8 @@ function celebrate(m){
  (frameIt?btn(Cue.roller+tr('Prova questa stampa sulla parete · Gratis'),'hang','pcHang pcCue','id="hangOrder"'):last&&m.fresh?Room.goalNote():'')+
  (party?btn(tr('Scegli il plotter · ')+item(2)[1]+' G →','equipment:2','pcMain'):last||!m.fresh?btn(!m.fresh||end?tr('Mappa dei livelli'):chapterDone?tr('Parti per ')+(i===5?tr('il Garda'):tr('la neve'))+' →':tr('Continua con ')+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn(tr('Avanti · ')+((m.n+1)%10===9?tr('Grande commessa'):names[codes[m.n+1]])+' →','continue','pcForward'))+'</div></div>';
  root.insertAdjacentHTML('beforeend',result);Post.fill(root);
+ const win=root.querySelector('.pcWin');
+ if(win&&!teamDemo&&!isPreview)win.insertAdjacentHTML('afterbegin','<div class="back51">'+svgBtn(tr('Laboratorio'),'home','exit')+'</div>');
  if(m.points===3)Finish.perfect(root.querySelector('.pcTicket'));
  if(last&&m.fresh&&!frameIt&&canBuy()&&goal()<10&&!Cue.done('machine'))root.querySelector('.pcTicket .pcGrowth')?.classList.add('pcCue');
  if(L.t===0)plot('done',L.layers+(has(17)&&m.points===3?'G':''),true);else if(piece)workPreview('pcsouvenir',piece);
@@ -1053,13 +1067,14 @@ function status(txt,bad=false){
  note=txt;let el=$('pcTip');if(el){el.textContent=txt;el.classList.toggle('pcWarn',bad)}
 }
 function promptText(){
+ if(memoryPress())return R.s.length<2?bi('Ricorda il disegno. Dopo due colori lo copriamo.','Memorise the design. It hides after two colours.'):R.peek?bi('Completa il disegno a memoria.','Finish from memory.'):bi('Puoi dare un’ultima occhiata al campione.','You can take one last look at the sample.');
  if(L.repair&&R.fixed)return tr('Uno dei tre strati è di un altro ordine. Toccalo nella fila numerata per toglierlo.');
  if(L.t===2&&sel3<0&&R.s.some(Boolean))return tr('Trascina un adesivo per spostarlo. Toccalo per staccarlo.');
  if(L.contract&&L.t===2&&sel3<0)return tr('Usa tutto il foglio, senza scarti. Due tocchi per ruotare il pezzo.');
  if(L.index===19&&L.contract&&!R.hist.length)return L.leg?tr('Stessi telai, nuova grafica. Ora stampa per gli ospiti.'):tr('Prima la maglia dello staff, poi quella degli ospiti con gli stessi telai.');
  if(L.t===4)return tr('Dal rosso alla stella. Tocca o trascina su ogni foro una volta, senza diagonali.');
  if(L.t===5)return tr('Tocca un colore vicino alla stella o alla zona unita. Colora tutta la spilla.');
- if(L.t===0&&!L.daily&&has(17)&&L.index<total()&&R.s.length!==L.layers.length)return tr('Ricrea il campione con tre stelle per la versione in oro.');
+ if(L.t===0&&L.m==null&&!L.daily&&has(17)&&L.index<total()&&R.s.length!==L.layers.length)return tr('Ricrea il campione con tre stelle per la versione in oro.');
  if(L.t===0)return R.s.length===L.layers.length?tr('Annulla uno strato e confronta le immagini.'):L.index<3?tr('Tocca un telaio o scorri in basso sul colore. Parti dallo sfondo.'):tr('Tocca un telaio o trascinalo in giù. Parti dallo sfondo.');
  if(L.t===1)return sel3<0?tr('Un colore per barattolo. Trascina da uno all’altro o toccali in ordine.'):tr('Scegli un barattolo vuoto o con lo stesso colore in cima.');
  if(L.t===2)return sel3<0?tr('Trascina tutti gli adesivi sul foglio.')+(sheet.rotation?tr(' Due tocchi per ruotarli.'):tr(' Oppure tocca un pezzo e poi il foglio.')):tr('Tocca una casella per posarlo.')+(sheet.rotation?tr(' Ritocca l’adesivo per ruotarlo.'):'');
@@ -1077,13 +1092,14 @@ function meterLine(){
  return bar
 }
 function flagged(id){return highlight.includes(id)?' pcHinted':''}
+function memoryPress(){return L.m===0&&L.n>=5&&!R.fixed}
 function rackView(){
  let items=[...L.rack].map((id,i)=>{
   let at=R.s.indexOf(id);
   return btn(canvasTag('ink'+i,200)+'<span>'+inks[id].name+'</span>'+(at<0?'':'<b>'+(at+1)+'</b>'),'ink:'+id,'pcFrame'+('iurowFYJD'.includes(id)?' pcPale':'')+(at>=0?' printed':'')+flagged(id),R.fixed||at>=0||R.s.length===L.layers.length?'disabled':'')
  }).join('');
  let slots=Array.from(L.layers,(_,i)=>R.fixed&&R.s[i]?btn(canvasTag('slot'+i,100)+'<b>'+(i+1)+'</b>','strip:'+i,'stripPick'+flagged('strip'+i),tr('aria-label="Togli strato ')+(i+1)+' · '+inks[R.s[i]].name+'"'):'<span class="'+(R.s[i]?('iurowFYJD'.includes(R.s[i])?'pcFull pcPale':'pcFull'):'')+'">'+(R.s[i]?canvasTag('slot'+i,100):i+1)+'</span>').join('');
- return tr('<div class="pcProof"><div><small>Campione</small><div class="pcSample">')+canvasTag('goal')+tr('</div></div><div class="pcActual"><small>La tua stampa</small><div class="pcPrintArea">')+canvasTag('proof')+(stamp?Press.sheet:'')+'</div></div></div><div class="pcSlots">'+slots+'</div><div class="pcFrames" style="--cols:'+Math.ceil(L.rack.length/2)+'">'+items+'</div>'
+ return tr('<div class="pcProof"><div><small>Campione</small><div class="pcSample">')+canvasTag('goal')+(memoryPress()&&R.s.length>=2?btn(R.peek?bi('A memoria','From memory'):bi('Rivedi una volta','Peek once'),'peek','peek51',R.peek?'disabled':''):'')+tr('</div></div><div class="pcActual"><small>La tua stampa</small><div class="pcPrintArea">')+canvasTag('proof')+(stamp?Press.sheet:'')+'</div></div></div><div class="pcSlots">'+slots+'</div><div class="pcFrames" style="--cols:'+Math.ceil(L.rack.length/2)+'">'+items+'</div>'
 }
 function jarView(){
  return '<div class="pcJars" style="--per:'+Math.ceil(R.s.length/2)+'">'+R.s.map((s,i)=>{
@@ -1137,14 +1153,18 @@ function render(){
   let info=L.daily;title=dayScore(info.d)?tr('Rigioca'):tr('Sfida di oggi');
   trail='<div class="pcHead">'+portrait(info.who)+'<div><small>'+info.title+'</small><b>'+names[L.t]+'</b></div><div class="pcStage"><small>'+DayClub.short(info.d)+'</small></div></div>'
  }
+ if(L.m==null&&!isPreview&&!teamDemo&&!L.daily){
+   const tight=L.t===1||L.t===5;
+   title=tight?bi('Mosse rimaste ','Moves left ')+Math.max(0,R.par+storyLimit()-R.hist.length-R.undo):L.t===3?bi('Posti liberi ','Free slots ')+(slots()-R.s.bar.length):bi('Correzioni ','Corrections ')+Math.max(0,storyLimit()-R.undo)
+ }
  if(L.m!=null){
-  trail='<div class="pcHead">'+portrait(L.who)+'<div><small>'+cast[L.who][0]+' · '+gear[L.m][0]+'</small><b>'+(L.t===3?tr('Magneti'):names[L.t])+'</b></div><div class="pcStage"><small>'+tr('Livello ')+n+'/100</small><div>'+segs+'</div></div></div>';
+  trail='<div class="pcHead">'+'<div class="mark51">'+Imprint.icon(Imprint.index())+'</div><div><small>'+gear[L.m][0]+'</small><b>'+(L.t===3?tr('Magneti'):names[L.t])+'</b></div><div class="pcStage"><small>'+tr('Livello ')+n+'/100</small><progress class="bar51" max="100" value="'+n+'"></progress></div></div>';
   title=Officina.meter(L,R)
  }
  mount((L.daily?topBar(true):topBar())+trail+'<div class="pcTable"><div class="pcLine"><span>'+title+'</span><b>'+meterLine()+'</b></div><div class="pcWork pcType'+L.t+'">'+content+'</div><div class="pcResult">'+btn(stars(counter),'rules','pcScore',tr('aria-label="Punteggio e regole"'))+(L.m!=null?'<button class="pcFullShop" data-act="rules">'+bi('Come si gioca','How to play')+'</button>':L.daily?btn(dayRibbon(L.daily),'daily','pcCalendarLink'):teamDemo?'<span class="pcDemo">'+(staff(0)?tr('Prova ad annullare'):tr('3 stelle per +60 G'))+'</span>':isPreview?tr('<span class="pcDemo">La partita resta invariata</span>'):ribbon())+'<span class="pcRun">'+(L.m!=null?(L.k+1)+'/5':isPreview||teamDemo?'':L.daily?(DayClub.seasonal?stamps(L.daily)+'/7':DayClub.short(L.daily.d)):(L.index<total()?tr('Riprova'):(C.chain%3===2&&!R.usedHint&&hintPenalty()===0?tr('Paga ×2'):tr('Serie ')+(C.chain%3)+'/3')))+'</span></div></div>'+
  '<div class="pcAdvice" aria-live="polite" id="pcTip">'+(note||promptText())+'</div>'+
  '<div class="pcActions">'+Bench.commands(btn,icon,staff(0)&&!R.help,R.hist.length,L.leg,R.hist.length&&score(true)<counter,R.help<freeClues()?0:counter>1?1:2,R.hintShown)+'</div>'+
- (R.failed?tr('<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>')+btn(L.leg?tr('Rifai la commessa'):tr('Riprova subito'),'reset','pcMain')+btn(tr('Annulla la mossa')+(score(true)<counter?' · −1★':''),'back','pcPlain')+btn(L.daily?tr('Sfida di oggi'):tr('Mappa'),'map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
+ (R.failed?tr('<div class="pcWin"><div class="pcTicket"><h2>Vassoio pieno</h2><p>Hai occupato tutti i posti. Riprova o annulla l’ultima mossa.</p>')+btn(L.leg?tr('Rifai la commessa'):tr('Riprova subito'),'reset','pcMain')+btn(tr('Annulla la mossa')+(score(true)<counter?' · −1★':''),'back','pcPlain')+btn(L.daily?tr('Sfida di oggi'):L.m!=null?bi('Livelli','Levels'):tr('Mappa'),'map','pcPlain')+'</div></div>':''),'pcLevel pcLand'+(L.daily?stageFor(L.daily):chapter(L.b)));
  if(noMoreHints()){let a=root.querySelector('[data-act="hint"]');if(a){a.disabled=true;a.textContent=bi('Aiuti finiti','No hints left')}}
  if(R.fixed)root.querySelector('.pcSlots')?.classList.add('findSpoil');
  if(!R.failed&&!L.repair)Cue.suggest(L.t,root,R.hist,sel3,highlight);
@@ -1218,7 +1238,7 @@ function cell(k){
  }
  place(i,choices[0])
 }
-function noMoreHints(){return L.m!=null&&!R.hintShown&&R.help>=freeClues()+1}
+function noMoreHints(){return !isPreview&&!teamDemo&&!L.daily&&!R.hintShown&&R.help>=freeClues()+1}
 function hint(){
  if(R.failed||won||noMoreHints())return;
  let undoMsg=tr('Da qui non si chiude. Annulla una mossa e riprova.');
@@ -1279,6 +1299,11 @@ function act(action){
   return seeTool(i)
  }
 if(key==='exit')return exit();
+ if(key==='peek'&&L&&R&&memoryPress()&&!R.peek&&!won){
+  const button=root.querySelector('.peek51');if(!button)return;
+  R.peek=true;rememberRun();button.disabled=true;button.textContent=bi('A memoria','From memory');button.classList.add('look51');
+  setTimeout(()=>button.classList.remove('look51'),1900);return
+ }
  if(L?.m!=null&&key==='map')return Officina.open(L.m);
  if(L?.m!=null&&key==='rules'&&!won)return Officina.teach(L,sheet?.rotation,null,true);
  if(key==='preview2'&&won&&isPreview)return preview(1);

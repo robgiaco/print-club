@@ -23,7 +23,12 @@ const Imprint=(()=>{
    ['#9fc89b','M-6-17L-6 9-17 12-9 2-15 3-7-6-12-5Z'],
    [bronze,'M-16 21Q0 14 20 17Q-1 19-16 24Z']]]
  ];
- badges.push([tr('Aquila'),'#113c31',[[bronze,'M-8 -21 Q11 -22 14 -11 Q15 -8 19 -7 Q24 -5 21 0 L19 -3 L9 0 Q7 1 11 15 L7 11 6 18 2 15 1 23 -6 15 -7 18 -14 10 -13 1 -16 2 -12 -6 -15 -5 -11 -12 -15 -11 -7 -19 Z']]]);
+ // Profile sampled from the original Golden Screen master, in badge coordinates.
+ badges.push([tr('Aquila'),'#113c31',[['#f8ac0b','M-1.01 -23.09L0.39 -23.06L1.65 -22.94L2.51 -22.81L3.74 -22.53L4.92 -22.16L5.93 -21.75L6.83 -21.3L7.69 -20.78L8.3 -20.29L8.79 -19.8L9.31 -19.11L9.74 -18.25L10.02 -17.17L10.19 -16.7L10.47 -16.18L10.79 -15.76L11.2 -15.39L11.74 -15.05L12.23 -14.85L12.7 -14.72L13.39 -14.34L13.91 -14.17L14.59 -13.76L14.94 -13.39L15.22 -12.92L15.39 -12.47L15.54 -11.82L15.5 -11.28L15.28 -10.73L14.87 -9.44L14.74 -9.29L14.6 -9.28L14.46 -9.39L14.31 -9.78L14.23 -10.25L14.12 -10.49L13.88 -10.64L13.5 -10.64L12.79 -10.43L8.38 -9.5L8.15 -9.37L7.98 -9.16L7.39 -7.98L7.18 -7.48L7.09 -7.11L7.07 -6.49L7.11 -6.19L7.55 -4.3L8.42 -1.14L9.05 1.57L9.35 3.38L9.71 6.34L10.23 9.89L10.19 9.99L10.1 10.04L9.99 10.04L9.84 9.91L9.72 9.69L8.53 8.02L7.76 11.78L7.7 12.44L7.67 12.59L7.55 12.73L7.35 12.75L7.12 12.55L6.86 11.87L6.51 11.31L5.63 9.71L3.48 19.97L3.31 20.1L3.14 20.1L3.01 19.99L2.86 19.67L0.82 16.44L0.47 22.22L0.43 22.33L0.3 22.42L0.19 22.42L0.02 22.29L-0.19 21.97L-7.69 12.81L-7.97 12.42L-8.21 12.27L-8.25 12.27L-8.25 12.38L-7.69 15.82L-7.59 16.1L-7.61 16.31L-7.69 16.38L-7.87 16.44L-8.04 16.34L-8.21 16.08L-12.9 10.96L-13.02 10.68L-13.03 10.38L-12.34 -0.36L-12.34 -1.08L-14.08 -0.22L-14.38 -0.02L-14.59 -0.04L-14.7 -0.19L-14.7 -0.32L-14.47 -0.88L-11.03 -11.99L-11.03 -12.02L-11.15 -12.02L-11.61 -11.93L-12.81 -11.52L-13.02 -11.58L-13.05 -11.78L-9.69 -16.44L-9.46 -16.81L-9.46 -16.85L-9.61 -16.87L-10.08 -16.85L-11.56 -16.64L-11.65 -16.68L-11.72 -16.79L-11.71 -16.98L-11.33 -17.19L-8.1 -19.35L-5.24 -21.19L-5.05 -21.37L-4.97 -21.56L-4.97 -21.69L-5.09 -21.99L-5.42 -22.42L-5.59 -22.74L-5.57 -23.02L-5.44 -23.15L-5.14 -23.19L-4.73 -23.11Z']]]);
+ badges.push([bi('Stella','Star'),'#23365a',[
+ ['#ffd375','M0 -24 L6 -9 22 -7 10 4 14 20 0 11 -14 20 -10 4 -22 -7 -6 -9 Z'],
+ ['#dd8940','M0 0L6 -9 0 -24ZM0 0L10 4 22 -7ZM0 0L0 11 14 20ZM0 0L-10 4 -14 20ZM0 0L-6 -9 -22 -7Z'],
+ [ivory,'M-14 -19l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8zM18 7l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8z']]]);
  const clean=i=>Number.isInteger(i)&&badges[i]?i:0;
  const index=()=>clean(state.emblem);
  function enamel(i){
@@ -71,21 +76,22 @@ const Imprint=(()=>{
    bi('Onda · Per chi ama cambiare rotta.','Wave · For those who like to change course.'),
    bi('Volpe · Per chi trova sempre un’altra strada.','Fox · For those who find another way.'),
    bi('Abete · Per chi cresce senza dimenticare le radici.','Fir · For those who remember their roots.'),
-   bi('Aquila · Per chi guarda oltre le cime.','Eagle · For those who look beyond the peaks.')
+   bi('Aquila · Per chi guarda oltre le cime.','Eagle · For those who look beyond the peaks.'),
+   bi('Stella · La prima luce che vedevi tornando a casa.','Star · The first light on the way home.')
   ][clean(i)]
  }
  function cover(){draft=index();chapter(!!keyDemo)}
  function chapter(mark){
   const back=state.intro&&!keyDemo;
   let story='<small>'+bi('Milano · 1973','Milan · 1973')+'</small><h1>'+bi('La strada di casa','The road home')+'</h1>'+
-   '<p>'+bi('Sei un ragazzo delle Dolomiti. A Milano gestisci una latteria con i tuoi fratelli. Ogni mattina, prima che arrivi il latte, disegni sul retro degli scontrini le montagne che ti mancano.','You’re a young man from the Dolomites. In Milan you run a dairy shop with your brothers. Before the milk arrives each morning, you sketch the peaks you miss on the backs of receipts.')+'</p>'+
+   '<p>'+bi('Sei un ragazzo delle Dolomiti. A Milano mandi avanti una latteria coi tuoi fratelli. Mentre aspetti il furgone del latte, disegni le tue montagne sul retro di uno scontrino. Ogni mattina, le stesse cime. Quanto ti mancano.','You’re a young man from the Dolomites. In Milan you run a dairy shop with your brothers. Before the milk arrives each morning, you sketch the peaks you miss on the backs of receipts.')+'</p>'+
    '<blockquote>'+bi('«Me la fai su una maglietta? È la prima cima che ho salito con mio padre.»','“Could you put that on a shirt? It’s the first peak I climbed with Dad.”')+'</blockquote>'+
-   '<p>'+bi('La cliente esce. Tu giri lo scontrino e fai due conti. Magliette per i rifugi, poi magari toppe per le guide. E se ti inventassi così un lavoro per tornare a casa e restare fra le tue montagne?','The customer leaves. You turn the receipt over and do the sums. Shirts for mountain huts, then maybe patches for guides. Could this be a way to make a living back home in the mountains?')+'</p>'+
+   '<p>'+bi('La signora esce. Rigiri lo scontrino e fai due conti. Se anche i rifugi volessero quelle magliette, potresti tornare a casa. E stavolta restarci.','The customer leaves. You turn the receipt over and do the sums. Shirts for mountain huts, then maybe patches for guides. Could this be a way to make a living back home in the mountains?')+'</p>'+
    '<button class="primary" onclick="Imprint.chapter(true)">'+bi('Scegli il tuo simbolo →','Choose your emblem →')+'</button>';
   if(mark)story='<small>'+(keyDemo?tr('Anteprima · '):'')+bi('Dolomiti · 05:48','Dolomites · 05:48')+'</small><h1>'+ (keyDemo?bi('La prima alba','First light'):bi('La tua firma','Your signature'))+'</h1>'+
-   '<p>'+bi('Con i risparmi della latteria hai comprato una pressa usata. Nel garage di casa manca solo la tua firma. La ritroverai sulle chiavi, in ogni laboratorio e sul sigillo degli ordini.','Your savings from the dairy paid for a used press. Your garage back home just needs your signature. Your emblem will follow you on the keys, in each workshop and on your order seals.')+'</p>'+
+   '<p>'+bi('La pressa usata è in garage. Sulle chiavi c’è ancora il nome del vecchio proprietario. Che segno ci metti al suo posto?','Your second-hand press is in the garage. The keys still bear the old owner’s name. What mark will you put there?')+'</p>'+
    '<div id="keyOptions">'+choices(draft,'Imprint.choose')+'</div>'+
-   '<div id="markMeaning45" aria-live="polite">'+meaning(draft)+'</div><div class="markChange45">'+bi('Puoi cambiarlo gratis in Personalizza.','Change it for free in Customise.')+'</div>'+
+   '<div id="markMeaning45" aria-live="polite">'+meaning(draft)+'</div><div class="markChange45">'+bi('Sarà anche il tuo timbro sulle consegne.','It’ll be your seal on every delivery, too.')+'</div>'+
    '<button class="primary" onclick="liftDoor()">'+(keyDemo?tr('Prova il primo giorno in squadra →'):back?tr('Rientra in laboratorio ↑'):tr('Apri il garage ↑'))+'</button>';
   show('<div class="cover"><div class="brand">PRINT <em>CLUB</em><button data-mute onclick="Desk.open()">'+bi('Opzioni','Options')+'</button></div>'+
    (mark?'<div class="keyScene" aria-hidden="true"><div id="keyPendant">'+keys(draft)+'</div></div>':'')+
