@@ -68,7 +68,7 @@ function open(m,section){
  if(Route.active())Route.leaveStation();
  data.last=m;save();lab();
  let book=books[m],n=book.stars.length,part=section??Math.min(3,Math.floor(n/25));
- show('<div class="path50">'+title(machineModel(m)||gear[m][0],names[m])+'<p>'+desc[m]+'</p><small>'+T('Sfide · ','Challenges · ')+n+' / 100 · '+sum(book.stars)+' ★</small><div class="pages50">'+[0,1,2,3].map(i=>btn((i*25+1)+'–'+(i*25+25),'Officina.open('+m+','+i+')',part===i?'on':'')).join('')+'</div><div class="levels50">'+Array.from({length:25},(_,j)=>{let i=j+part*25;return '<button '+(i>n?'disabled':'onclick="Officina.play('+m+','+i+')"')+' class="'+(i===n?'primary':'')+'">'+(i+1)+'<small>'+(book.stars[i]?'★'.repeat(book.stars[i]):i===n?'▶':'·')+'</small></button>'}).join('')+'</div>'+(n<100?btn((T('Gioca','Play'))+' · '+(n+1),'Officina.play('+m+','+n+')'):'')+btn(T('Classifica','Ranking'),'Officina.rank(0,0,'+(m+1)+')','')+close()+'</div>')
+ show('<div class="path50">'+title(machineModel(m)||gear[m][0],names[m])+'<p>'+desc[m]+'</p>'+Arcade6.link(m)+'<small>'+T('Sfide · ','Challenges · ')+n+' / 100 · '+sum(book.stars)+' ★</small><div class="pages50">'+[0,1,2,3].map(i=>btn((i*25+1)+'–'+(i*25+25),'Officina.open('+m+','+i+')',part===i?'on':'')).join('')+'</div><div class="levels50">'+Array.from({length:25},(_,j)=>{let i=j+part*25;return '<button '+(i>n?'disabled':'onclick="Officina.play('+m+','+i+')"')+' class="'+(i===n?'primary':'')+'">'+(i+1)+'<small>'+(book.stars[i]?'★'.repeat(book.stars[i]):i===n?'▶':'·')+'</small></button>'}).join('')+'</div>'+(n<100?btn((T('Gioca','Play'))+' · '+(n+1),'Officina.play('+m+','+n+')'):'')+btn(T('Classifica','Ranking'),'Officina.rank(0,0,'+(m+1)+')','')+close()+'</div>')
 }
 // The tour follows the position of each real control as the viewport changes.
 const tourSteps=[
@@ -333,4 +333,35 @@ async function rank(page=0,op=0,board=0){
  }finally{if(op===2)removing=false}
 }
 return {lab,open,play,resume,learn,tour,endTour,more,stock,compare,buy:install,perk,rank,sync,arrived,delivery,gifts,claim,print:i=>gifts50[i][2],prints,levels,money,books,met:data.met,teach,finish,meter,special,cancel:()=>cancel(),clues,corrections,slots,limit,fail}
+})();
+
+// The playroom shares only an arcade medal with the workshop. Story saves and ranked runs stay separate.
+window.Arcade6=(()=>{
+ const games=[
+ ['inchiostro','Giro d’inchiostro'],['stoffa','Scampoli'],['taglio','Taglio vivo'],['raffica','Ferri in volo'],['filo','Filo rosso'],
+ ['gocce','Smalto a rimbalzo'],['magneti','Caccia ai componenti'],['punzone','Impronta a caldo'],['gira','Gira la tazza'],['atelier','Cambio turno']
+ ];
+ let dialog=null;
+ function best(m){try{return Math.max(0,Math.min(3,Number(JSON.parse(localStorage.getItem('pc.sala6.awards3')||'{}')[games[m][0]])||0))}catch{return 0}}
+ function medal(m){const n=best(m);return '★'.repeat(n)+'☆'.repeat(3-n)}
+ function link(m,first=false){
+ if(!games[m]||!has(m))return '';
+ let label=first?bi('Nuovo gioco sbloccato','Arcade unlocked · IT'):bi('Gioco della macchina','Arcade preview · IT');
+ return '<button class="arcade6" data-arcade="'+m+'" type="button" onclick="Arcade6.play('+m+')" style="background:#17493e;color:#fff4d8;display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid #2e5442;border-radius:13px;width:100%;margin:7px 0;padding:9px 13px;text-align:left;line-height:1.2"><span><small style="display:block;letter-spacing:1px;color:#ffcd68;font:800 10px system-ui;text-transform:uppercase">'+label+'</small><b style="font:700 18px Georgia">'+games[m][1]+' ›</b></span><span class="arcadeStars" style="color:#ffcb54;letter-spacing:1px;font-size:15px;white-space:nowrap">'+medal(m)+'</span></button>'
+ }
+ function close(){if(dialog?.open)dialog.close()}
+ function play(m){
+ if(!games[m]||!has(m)||dialog)return;
+ const d=document.createElement('dialog'),f=document.createElement('iframe');
+ dialog=d;d.id='arcadeRoom';d.setAttribute('aria-label',games[m][1]);
+ d.style.cssText='position:fixed;inset:0;box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;margin:0;border-radius:0;background:#102e2a;overflow:hidden;transform:none';
+ const back=document.createElement('button');back.textContent=bi('Torna al laboratorio','Back to workshop');back.onclick=close;
+ back.style.cssText='position:absolute;left:20%;top:44%;width:60%';d.append(back);
+ f.title=games[m][1];f.allow='fullscreen';f.style.cssText='display:block;width:100%;height:100%;border:0;position:relative;background:transparent';
+ f.src='./sala.html?lab=1#'+games[m][0];
+ d.append(f);document.body.append(d);
+ d.addEventListener('close',()=>{d.remove();dialog=null;for(let e of document.querySelectorAll('[data-arcade="'+m+'"] .arcadeStars'))e.textContent=medal(m)},{once:true});
+ d.showModal();
+ }
+ return {link,play,close}
 })();

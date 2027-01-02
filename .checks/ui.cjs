@@ -40,7 +40,17 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  for(let id of 'smifa')await tap('[data-act="ink:'+id+'"]');
  await page.locator('#made50').waitFor();await pic('machine1');await tap('.pcTicket .pcMain');await tap('[data-act="exit"]');assert.deepEqual(await page.evaluate(()=>[Route.total(),Officina.levels(),state.shop50.gift.length]),[1,1,0]);
   await page.evaluate(()=>{pop.close();state.cash=10000;state.labName='Cime e colori';state.picture='srmif';save();home()});
- await tap('.bay50');await tap('button.bnItem');await log('models');await tap('.pcModel');await log('machine');await tap('.frParcel');await tap('.frUnwrapped button');await checkView('book');await pic('book');
+ await tap('.bay50');await tap('button.bnItem');await log('models');await tap('.pcModel');await log('machine');await tap('.frParcel');
+ const btn=page.locator('.frUnwrapped [data-arcade]');await btn.waitFor();await pic('unlock');const machine=await btn.getAttribute('data-arcade');
+ const scoresBefore=await page.evaluate(()=>[state.cash,Route.total(),Officina.levels()]);
+ await btn.click();
+ const inside=page.frameLocator('#arcadeRoom iframe');
+ await inside.locator('#play').waitFor();
+ await pic('linked');await inside.locator('#play').click();await inside.locator('#grid').click();
+ await page.locator('#arcadeRoom').waitFor({state:'detached'});
+ assert.deepEqual(await page.evaluate(()=>[state.cash,Route.total(),Officina.levels()]),scoresBefore);
+ await tap('.frUnwrapped button.primary');assert.equal(await page.locator('.path50 [data-arcade]').getAttribute('data-arcade'),machine);
+ console.log('CHECK unboxing to arcade to book',machine);await checkView('book');await pic('book');
  await page.evaluate(()=>{pop.close();home();for(let i=1;i<=9;i++)if(!has(i))purchaseTool(i,1);delete state.siteEntry;home()});
  for(let m=0;m<10;m++){
   await page.evaluate(m=>{Officina.play(m,0);if(pop.open&&pop.querySelector('.answer50'))throw Error('choice');while(pop.open&&pop.querySelector('.explain50'))pop.querySelector('.primary').click()},m);

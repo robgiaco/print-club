@@ -140,7 +140,9 @@ const Parcel=(()=>{
     if(!box.isConnected||!box.closest('dialog[open]'))return;
     if(context==='move'&&state.siteEntry){state.siteEntry.opened=true;save()}
     hint.textContent=tr('✓ In funzione · ')+gear[i][0];
-    box.querySelector('.frUnwrapped').hidden=false;
+    const offer=box.querySelector('.frUnwrapped');
+    if(window.Arcade6&&has(i))offer.insertAdjacentHTML('beforeend',Arcade6.link(i,true));
+    offer.hidden=false;
     leave.textContent=context==='move'?tr('Vai alla nuova sede →'):context==='lab'?tr('Guarda il laboratorio'):tr('Continua l’ordine');
     if(context!=='lab')leave.classList.add('primary');
 
