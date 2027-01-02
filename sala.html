@@ -198,8 +198,8 @@ function controls(){const bar=$('keys'),m=games[idx];bar.replaceChildren();bar.c
 function resetState(){parts=[];flash=tipT=time=points=inv=0;life=3;keyHeld={};finger=null;held=false;G=games[idx].make()}
 function choose(i,hash=true){idx=mod(i,games.length);mode='demo';resetState();let m=games[idx];$('series').textContent=pad(original[idx])+' · '+m.machine;$('title').textContent=m.name;$('tip').textContent=m.intro;$('screen').setAttribute('aria-label',m.name+'. '+m.intro);$('overlay').hidden=true;controls();if(hash&&location.hash!=='#'+m.slug)history.replaceState(null,'','#'+m.slug);fit();render()}
 function start(){initFX();mode='play';resetState();$('tip').textContent=games[idx].hint;$('overlay').hidden=true;controls();fx(210,630,.19,.04,'triangle');render()}
-function overlay(t,b,win,yes,fn,more){const root=$('overlay');root.innerHTML='<article><small>'+games[idx].name+'</small>'+(win?'<div class="medal">✦ ★ ✦</div>':'')+'<h2>'+t+'</h2><p>'+b+'</p><div class="row"></div></article>';let row=root.querySelector('.row');row.append(btn(yes,'main',fn));if(more)row.append(btn(more,'',()=>goNext(1)));root.hidden=false}
-function end(win,detail){if(mode!=='play')return;mode='done';held=false;finger=null;let m=games[idx],n=points+(win?Math.max(0,1200-Math.round(time*10))+life*100:0);let record=n>(best[scoreKey(m)]||0);best[scoreKey(m)]=Math.max(n,best[scoreKey(m)]||0);put('best',best);lights();fx(win?475:300,win?1240:90,.3,.06,'triangle');overlay(win?'Fatto a regola d’arte!':'Ci riproviamo?',detail+'<br><br><b>'+n+' punti · '+(record?'Nuovo record':'Record '+best[scoreKey(m)])+'</b>',win,win?'Prossimo gioco':'Riprova',win?()=>goNext(1):start,win?'':'Cambia gioco');controls();note('I record e i preferiti restano su questo dispositivo.',3)}
+function overlay(t,b,win,yes,fn,more){const root=$('overlay');root.innerHTML='<article><small>'+games[idx].name+'</small>'+(win&&games[idx].slug!=='taglio'?'<div class="medal">✦ ★ ✦</div>':'')+'<h2>'+t+'</h2><p>'+b+'</p><div class="row"></div></article>';let row=root.querySelector('.row');row.append(btn(yes,'main',fn));if(more)row.append(btn(more,'',()=>goNext(1)));root.hidden=false}
+function end(win,detail){if(mode!=='play')return;mode='done';held=false;finger=null;let m=games[idx],n=points+(win?Math.max(0,1200-Math.round(time*10))+life*100:0);let record=n>(best[scoreKey(m)]||0);best[scoreKey(m)]=Math.max(n,best[scoreKey(m)]||0);put('best',best);lights();fx(win?475:300,win?1240:90,.3,.06,'triangle');overlay(win?(games[idx].slug==='taglio'?'Taglio completato':'Fatto a regola d’arte!'):'Ci riproviamo?',detail+'<br><br><b>'+n+' punti · '+(record?'Nuovo record':'Record '+best[scoreKey(m)])+'</b>',win,win?'Prossimo gioco':'Riprova',win?()=>goNext(1):start,win?'':'Cambia gioco');controls();note('I record e i preferiti restano su questo dispositivo.',3)}
 function pause(){if(mode!=='play')return;mode='pause';held=false;finger=null;keyHeld={};G.cancel?.();overlay('In pausa',games[idx].intro+'<br>'+games[idx].hint,false,'Riprendi',()=>{mode='play';$('overlay').hidden=true;initFX()})}
 function advance(dt){if(mode!=='play')return;time+=dt;inv=Math.max(0,inv-dt);flash=Math.max(0,flash-dt);G.tick?.(dt);
  for(let o of parts){o.t-=dt;o.x+=o.vx*dt;o.y+=o.vy*dt;if(!o.label)o.vy+=125*dt}parts=parts.filter(o=>o.t>0)}
@@ -296,7 +296,7 @@ function openList(){
 }
 $('close').onclick=()=>$('menu').close();$('grid').onclick=openList;$('prev').onclick=()=>goNext(-1);$('next').onclick=()=>goNext(1);
 function pt(e){let z=screenEl.getBoundingClientRect(),a=(e.clientX-z.left)/z.width*W,b=(e.clientY-z.top)/z.height*H;return games[idx].slug==='magneti'?[a,b]:[clamp(a,0,W),clamp(b,0,H)]}
-$('frame').addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||mode!=='play')return;e.preventDefault();initFX();$('frame').setPointerCapture(e.pointerId);finger=e.pointerId;held=true;[lastX,lastY]=pt(e);G.down?.(lastX,lastY)});
+$('frame').addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||mode!=='play'||finger!==null)return;e.preventDefault();initFX();$('frame').setPointerCapture(e.pointerId);finger=e.pointerId;held=true;[lastX,lastY]=pt(e);G.down?.(lastX,lastY)});
 $('frame').addEventListener('pointermove',e=>{if(e.pointerId===finger&&held&&mode==='play')G.move?.(...pt(e))});
 function release(e){if(e.pointerId!==finger)return;held=false;finger=null;if(mode!=='play')return;e.type==='pointerup'?G.up?.(...pt(e)):G.cancel?.()}
 for(let k of ['pointerup','pointercancel','lostpointercapture'])$('frame').addEventListener(k,release);
@@ -406,7 +406,7 @@ game('taglio','Taglio vivo','Plotter','Disegna un contorno libero attorno agli a
  return {down(x,y){if(grade)return;reset();started=true;trace=[[clamp(x,22,338),clamp(y,62,377)]];err=0},move,up:finish,cancel(){if(!grade)reset()},
  tick(d){
  if(grade){peel-=d;if(peel<=0)end(true,'<span style="color:#a85717;font-size:26px;letter-spacing:3px">'+'★'.repeat(grade)+'☆'.repeat(3-grade)+'</span><br>'+(grade===3?'Un taglio, tre adesivi perfetti!':grade===1?'Un adesivo salvo. Riesci a prenderli tutti e tre?':'Due adesivi salvi. Manca l’ultimo per il tris!'));return}
- clockA+=d*(trace.length?.56:1);err-=d;
+ clockA+=d*(trace.length ? .56 : 1);err-=d;
  if(trace.length&&dist(saw()[0]-trace.at(-1)[0],saw()[1]-trace.at(-1)[1])<15)bite=true
  },
  draw(){
@@ -414,13 +414,15 @@ game('taglio','Taglio vivo','Plotter','Disegna un contorno libero attorno agli a
  box(13,50,334,341,9,'#87633f');box(13,47,334,340,9,grad(47,340,'#fff2c9','#e3c18d'),cream,2);
  for(let i=0;i<320;i++){let x=22+mod(i*74.6,317),y=58+mod(i*i*13.4,310);line([x,y,x+2,y-.5],'#82552322',1)}
  for(let i=0;i<32;i++){let x=24+i*10;line([x,48,x,i%5?52:57],'#90784f',1)}
- if(!started){c.save();c.setLineDash([7,6]);c.lineDashOffset=reduced?0:-clock*20;line(guide.flat(),'#227662',2.3);c.restore();text('↗',200,201,24,pine)}
+ if(!started&&mode==='demo'){c.save();c.setLineDash([7,6]);c.lineDashOffset=reduced?0:-clock*20;line(guide.flat(),'#227662',2.3);c.restore();text('↗',200,201,24,pine)}
  if(grade){poly(trace.flat(),'#1c3734');c.save();let p=1-peel/.82;if(!reduced){c.translate(180,210-12*p);c.rotate(-.05*p);c.scale(1+.025*p,1+.025*p);c.translate(-180,-210)}poly(trace.flat(),'#fff0c1',cream,2);for(let i=0;i<3;i++)if(lift[i])sticker(i,...decals[i]);c.restore()}
  for(let i=0;i<3;i++)if(!lift[i])sticker(i,...decals[i]);
  if(!grade){if(err>0&&!trace.length)outline(fail,red,'#d94c3e33');outline(trace,bite?red:mint,'#08756520')}
  let [x,y]=saw();at(x,y,clockA*3,()=>{poly(each(24,i=>[Math.cos(i*pi/12)*(i%2?13:19),Math.sin(i*pi/12)*(i%2?13:19)]).flat(),red,ink,1.4);bolt(0,0,6)});
  let used=trace.length?length+len(trace[0],trace.at(-1)):0;
- led('FILO '+Math.max(0,Math.round((1-used/limit)*100))+'%','★'.repeat(grade)+'☆'.repeat(3-grade),life);
+ let preview=grade||(trace.length>2?decals.filter(p=>inside(p,trace)&&!near(p,trace,22)).length:0);
+ led('FILO '+Math.max(0,Math.round((1-used/limit)*100))+'%','',life);
+ for(let i=0;i<3;i++)star(156+i*24,16,9,preview>i?gold:'#143637',preview>i?cream:'#8fae9f');
  box(20,35,320,6,3,'#263637');box(20,35,Math.max(0,320*(1-used/limit)),6,3,used>limit?red:gold);
  banner(grade?'TAGLIO RIUSCITO':bite?'ATTENZIONE ALLA LAMA':trace.length?'LASCIA PER CHIUDERE':'DISEGNA IL CONTORNO',406,mint)
  }}
@@ -482,7 +484,7 @@ game('filo','Filo rosso','Ricamatrice','Raccogli 8 rocchetti senza annodare il f
  led('FILO  '+needle+'/8','SOTTO ×'+tokens,life);if(!ready)banner('USA LE FRECCE O SCORRI',410);else if(under)banner('SOTTO IL TESSUTO',410,mint)
  }}
 },[['Passa sotto','under']]);
-game('gocce','Smalto a rimbalzo','Banco smalti','Mira e lascia per lanciare lo smalto. Unisci 3 gocce uguali e libera le 4 stelle sospese.','Tocca il bersaglio, trascina per aggiustare la mira e lascia. Usa anche le sponde.',()=>{
+game('gocce','Smalto a rimbalzo','Banco smalti','Mira e lascia per lanciare lo smalto. Unisci 3 gocce uguali e libera le 4 stelle sospese.','Tocca il bersaglio e trascina per regolare la mira. Rilascia per tirare.',()=>{
  let a=-pi/2,flight=null,used=0,aimStart=null,saved=0,pop=[],wobble=null,finishT=0,aimPath=null;
  const deck=[0,2,1,3,2,0,3,1,1,0,3,2,1,0],cx=180,cy=366;
  const cells=each(9,j=>each(j%2?7:8,i=>({x:40+i*40+(j%2?20:0),y:61+j*35,j,i,color:-1}))).flat();
@@ -518,7 +520,7 @@ game('gocce','Smalto a rimbalzo','Banco smalti','Mira e lascia per lanciare lo s
  tick(d){
  if(finishT>0&&(finishT-=d)<=0)return end(true,'Quattro stelle smaltate. Hai usato '+used+' tiri.');
  if(wobble&&(wobble.t+=d)>.65)wobble=null;
- pop=pop.filter(p=>(p.t+=d)<(p.fall?.48:.23));
+ pop=pop.filter(p=>(p.t+=d)<(p.fall ? .48 : .23));
  if(!flight)return;let o=flight;
  o.squash=Math.max(0,(o.squash||0)-d*8);
  if(o.land!=null){let q=clamp((o.land+=d)/.098,0,1),p=1-(1-q)**3;
@@ -530,7 +532,7 @@ game('gocce','Smalto a rimbalzo','Banco smalti','Mira e lascia per lanciare lo s
  for(let o of cells)if(o.color>=0){
  let q=0,r=1;if(wobble&&!reduced){let D=dist(o.x-wobble.x,o.y-wobble.y),t=wobble.t-D*.0011;if(t>0){q=Math.sin(t*31)*Math.exp(-t*8-D*.009);r+=q*.28}}
  at(o.x,o.y-q*8,0,()=>{c.scale(r,1/r);bubble(0,0,o.color)})}
- if(!reduced)for(let p of pop){let f=clamp(p.t/(p.fall?.48:.23),0,1),z=p.fall?1-.38*f:1+.16*Math.sin(pi*2*f)-f**2*.84;
+ if(!reduced)for(let p of pop){let f=clamp(p.t/(p.fall ? .48 : .23),0,1),z=p.fall?1-.38*f:1+.16*Math.sin(pi*2*f)-f**2*.84;
  c.save();c.globalAlpha=clamp(1.7-1.7*f,0,1);at(p.x,p.y+(p.fall?142*f*f-12*f:0),p.fall?f*.8:0,()=>{c.scale(z,z);bubble(0,0,p.v)});c.restore()}
  if(!flight&&!finishT&&used<deck.length){let p=path();c.save();c.setLineDash([2,8]);line(p.trail.flat(),cream,2);c.restore();if(p.cell)disc(p.cell.x,p.cell.y,17,'#ffffff15',dyes[deck[used]],2)}
  if(flight)at(flight.x,flight.y,0,()=>{let q=1-(reduced?0:flight.squash||0)*.24;c.scale(q,1/q);bubble(0,0,flight.color)});
@@ -542,7 +544,7 @@ game('gocce','Smalto a rimbalzo','Banco smalti','Mira e lascia per lanciare lo s
 game('magneti','Caccia ai magneti','Stampo magneti','Pilota con un dito. Recupera 8 magneti dorati tra i droni rossi. La navetta spara da sola.','Sfiora i magneti per attirarli. Schiva i colpi rossi o usa l’ipersalto per passare tra i droni.',()=>{
  const lanes=[74,262,165,305,69,219,100,285,150,55,245,114,311,154,65,283];
  let x=180,y=333,sx=x,sy=y,dx=0,dy=0,vx=0,vy=0,tilt=0,fly=false,scroll=0,count=0,number=0,delay=0,beat=0,shot=0,cool=0,phase=0,mag=[],enemies=[],fire=[],bombs=[],age=0,bonus=0;
- function cargo(x,y,k,extra=false){mag.push({x,y,b:x,k,extra,stuck:false})}
+ function cargo(x,y,k,extra=false){mag.push({x,y,b:x,k,extra,stuck:false,age:0})}
  function drone(x,y,k){enemies.push({x,y,b:x,k,age:0,hp:2,reload:1.55+(k%4)*.26})}
  cargo(94,187,0);cargo(281,48,1);drone(245,141,1);drone(102,48,2);delay=1.75;number=2;beat=1.3;
  function jump(){
@@ -575,7 +577,7 @@ game('magneti','Caccia ai magneti','Stampo magneti','Pilota con un dito. Recuper
  if(shot<=0){fire.push({x,y:y-21});shot=.29;fx(680,205,.08,.008)}
  for(let o of fire)o.y-=dt*442;
  for(let o of mag){
- if(!o.stuck){o.y+=dt*speed*(o.extra?.84:1);o.x=o.b+Math.sin(o.k+o.y*.018)*19;if(dist(x-o.x,y-o.y)<43)o.stuck=true}
+ if(!o.stuck){o.y+=dt*speed*(o.extra ? .84 : 1);o.age+=dt;o.x=o.b+Math.sin(o.k+o.y*.018)*19+(o.extra?(o.b<180?82:-82)*(1-Math.exp(-4.8*o.age)):0);if(dist(x-o.x,y-o.y)<40)o.stuck=true}
  if(o.stuck){let m=1-Math.exp(-18*dt);o.x+=(x-o.x)*m;o.y+=(y-o.y)*m;if(dist(x-o.x,y-o.y)<15){o.dead=true;add(135,o.x,o.y,gold,'+1');if(++count===8)return end(true,'Otto magneti a bordo. La collezione è completa!')}}
  }
  mag=mag.filter(o=>!o.dead&&o.y<449);
@@ -583,7 +585,7 @@ game('magneti','Caccia ai magneti','Stampo magneti','Pilota con un dito. Recuper
  o.age+=dt;o.y+=dt*(speed*.81+19);o.x=clamp(o.b+Math.sin(o.age*2+o.k)*38,22,338);
  if((o.reload-=dt)<0&&o.y<y-32){let a=Math.atan2(y-o.y,x-o.x);bombs.push({x:o.x,y:o.y+11,v:Math.cos(a)*149,w:Math.sin(a)*149});o.reload=2.2}
  let p=fire.find(p=>!p.dead&&dist(p.x-o.x,p.y-o.y)<19);
- if(p){p.dead=true;burst(o.x,o.y,red,6);if(--o.hp<=0){o.dead=true;add(30,o.x,o.y,mint);if(bonus++%2===0&&number<lanes.length)cargo(o.x,o.y,o.k,true);continue}}
+ if(p){p.dead=true;burst(o.x,o.y,red,6);if(--o.hp<=0){o.dead=true;add(30,o.x,o.y,mint);if(++bonus%3===0&&number<lanes.length)cargo(o.x,o.y,o.k,true);continue}}
  if(dist(o.x-x,o.y-y)<25){o.dead=true;harm(x,y,'Urto! Passa di lato o usa l’ipersalto.');if(mode!=='play')return}
  }
  for(let o of bombs){o.x+=dt*o.v;o.y+=dt*o.w;if(dist(o.x-x,o.y-y)<15){o.dead=true;harm(x,y,'Colpo in arrivo! Cambia corsia.');if(mode!=='play')return}}
@@ -597,9 +599,9 @@ game('magneti','Caccia ai magneti','Stampo magneti','Pilota con un dito. Recuper
  for(let o of mag)coin(o);for(let o of enemies)enemy(o);
  for(let o of fire)line([o.x,o.y,o.x,o.y+10],mint,3);
  for(let o of bombs){disc(o.x,o.y,6,red);disc(o.x,o.y,2.4,cream)}
- if(!fly){coin({x:280,y:272,k:4});line([180,308,180,254],mint,1);for(let i=0;i<3;i++)line([173,293-i*13,180,286-i*13,187,293-i*13],mint,1.7)}
+ if(!fly){line([180,308,180,254],mint,1);for(let i=0;i<3;i++)line([173,293-i*13,180,286-i*13,187,293-i*13],mint,1.7)}
  if(phase>0)disc(x,y,58-phase*130,null,mint,2);
- if(!blink())at(x,y,tilt,()=>{disc(0,0,42,'#66caba09','#85fcdc45',1.2);
+ if(!blink())at(x,y,tilt,()=>{disc(0,0,40,'#66caba09','#85fcdc45',1.2);
  poly([-6,11,0,23+Math.sin(t*.2)*4,6,11],gold,cream,1);
  glow(blue,5,()=>{poly([-20,15,-9,-5,-5,-3,0,-23,5,-3,9,-5,20,15,6,10,0,14,-6,10],'#123650',mint,2);line([0,-15,0,8],cream,2);disc(0,1,5,blue,cream,1.4)})});
  led('MAGNETI '+count+'/8',pad(points)+' PT',life,mint);
