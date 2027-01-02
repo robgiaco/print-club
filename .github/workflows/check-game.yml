@@ -13,6 +13,8 @@ jobs:
         with:
           persist-credentials: false
       - run: for f in *.js; do node --check "$f"; done
+      - name: Test independent leaderboards in memory
+        run: node .checks/ranking51.mjs
       - name: Check public standings availability
         run: curl -fsS --max-time 10 'https://print-club-classifica.golden-bc1.workers.dev/api' | node -e "let payload=JSON.parse(require('node:fs').readFileSync(0,'utf8')); if(!Array.isArray(payload.rows))process.exit(1); console.log('Leaderboard available')"
       - name: Verify the public release against the tested build
