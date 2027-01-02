@@ -23,24 +23,21 @@ jobs:
           node <<'NODE'
           const fs=require('node:fs'),path='https://robgiaco.github.io/print-club/',v=JSON.parse(fs.readFileSync('version.json')).version;
           (async()=>{
-           const live=await (await fetch(path+'version.json?t='+Date.now())).json();
-           if(live.version!=='20270102.63')throw Error('Release changed during preview');
-           for(const name of ["sw.js","version.json","index.html","privacy.html","firstday.js","officina.js","officina.css","plates50.js","vault.js","debut.js","valley.js","boot.js","imprint.js","imprint.css"]){
-            if(['index.html','version.json','boot.js','finish.js','sw.js','officina.js'].includes(name))continue;
+           for(const name of ["sw.js","version.json","index.html","privacy.html","firstday.js","officina.js","officina.css","plates50.js","vault.js","debut.js","valley.js","boot.js","finish.js","imprint.js","imprint.css"]){
             let url=path+(name==='index.html'?'?v='+v+'&lang=it':name+'?v='+v);
             let r=await fetch(url,{signal:AbortSignal.timeout(15000)});
             if(!r.ok||((await r.text()).trim()!==fs.readFileSync(name,'utf8').trim()))throw Error(name+' does not match');
             console.log('TEST Live '+name+' verified')
            }
            let url=path+'?v='+v+'&debutto=1&lang=it',r=await fetch(url,{signal:AbortSignal.timeout(15000)});
-           if(!r.ok||!(await r.text()).includes('officina.js?v='+live.version))throw Error('preview');
+           if(!r.ok||!(await r.text()).includes('officina.js?v='+v))throw Error('preview');
            console.log('TEST Live preview verified')
           })().catch(e=>{console.error(e);process.exitCode=1});
           NODE
       - name: Verify published arcade preview
         run: |
           curl -fsSL --retry 2 "https://robgiaco.github.io/print-club/sala.html" -o /tmp/live-sala.html
-          grep -q 'Print Club · Sala prove' /tmp/live-sala.html && echo 'CHECK Previous version online' || exit 1
+          cmp sala.html /tmp/live-sala.html && echo 'CHECK Live sala.html matches' || exit 1
       - name: Run game checks when present
         run: |
           if [ -f .checks/ui.cjs ]; then
