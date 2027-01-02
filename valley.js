@@ -864,7 +864,7 @@ function choose(k){
  C.picks[L.b]=k;C.terms??=[];C.terms[L.b]=1;save();openLevel(L.index)
 }
 function regularAllowance(){if(L.m!=null)return Math.max(0,Officina.corrections(L)-2*Number(staff(0))-1);
- return [0,2,2,0,1,0][L.t]+Number(!L.daily&&favor(L.b-1)==="undo")+Number(has(12))+freeMoves(L.t)+Number(!L.daily&&(L.b===1||L.b===5)&&helped(L.b-1))
+ return [0,2,2,0,1,0][L.t]+Number(!L.daily&&L.t===2&&!!state.shop50?.claimed.includes(3))+Number(!L.daily&&favor(L.b-1)==="undo")+Number(has(12))+freeMoves(L.t)+Number(!L.daily&&(L.b===1||L.b===5)&&helped(L.b-1))
 }
 // The score charges one star per two excess corrections. Mia covers only the first such star.
 function allowance(){return regularAllowance()+(staff(0)?2:0)}
@@ -872,7 +872,7 @@ function miaSaved(){return staff(0)&&effort()>regularAllowance()&&score()>1}
 function effort(undo=false){return R.undo+Number(undo)+(L.t===1||L.t===5?Math.max(0,R.hist.length-Number(undo)-R.par):0)}
 function freeClues(){if(L.m!=null)return Officina.clues(L);
  if(isPreview)return 1;
- return Stories.clue()+Number(!L.daily&&favor(L.b-1)==="clue")+Number(staff(0))+Number(has(10)&&L.t===0)+Number(precise([5,8,2,4,4,5][L.t]))+Number(L.b===2&&helped(1))
+ return Stories.clue()+Number(!L.daily&&L.t===0&&!!state.shop50?.claimed.includes(1))+Number(!L.daily&&favor(L.b-1)==="clue")+Number(staff(0))+Number(has(10)&&L.t===0)+Number(precise([5,8,2,4,4,5][L.t]))+Number(L.b===2&&helped(1))
 }
 function hintPenalty(){return Math.max(0,R.help-freeClues())}
 function score(undo=false){

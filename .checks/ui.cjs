@@ -54,7 +54,11 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  await page.locator('#made50').waitFor();await log('fifth');await tap('.pcTicket .pcMain');await tap('.explain50 .primary');let order=await page.evaluate(()=>plates50[0][5][0]);for(let id of order.slice(0,2))await tap('[data-act="ink:'+id+'"]');await pic('cover');await tap('.peek51');await tap('[data-act="exit"]');
  assert.deepEqual(await page.evaluate(()=>[Route.total(),Officina.levels(),state.shop50.gift.length]),[1,5,0]);
  await page.evaluate(()=>{state.valley.scores=[3,3,3,3];state.valley.run=null;Route.next()});for(let id of 'omif')await tap('[data-act="ink:'+id+'"]');await page.locator('.pcTicket').waitFor();await pic('delivery');await tap('.back51 button');await tap('#joy');await log('gift');await tap('.art50 button');await tap('#pop>button:last-child');await tap('#studioStyle');await log('room');await pic('room');
- await page.evaluate(()=>{Room.close();pop.close();home();Officina.open(0);Officina.play(0,0)});
+ await page.evaluate(()=>{Room.close();pop.close();home();Officina.open(0);Officina.play(0,0);
+ const d=state.shop50,orig=d.claimed;
+ const perks=()=>[Officina.clues({m:0,n:0,t:0}),Officina.corrections({m:2,n:0,t:2})].join();
+ const before=perks();d.claimed=[0,1,2,3,4,5];if(before!==perks())throw Error('story gifts change machine difficulty');d.claimed=orig;
+ });
  await page.setViewportSize({width:320,height:568});await checkView('short');await pic('short');
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{Route.leaveStation(); pop.close();home()});
  await page.evaluate(()=>{

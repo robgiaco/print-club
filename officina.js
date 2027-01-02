@@ -156,10 +156,10 @@ function play(m,n){
 }
 function corrections(l){
  const base=l.n<10?2:l.n<55?1:0;
- return base+Number(state.models[l.m]===1)+Number(has(12))+Number(staff(0))+Number(data.claimed.includes(3)&&l.t===2)+Number(has(16)&&l.t===5)
+ return base+Number(state.models[l.m]===1)+Number(has(12))+Number(staff(0))+Number(has(16)&&l.t===5)
 }
 const slots=l=>6-Number(l.n>=45)+Number(state.models[6]===1);
-const clues=l=>Number(state.models[l.m]===1)+Number(staff(0))+Number(data.claimed.includes(1)&&l.t===0)+Number(has(10)&&!l.t);
+const clues=l=>Number(state.models[l.m]===1)+Number(staff(0))+Number(has(10)&&!l.t);
 function limit(l,r){return ((l.t===1||l.t===5)?r.par:0)+corrections(l)}
 function meter(l,r){let active=l.t===1||l.t===5;
  return active?T('Mosse rimaste ','Moves left ')+Math.max(0,limit(l,r)-r.hist.length-r.undo):l.t===3?T('Posti liberi ','Free slots ')+(slots(l)-r.s.bar.length):T('Correzioni ','Corrections ')+Math.max(0,limit(l,r)-r.undo)
@@ -167,11 +167,11 @@ function meter(l,r){let active=l.t===1||l.t===5;
 function fail(l){if(books[l.m].run?.index===l.n){delete books[l.m].run;save()}$v.insertAdjacentHTML('beforeend','<div class="pcWin"><div class="pcTicket">'+title(gear[l.m][0],T('Riproviamo','Try again'))+'<p>'+T('Hai esaurito il margine di errore. Riparti senza perdere lire.','No moves left. Retry without spending lire.')+'</p>'+btn(tr('Riprova'),'Officina.play('+l.m+','+l.n+')','pcMain')+btn(tr('Laboratorio'),'Route.leaveStation()','pcPlain')+'</div></div>')}
 const gifts50=[
  ['La prima luce','First light','srmifga',T('₤ 40.000 di materiali per il laboratorio.','₤ 40.000 in materials for the workshop.')],
- ['Lago di rame','Copper lake','ordlwca',T('Un indizio extra sulla pressa.','One more hint on the press.')],
+ ['Lago di rame','Copper lake','ordlwca',T('Un indizio in più per le stampe della storia.','One extra hint for prints in Story.')],
  ['Una notte in tenda','A night in camp','numifvY',T('₤ 5.000 extra per ogni consegna.','₤ 5.000 extra per delivery.')],
- ['La baita delle guide','The guides’ cabin','bmifBY',T('Una correzione extra al plotter.','One more correction on the plotter.')],
+ ['La baita delle guide','The guides’ cabin','bmifBY',T('Una correzione in più per gli adesivi della storia.','One more correction on sticker orders in Story.')],
  ['Il laboratorio sul lago','Lakeside workshop','srdlwVy',T('₤ 60.000 da reinvestire in bottega.','₤ 60.000 to invest in your workshop.')],
- ['Ultima funivia','Last cable car','omifgYa',T('₤ 5.000 per ogni nuovo livello perfetto.','₤ 5.000 per each new perfect level.')]
+ ['Ultima funivia','Last cable car','omifgYa',T('₤ 5.000 per ogni nuovo livello perfetto nella storia.','₤ 5.000 for each new perfect level in Story.')]
 ];
 function claim(i){
  if(!data.gift.includes(i)||data.claimed.includes(i))return;
@@ -193,7 +193,7 @@ function finish(l,points){
  const {m,n}=l,a=books[m],fresh=a.stars.length===n,last=n===99,old=a.stars[n]||0;
  if(n>a.stars.length||!has(m)||$v.querySelector('#made50'))return;
  a.stars[n]=Math.max(old,points);
- const gain=fresh?12+points*3+Math.floor(n/10)*2+(m?state.models[m]===2?15:5:0)+(data.claimed.includes(5)&&points===3?5:0):0;
+ const gain=fresh?12+points*3+Math.floor(n/10)*2+(m?state.models[m]===2?15:5:0):0;
  if(fresh){state.cash+=gain;delete a.run}
  const layers=l.layers+(!m&&has(17)&&points===3?'G':'');
  if(points>old)archive({title:l.title,productType:m,layers,tray:layers,fabric:m?null:'#fff6df',valley:true},points);
