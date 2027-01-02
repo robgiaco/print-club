@@ -120,7 +120,9 @@ dialog.tour50 .note51 button.primary{font:800 15px/1.1 system-ui;padding:9px 16p
 #pop .rank51 .switch51 button{flex:0 0 32%}
 #pop .rank51 .switch51 select{flex:1;cursor:pointer;text-align-last:center}
 #pop .rank51 .switch51 .selected{background:#1b503f;color:#fff4d8}
-#pop .rank51 .me50{font-weight:700;color:#41634f}
+#pop .rank51 .me50{font-weight:700;color:#fff4d8;background:#20473a}
+#pop .explain50 .sample51{display:grid;grid-template-columns:repeat(2,minmax(0,1fr) auto) minmax(0,1fr);gap:4px;align-items:center;margin:15px auto;color:#94601f;font-size:19px;font-weight:800;max-width:330px}
+#pop .sample51 canvas{width:100%;height:auto;background:#fff9e6;box-shadow:0 2px 3px #31270030;border:1px solid #d5c7a6;border-radius:8px;display:block}
 #pop .rank51 .plain{margin:16px auto 0;display:block;font-size:14px}
 #pop .rank51 h3{margin:20px auto 10px;font-size:16px}
 #pop .rank51 .myRank50{padding:12px;border-radius:13px;border:1px solid #dbab60;background:#ffedbc}

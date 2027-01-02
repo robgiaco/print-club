@@ -72,7 +72,7 @@ function open(m,section){
 }
 // The tour follows the position of each real control as the viewport changes.
 const tourSteps=[
- ['.sel50',T('La vecchia pressa','The old press'),T('Ti va di fare un altro giro? Sulla pressa puoi allenarti per conto tuo, anche tra un ordine e l’altro.','One more go? At the press you can practise on your own between orders.'),T('E qui accanto?','What goes next to it?')],
+ ['.sel50',T('La vecchia pressa','The old press'),T('Ha qualche graffio, ma stampa che è una meraviglia. Tra un ordine e l’altro puoi metterti alla prova qui.','A few scratches, but it prints beautifully. Try a challenge here between orders.'),T('E qui accanto?','What goes next to it?')],
  ['.bay50',T('Un angolo tutto tuo','Room to grow'),T('Ci starebbe una ricamatrice. O un plotter. Quando avrai messo da parte abbastanza lire, scegli tu.','An embroidery machine would fit. Or a cutter. Once you’ve saved up, it’s your call.'),T('Sento bussare…','Someone’s knocking…')],
  ['go',T('È Ada, del rifugio','It’s Ada from the hut'),T('«Scusa, ho visto la luce accesa. Sei tu che disegni le montagne?»','“Sorry, I saw your light on. Are you the one who draws mountains?”'),T('Sì, entra!','Yes, come in!')]
 ];
@@ -101,7 +101,7 @@ function focusTour(){
 function tour(i=0,init=false){
  if(!tourEl){
   pop.close();home();first=init;if(first){data.touring=true;save()}
-  steps=(first?tourSteps:[...tourSteps.slice(0,2),...extraSteps]).filter(([k])=>tourTarget(k)?.offsetWidth);
+  steps=(first?tourSteps:[['.sel50',T('Una sfida tutta tua','Your own challenge'),T('Ogni macchina ha un suo percorso. Puoi provarci quando vuoi, gli ordini ti aspettano.','Each machine has its own challenges. Your orders can wait.')],['.bay50',T('Qui c’è posto','Room to grow'),T('Cosa manca al tuo laboratorio? Qui trovi le macchine in vendita.','What’s missing from your workshop? Browse the machines for sale here.')],...extraSteps]).filter(([k])=>tourTarget(k)?.offsetWidth);
   tourEl=document.createElement('dialog');tourEl.className='tour50';document.body.appendChild(tourEl);tourEl.oncancel=e=>{e.preventDefault();endTour()};tourEl.showModal()
  }
  step=i;const [k,a,b,go]=steps[i],end=i===steps.length-1,action=end?'Officina.endTour(true)':'Officina.tour('+(i+1)+')';
@@ -114,13 +114,13 @@ function endTour(go=false){
  if(first&&go){sound.hit('ring');resume()}
 }
 const tips=[
- [T('Dal fondo ai dettagli','Back to front'),'☀ → ▲ → ♠',T('Guarda il campione. Tocca i telai o trascinali verso il basso. Ciò che stampi per ultimo copre il resto. Scegli solo i colori che servono.','Study the sample. Tap or drag screens down. The last colour covers earlier layers. Some screens are decoys.')],
- [T('Separa i colori','Sort the dyes'),'① → ②',T('Tocca il barattolo di partenza e poi quello di arrivo. Versa solo sullo stesso colore o nel vuoto. Ogni barattolo deve finire pieno di un colore o vuoto.','Tap source then destination. Pour only onto a matching colour or into an empty jar. Fill each jar with one colour or leave it empty.')],
- [T('Nessuno scarto','No waste'),'▟ → ▦',T('Trascina tutti gli adesivi sul foglio. Evita le X. Sposta un pezzo già posato trascinandolo direttamente sul foglio.','Drag every sticker onto the sheet. Avoid X marks. Drag a placed sticker to reposition it.')],
- [T('Trova le terne','Make triples'),'● ● ● → ✓',T('Tocca gli oggetti in cima alle pile. Tre uguali liberano spazio. Se il vassoio si riempie devi riprovare.','Tap the tops of the piles. Three matching pieces free space. If the tray fills up, retry.')],
- [T('Dal filo alla stella','Thread to star'),'● ─ ┐ ★',T('Parti dal punto rosso. Tocca o trascina da un foro al successivo, senza diagonali. Usa ogni punto una volta sola. Lascia la stella per ultima.','Start at the red dot. Tap or drag from one hole to the next without diagonals. Use every point once and finish on the star.')],
+ [T('Dal fondo ai dettagli','Back to front'),'',T('Per far spuntare il sole dietro le cime, stampalo per primo. Ora guarda il tuo campione e tocca i telai nell’ordine giusto.','For a sun behind the peaks, print the sun first. Now look at your sample and tap the screens in order.')],
+ [T('Separa i colori','Sort the dyes'),'① → ②',T('Un colore per barattolo, fino all’orlo. Tocca due barattoli per versare, ma solo sullo stesso colore o nel vuoto.','Tap source then destination. Pour only onto a matching colour or into an empty jar. Fill each jar with one colour or leave it empty.')],
+ [T('Nessuno scarto','No waste'),'▟ → ▦',T('Ci staranno tutti? Trascina gli adesivi sul foglio evitando le X. Puoi spostarli anche dopo averli appoggiati.','Drag every sticker onto the sheet. Avoid X marks. Drag a placed sticker to reposition it.')],
+ [T('Trova le terne','Make triples'),'● ● ● → ✓',T('Prendi un magnete dalla cima di una pila. Tre uguali liberano spazio. Occhio a non riempire il vassoio!','Tap the tops of the piles. Three matching pieces free space. If the tray fills up, retry.')],
+ [T('Dal filo alla stella','Thread to star'),'● ─ ┐ ★',T('Un solo filo dal punto rosso alla stella. Passa per tutti i fori una volta sola, senza diagonali.','Start at the red dot. Tap or drag from one hole to the next without diagonals. Use every point once and finish on the star.')],
  [T('Una sola tinta','One colour'),'★ ◆ → ★ ★',T('Parti dalla stella. Scegli un colore che tocca la tua zona su un lato. Quel colore si unisce alla stella. Conquista tutta la spilla entro il limite.','Choose a colour touching a side of the star zone to merge it. Fill the entire pin within the move limit.')],
- [T('Ruota il pezzo','Rotate a piece'),'▟ ↻ ▙',T('Tocca per selezionare un pezzo libero. Toccalo di nuovo per girarlo di 90°. Per ruotarne uno già posato, toccalo per staccarlo.','Tap a loose piece to select it. Tap it again to rotate 90°. Tap a placed piece to lift it before rotating.')],
+ [T('Ruota il pezzo','Rotate a piece'),'▟ ↻ ▙',T('Non ci sta? Tocca il pezzo e poi toccalo ancora per girarlo. Se è già sul foglio, staccalo con un tocco.','Tap a loose piece to select it. Tap it again to rotate 90°. Tap a placed piece to lift it before rotating.')],
  [T('Un colore di troppo','One wrong colour'),'① ② ③',T('Una delle prime tre impronte è sbagliata. Tocca il telaio estraneo nella fila numerata, poi completa la stampa.','One of the first three layers is wrong. Tap it in the numbered row and complete the print.')],
  [T('La pressione giusta','Just enough pressure'),'→ ▣ ←',T('Premi quando la lancetta entra nella fascia dorata. Il centro vale tre stelle. Centra tutte le pieghe.','Press when the needle reaches the gold band. The centre earns three stars. Complete every bend.')],
  [T('Il marchio a caldo','Hot stamping'),'↓ ▰ ↑',T('Tieni premuto per scaldare il punzone. Lascia appena la barra arriva nella fascia dorata. Se la superi bruci la pelle.','Hold to heat the stamp. Release in the gold band. Overshoot and the leather burns.')],
@@ -136,7 +136,9 @@ function teach(l,rotate=false,cb=null,force=false){
 function lesson(){
  if(!queue.length){pop.close();let go=after;after=null;go?.();return}
  let id=queue.shift(),[t,s,p]=tips[id];
- show('<div class="explain50">'+title(T('Al banco','At the bench'),t)+'<div class="demo50">'+s+'</div><p>'+p+'</p>'+btn(queue.length?tr('Avanti'):T('Provo io','I’m ready'),'Officina.learn('+id+')')+'</div>')
+ const example=id===0?'<div class="sample51">'+['s','sm','smf'].map(z=>'<canvas width="300" height="300" data-stage="'+z+'"></canvas>').join('<span>→</span>')+'</div>':'<div class="demo50">'+s+'</div>';
+ show('<div class="explain50"><h2>'+t+'</h2>'+example+'<p>'+p+'</p>'+btn(queue.length?tr('Avanti'):T('Provo io','I’m ready'),'Officina.learn('+id+')')+'</div>');
+ if(id===0)for(let cv of pop.querySelectorAll('.sample51 canvas'))cv.getContext('2d').drawImage(compose(cv.dataset.stage),0,0,300,300)
 }
 function learn(id){if(!data.seen.includes(id))data.seen.push(id);save();lesson()}
 function play(m,n){
@@ -313,7 +315,7 @@ async function rank(page=0,op=0,board=0){
  if(op===3&&key()){
   wrap(label(T('Ritirarti dalle classifiche?','Leave the rankings?'),'Print Club')+'<p>'+T('Rimuovi tutti i tuoi record online. Il laboratorio e le stelle restano qui.','Remove all online records. Your workshop and stars stay here.')+'</p>'+boardBtn(T('Rimuovi i record','Remove entries'),'rank(0,2,'+board+')','primary')+boardBtn(tr('Indietro'),'rank(0,0,'+board+')'));return
  }
- const selector='<div class="switch51">'+btn(T('Storia','Story'),'Officina.rank()','storyTab51'+(board?'':' selected'))+'<select class="'+(board?'selected':'')+'" aria-label="'+T('Classifica della macchina','Machine rankings')+'" onchange="Officina.rank(0,0,+this.value)"><option disabled '+(!board?'selected':'')+'>'+T('Macchine','Machines')+' ▾</option>'+gear.slice(0,10).map(([name],i)=>'<option value="'+(i+1)+'" '+(board===i+1?'selected':'')+'>'+name+'</option>').join('')+'</select></div>';
+ const selector='<div class="switch51">'+btn(T('Storia','Story'),'Officina.rank()','storyTab51'+(board?'':' selected'))+'<select class="'+(board?'selected':'')+'" aria-label="'+T('Classifica della macchina','Machine rankings')+'" onchange="Officina.rank(0,0,+this.value)"><option disabled '+(!board?'selected':'')+'>'+T('Macchine','Machines')+'</option>'+gear.slice(0,10).map(([name],i)=>'<option value="'+(i+1)+'" '+(board===i+1?'selected':'')+'>'+name+'</option>').join('')+'</select></div>';
  const h='<div class="rankHead51"><h2>'+T('Classifiche','Rankings')+'</h2>'+close()+'</div>'+selector+'<div class="me50">'+T('Tu','You')+' · '+completed+' / '+max+' · '+score+' ★</div>';
  const pending=()=>id===seq&&pop.open&&$('online50');
  wrap(h+'<p id="online50">'+(op===2?T('Ritiro in corso…','Withdrawing…'):T('Cerco i risultati…','Fetching scores…'))+'</p>');

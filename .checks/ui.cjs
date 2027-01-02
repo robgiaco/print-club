@@ -28,7 +28,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  await tap('#day45 button.primary');await tap('#day45 .dayInks45 button:enabled');await tap('#day45 .dayInks45 button:enabled');await tap('#day45 button.primary');
  await checkView('tour');await pic('tour');
  await tap('dialog.tour50 button.primary');await tap('dialog.tour50 button.primary');await pic('ada');await tap('dialog.tour50 button.primary');
- await log('order');await pic('order');await tap('[data-act="pick:0"]');await tap('.explain50 .primary');await checkView('press');await pic('press');
+ await log('order');await pic('order');await tap('[data-act="pick:0"]');await page.locator('.sample51').waitFor();await pic('sample');await tap('.explain50 .primary');await checkView('press');await pic('press');
  for(let id of 'srmif')await tap('[data-act="ink:'+id+'"]');
  await page.locator('.pcTicket').waitFor();await checkView('payment');await pic('payment');
  await tap('.back51 button');assert.deepEqual(await page.evaluate(()=>[Route.total(),Officina.levels(),state.emblem]),[1,0,5]);

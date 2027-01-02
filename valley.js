@@ -330,7 +330,7 @@ function showBrief(){
   if(b===17&&q)cost=tr('8 telai e la stella del sentiero.');
   return btn(canvasTag('offer'+q,420)+'<b>'+answer+'</b><strong>+'+orderFee(b,q)+' G</strong><span>'+(q?cost:impact)+'</span>','pick:'+q)
  }).join('');
- mount(topBar()+'<div class="pcBrief"><div class="pcStory pcDecision"><small>'+areas[chapter(b)]+tr(' · Livelli ')+(i+1)+'–'+(i+5)+'</small><h1>'+title+'</h1>'+person(face(b),memory+line)+(thanks?'<div class="pcEcho">'+thanks+'</div>':'')+'<div class="pcOffers">'+offers+'</div><p>'+(b%2?tr('Grande commessa al livello ')+(i+5)+' · '+commissions[Math.floor(b/2)][0]:tr('Il premio si somma alla paga dei cinque livelli.'))+'</p></div></div>','pcTalk pcLand'+chapter(b));
+ mount(topBar()+'<div class="pcBrief"><div class="pcStory pcDecision"><small>'+areas[chapter(b)]+tr(' · Livelli ')+(i+1)+'–'+(i+5)+'</small><h1>'+title+'</h1>'+person(face(b),memory+line)+(thanks?'<div class="pcEcho">'+thanks+'</div>':'')+'<div class="pcOffers">'+offers+'</div><p>'+(b%2?tr('Grande commessa al livello ')+(i+5)+' · '+commissions[Math.floor(b/2)][0]:bi('Il cliente salda il conto alla consegna.','Your client will pay the balance on delivery.'))+'</p></div></div>','pcTalk pcLand'+chapter(b));
  for(let k=0;k<2;k++)plot('offer'+k,artworkFor(b,k),true)
 }
 
