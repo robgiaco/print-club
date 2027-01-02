@@ -34,6 +34,10 @@ jobs:
            console.log('TEST Live preview verified')
           })().catch(e=>{console.error(e);process.exitCode=1});
           NODE
+      - name: Verify published arcade preview
+        run: |
+          curl -fsSL --retry 2 "https://robgiaco.github.io/print-club/sala.html" -o /tmp/live-sala.html
+          cmp sala.html /tmp/live-sala.html && echo 'CHECK Live sala.html matches' || exit 1
       - name: Run game checks when present
         run: |
           if [ -f .checks/ui.cjs ]; then
