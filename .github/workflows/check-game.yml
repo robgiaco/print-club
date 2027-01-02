@@ -38,5 +38,6 @@ jobs:
         run: |
           if [ -f .checks/ui.cjs ]; then
             npm install --prefix .checks playwright@1.58.2
+            node .checks/sala.cjs
             node .checks/ui.cjs
           fi
