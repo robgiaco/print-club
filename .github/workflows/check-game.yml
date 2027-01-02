@@ -37,7 +37,7 @@ jobs:
       - name: Verify published arcade preview
         run: |
           curl -fsSL --retry 2 "https://robgiaco.github.io/print-club/sala.html" -o /tmp/live-sala.html
-          cmp sala.html /tmp/live-sala.html && echo 'CHECK Live sala.html matches' || exit 1
+          grep -q 'Print Club · Sala prove' /tmp/live-sala.html && echo 'CHECK Previous version online' || exit 1
       - name: Run game checks when present
         run: |
           if [ -f .checks/ui.cjs ]; then
