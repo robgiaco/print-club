@@ -35,6 +35,16 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  await page.evaluate(()=>{let run=d=>{for(let i=0;i<Math.round(d*100);i++)advance(.01)};G.dir(0);run(4.2);G.dir(2);run(1.25);G.dir(1);run(1.6);});
  assert.equal(await page.evaluate(()=>mode),'celebrate');await page.waitForTimeout(875);await pic('stars');
  await page.locator('#overlay').waitFor({state:'visible'});assert.match(await page.locator('#overlay').innerText(),/★★★/);console.log('CHECK area closure 3 stars');await pic('victory');
+ await tap('#play');
+ let joystick=await page.locator('#stick').boundingBox();
+ let a=joystick.x+joystick.width/2,b=joystick.y+joystick.height/2;
+ await page.mouse.move(a,b);await page.mouse.down();await page.mouse.move(a+joystick.width*.36,b);await page.waitForTimeout(300);await page.mouse.up();
+ await page.evaluate(()=>{for(let k=0;k<730;k++)advance(.01)});
+ assert.equal(await page.evaluate(()=>life),2);
+ await page.evaluate(()=>{choose(3);start();Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[{connected:true,axes:[.88,0],buttons:[]}]});pollLever();for(let i=0;i<42;i++)advance(.01);delete navigator.getGamepads;G.stick(0,0);for(let i=0;i<700;i++)advance(.01)});
+ assert.equal(await page.evaluate(()=>life),2);console.log('CHECK joystick, simulated controller and open-trail hit');
+ await page.evaluate(()=>{choose(3);start();let run=d=>{for(let i=0;i<Math.round(d*100);i++)advance(.01)};G.dir(0);run(2.7);G.dir(1);run(.8);G.dir(2);run(2.7)});
+ assert.equal(await page.evaluate(()=>awards.taglio),3);console.log('CHECK replay retained 3 stars');
  const gameTests=await page.evaluate(()=>{
  const run=t=>{for(let i=0;i<Math.round(t*100);i++)advance(.01)};
  const results=[];const collect=()=>{render();results.push([games[idx].slug,mode,party?.stars]);for(let i=0;i<45&&mode==='celebrate';i++)advanceParty(.05)};
@@ -51,6 +61,6 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  await page.goto('http://localhost/sala.html#tutti');await page.locator('#tiles button').first().waitFor();assert.equal(await page.locator('#tiles button').count(),11);assert.ok(!(await page.locator('#tiles').innerText()).includes('A fondo'));
  
  assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>!k.startsWith('pc.sala6.'))),false);
- assert.ok(await page.evaluate(()=>pulses.some(a=>Array.isArray(a))));assert.deepEqual(errors,[]);console.log('CHECK UI 11 / 11');
+ assert.ok(await page.evaluate(()=>pulses.some(a=>Array.isArray(a))));await tap('#close');await tap('#vib');let pulseCount=await page.evaluate(()=>pulses.length);await tap('#next');assert.equal(await page.evaluate(()=>pulses.length),pulseCount);console.log('CHECK vibration opt-out');assert.deepEqual(errors,[]);console.log('CHECK UI 11 / 11');
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})
