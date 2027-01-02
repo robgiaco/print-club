@@ -129,3 +129,5 @@ dialog.tour50 .note51 button.primary{font:800 15px/1.1 system-ui;padding:9px 16p
 #pop .rank51 .player50 small{overflow-wrap:normal}
 #pop .path50 button:not(.levels50 button):not(.pages50 button):not(.primary){min-height:39px;font-size:14px;padding:8px 12px}
 @media(max-height:500px){dialog.tour50 .note51{padding:8px 14px}dialog.tour50 .note51 p{font-size:14px;margin:4px 0 8px}.note51 header>svg{width:30px;height:30px}}
+
+.pcWin .back51{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));z-index:5}.pcWin .back51 .pcRound{width:42px;height:42px;background:#1f463af0;border:1px solid #fff3cc66;border-radius:12px;color:#ffefbd;display:grid;place-items:center;box-shadow:0 2px 6px #0002}.pcWin .back51 svg{height:22px;width:22px}@media(max-height:660px){.pcWin .back51 .pcRound{height:36px;width:36px}}

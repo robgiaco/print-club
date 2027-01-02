@@ -31,13 +31,13 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  await log('order');await pic('order');await tap('[data-act="pick:0"]');await tap('.explain50 .primary');await checkView('press');await pic('press');
  for(let id of 'srmif')await tap('[data-act="ink:'+id+'"]');
  await page.locator('.pcTicket').waitFor();await checkView('payment');await pic('payment');
- await tap('[data-act="exit"]');assert.deepEqual(await page.evaluate(()=>[Route.total(),Officina.levels(),state.emblem]),[1,0,5]);
+ await tap('.back51 button');assert.deepEqual(await page.evaluate(()=>[Route.total(),Officina.levels(),state.emblem]),[1,0,5]);
  await checkView('lab');await pic('lab');
  await tap('#rank50');await tap('.shop50 .wide');await page.locator('.myRank50').waitFor();await log('rank');await pic('rank');await page.selectOption('.switch51 select','5');await page.locator('#online50').waitFor({state:'detached'});await log('rank5');await tap('.storyTab51');await page.locator('.myRank50').waitFor();
  await tap('.shop50 .plain');await tap('.shop50 .primary');await page.locator('.shop50 .wide').waitFor();assert.equal(updates,4);
  await tap('.rankHead51 button');await tap('.bay50');await checkView('bay');await pic('bay');
  await page.evaluate(()=>{pop.close();home()});await tap('.unit50');await tap('.path50 button.primary:not(.levels50 button)');await page.locator('.pcTable').waitFor();
- for(let id of 'srmif')await tap('[data-act="ink:'+id+'"]');
+ for(let id of 'smifa')await tap('[data-act="ink:'+id+'"]');
  await page.locator('#made50').waitFor();await pic('machine1');await tap('.pcTicket .pcMain');await tap('[data-act="exit"]');assert.deepEqual(await page.evaluate(()=>[Route.total(),Officina.levels(),state.shop50.gift.length]),[1,1,0]);
   await page.evaluate(()=>{pop.close();state.cash=10000;state.labName='Cime e colori';state.picture='srmif';save();home()});
  await tap('.bay50');await tap('button.bnItem');await log('models');await tap('.pcModel');await log('machine');await tap('.frParcel');await tap('.frUnwrapped button');await checkView('book');await pic('book');
@@ -53,7 +53,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  for(let id of pieces.slice(2))await tap('[data-act="ink:'+id+'"]');
  await page.locator('#made50').waitFor();await log('fifth');await tap('.pcTicket .pcMain');await tap('.explain50 .primary');let order=await page.evaluate(()=>plates50[0][5][0]);for(let id of order.slice(0,2))await tap('[data-act="ink:'+id+'"]');await pic('cover');await tap('.peek51');await tap('[data-act="exit"]');
  assert.deepEqual(await page.evaluate(()=>[Route.total(),Officina.levels(),state.shop50.gift.length]),[1,5,0]);
- await page.evaluate(()=>{state.valley.scores=[3,3,3,3];state.valley.run=null;Route.next()});for(let id of 'omif')await tap('[data-act="ink:'+id+'"]');await page.locator('.pcTicket').waitFor();await pic('delivery');await tap('[data-act="exit"]');await tap('#joy');await log('gift');await tap('.art50 button');await tap('#pop>button:last-child');await tap('#studioStyle');await log('room');await pic('room');
+ await page.evaluate(()=>{state.valley.scores=[3,3,3,3];state.valley.run=null;Route.next()});for(let id of 'omif')await tap('[data-act="ink:'+id+'"]');await page.locator('.pcTicket').waitFor();await pic('delivery');await tap('.back51 button');await tap('#joy');await log('gift');await tap('.art50 button');await tap('#pop>button:last-child');await tap('#studioStyle');await log('room');await pic('room');
  await page.evaluate(()=>{Room.close();pop.close();home();Officina.open(0);Officina.play(0,0)});
  await page.setViewportSize({width:320,height:568});await checkView('short');await pic('short');
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{Route.leaveStation(); pop.close();home()});

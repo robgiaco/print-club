@@ -72,7 +72,7 @@ function open(m,section){
 }
 // The tour follows the position of each real control as the viewport changes.
 const tourSteps=[
- ['.sel50',T('La vecchia pressa','The old press'),T('Quanto ci metterai a farci la mano? Qui puoi metterti alla prova tutte le volte che vuoi.','How long until you get the hang of it? Try a challenge here whenever you feel like it.'),T('E qui accanto?','What goes next to it?')],
+ ['.sel50',T('La vecchia pressa','The old press'),T('Ti va di fare un altro giro? Sulla pressa puoi allenarti per conto tuo, anche tra un ordine e l’altro.','One more go? At the press you can practise on your own between orders.'),T('E qui accanto?','What goes next to it?')],
  ['.bay50',T('Un angolo tutto tuo','Room to grow'),T('Ci starebbe una ricamatrice. O un plotter. Quando avrai messo da parte abbastanza lire, scegli tu.','An embroidery machine would fit. Or a cutter. Once you’ve saved up, it’s your call.'),T('Sento bussare…','Someone’s knocking…')],
  ['go',T('È Ada, del rifugio','It’s Ada from the hut'),T('«Scusa, ho visto la luce accesa. Sei tu che disegni le montagne?»','“Sorry, I saw your light on. Are you the one who draws mountains?”'),T('Sì, entra!','Yes, come in!')]
 ];
@@ -143,7 +143,7 @@ function play(m,n){
  if(busy||!Number.isInteger(m)||!Number.isInteger(n)||!has(m)||!books[m]||n<0||n>books[m].stars.length||n>=100)return;
  data.last=m;
  const t=[0,1,2,-1,4,5,3,-1,-1,-1][m],k=n%5,entry={m,n,index:n,b:0,k,t,bet:false,title:names[m]+' · '+(n+1),layers:plates50[0][(n+13*m)%100][0]};
- let p=plates50[t]?.[n];
+ let p=plates50[t]?.[n];if(t===0){const first=[3,1,2,0];p=plates50[0][first[n]??n];entry.layers=p[0]}
  if(!t){entry.rack=p[1];entry.repair=n>=4&&k===4}
  if(t===1)entry.jars=p;
  if(t===2)entry.cut=p;

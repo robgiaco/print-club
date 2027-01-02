@@ -994,6 +994,8 @@ function celebrate(m){
  (frameIt?btn(Cue.roller+tr('Prova questa stampa sulla parete · Gratis'),'hang','pcHang pcCue','id="hangOrder"'):last&&m.fresh?Room.goalNote():'')+
  (party?btn(tr('Scegli il plotter · ')+item(2)[1]+' G →','equipment:2','pcMain'):last||!m.fresh?btn(!m.fresh||end?tr('Mappa dei livelli'):chapterDone?tr('Parti per ')+(i===5?tr('il Garda'):tr('la neve'))+' →':tr('Continua con ')+client(i+1)[0]+' →',!m.fresh||end?'map':'next','pcMain'):btn(tr('Avanti · ')+((m.n+1)%10===9?tr('Grande commessa'):names[codes[m.n+1]])+' →','continue','pcForward'))+'</div></div>';
  root.insertAdjacentHTML('beforeend',result);Post.fill(root);
+ const win=root.querySelector('.pcWin');
+ if(win&&!teamDemo&&!isPreview)win.insertAdjacentHTML('afterbegin','<div class="back51">'+svgBtn(tr('Laboratorio'),'home','exit')+'</div>');
  if(m.points===3)Finish.perfect(root.querySelector('.pcTicket'));
  if(last&&m.fresh&&!frameIt&&canBuy()&&goal()<10&&!Cue.done('machine'))root.querySelector('.pcTicket .pcGrowth')?.classList.add('pcCue');
  if(L.t===0)plot('done',L.layers+(has(17)&&m.points===3?'G':''),true);else if(piece)workPreview('pcsouvenir',piece);
