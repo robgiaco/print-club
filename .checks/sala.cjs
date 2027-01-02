@@ -9,9 +9,10 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
  const tap=async sel=>page.locator(sel).first().tap();
  try{
  await page.goto('http://localhost/sala.html#orbita');assert.equal(await page.title(),'Print Club · Sala prove');
- await pic('orbit');await tap('#grid');await pic('all');assert.equal(await page.locator('#tiles button').count(),12);
+ await pic('orbit');await page.goto('http://localhost/sala.html#tutti');await page.locator('#tiles button').first().waitFor();await pic('all');assert.equal(await page.locator('#tiles button').count(),12);
  await tap('#tiles button');await pic('ferri');await tap('.fav');await tap('#play');
- await page.mouse.move(120,390);await page.mouse.down();await page.mouse.move(280,380,{steps:10});await page.mouse.up();
+ let heatTest=await page.evaluate(()=>{held=true;for(let i=0;i<190;i++)advance(.01);let msg=document.getElementById('tip').textContent;held=false;for(let i=0;i<145;i++)advance(.01);return msg});assert.match(heatTest,/calda/i);console.log("CHECK heat and deep links");await tap('#keys button:last-child');
+ await page.mouse.move(120,390);await page.mouse.down();await page.mouse.move(280,380,{steps:10});await page.mouse.up();await pic('ferriPlay');
  await tap('#keys button');await tap('#overlay button');await tap('#next');
  for(let i=0;i<12;i++){
  await page.evaluate(i=>choose(i),i);

@@ -180,21 +180,22 @@ box(-33,4,66,13,4,'#102322',cream,1.25);box(-25,-9,50,18,4,grad(-8,17,v,'#dc7a36
 })}
 function shield(ctxX,y,t){if(t>0){c.beginPath();c.arc(ctxX,y,41,pi,2*pi);paint('#91ffda30',mint,3)}}
 function stampButton(cool,ready){let b=$('key0');if(!b||mode!=='play')return;let label=cool>0?'Attendi '+Math.ceil(cool)+' s':ready;if(b.textContent!==label){b.textContent=label;b.disabled=cool>0}}
-game('raffica','Ferri in volo','Pressa curva','Tieni premuto e scorri per coniare 12 stelle. Evita le scorie rosse.','Muoviti tenendo premuto. Lo scudo dura un secondo e si ricarica.',()=>{
- let x=180,to=180,shots=[],chips=[],cd=0,n=0,armor=0,cool=0,drop=1.6;
- const plates=each(12,i=>({i,row:Math.floor(i/4),col:i%4,dead:false}));
+game('raffica','Ferri in volo','Pressa curva','Tieni premuto e scorri per coniare 12 stelle. Solleva il dito per raffreddare la pressa.','Lascia prima del rosso. Due punti, due colpi. Usa lo scudo contro le scorie.',()=>{
+ let x=180,to=180,shots=[],chips=[],cd=0,n=0,armor=0,cool=0,drop=1.6,heat=0,jam=false;
+ const plates=each(12,i=>({i,row:Math.floor(i/4),col:i%4,dead:false,hp:i<4?2:1}));
  function pos(o){let k=time*(.94+n*.064)+o.row*1.65;return [180+(o.col-1.5)*63+Math.sin(k)*50,69+o.row*58+time*3.65+Math.cos(k+o.col*.55)*9]}
  function point(a){to=clamp(a,33,327)}
  return {down:point,move:point,action(){if(cool<=0){armor=1.25;cool=5;fx(180,420,.15)}},tick(d){
  if(steer())point(x+steer()*330*d);
  x+=clamp(to-x,-450*d,450*d);cd-=d;drop-=d;cool-=d;armor-=d;stampButton(cool,'Scudo');
- if((held||keyHeld.Space)&&cd<=0){shots.push({x,y:337});cd=.20;fx(620,130,.07,.017,'triangle')}
+ if(!(held||keyHeld.Space)){heat=Math.max(0,heat-d*(jam?5.5:8));if(!heat)jam=false}
+ else if(!jam&&cd<=0){shots.push({x,y:337});cd=.27;fx(620,130,.07,.017,'triangle');heat+=1;if(heat>=7){jam=true;heat=7;fx(240,60,.2);note('Pressa calda! Solleva il dito finché la barra si svuota.',1.4)}}
  let live=plates.filter(p=>!p.dead);
  if(drop<.45&&!live.some(o=>o.mark)){live[(Math.floor(time*5)+n)%live.length].mark=true}
  for(let o of live){let [a,b]=pos(o);if(b>310){end(false,'La fila è arrivata al banco.');return}
  if(o.mark&&drop<=0){o.mark=false;drop=1.22-n*.046;chips.push({x:a,y:b,vx:clamp((x-a)*.64,-79,79),vy:125+n*8})}
  let hit=shots.find(p=>Math.abs(p.x-a)<24&&Math.abs(p.y-b)<18);
- if(hit){hit.y=-50;o.dead=true;n++;add(100,a,b,gold,'+100');if(n===12)return end(true,'Dodici targhette pronte per la montagna.')}
+ if(hit){hit.y=-50;if(--o.hp>0){burst(a,b,cream,12);continue}o.dead=true;n++;add(100,a,b,gold,'+100');if(n===12)return end(true,'Dodici targhette pronte per la montagna.')}
  }
  for(let p of shots)p.y-=455*d;shots=shots.filter(p=>p.y>31);
  for(let o of chips){o.x+=o.vx*d;o.y+=o.vy*d;
@@ -205,12 +206,13 @@ game('raffica','Ferri in volo','Pressa curva','Tieni premuto e scorri per coniar
  disc(265,279,53,'#e78a48');for(let i=0;i<5;i++)box(211,274+i*8,108,2+i*.55,0,'#614a36');
  alps(325,'#45726b','#163633',cream);line([0,318,360,318],'#ffba6760',1.5);box(0,364,360,14,1,'#0c191e',pine,2);
  for(let j=0;j<3;j++){let os=plates.filter(o=>o.row===j&&!o.dead);if(os.length>1)line(os.flatMap(pos),'#e1c07e75',3)}
- for(let o of plates){if(o.dead)continue;let [a,b]=pos(o);tag(a,b,[red,gold,mint][o.row],Math.sin(clock*1.5+o.i)*.055);if(o.mark){text('!',a,b+22,16,red);line([a,b+31,a,b+41],red,2)}}
+ for(let o of plates){if(o.dead)continue;let [a,b]=pos(o);tag(a,b,[red,gold,mint][o.row],Math.sin(clock*1.5+o.i)*.055);if(o.hp===2){for(let j of [-1,1])disc(a+j*6,b+17,3.8,cream,ink,1)}if(o.mark){text('!',a,b+22,16,red);line([a,b+31,a,b+41],red,2)}}
  for(let p of shots)glow(gold,10,()=>box(p.x-3,p.y-7,6,15,3,cream,gold));
  for(let p of chips)glow(red,14,()=>{disc(p.x,p.y,8,red);text('×',p.x,p.y-1,15,ink)});
  if(mode==='demo'){for(let i=0;i<4;i++)star(180,332-i*24-(clock*45)%24,4,cream);for(let i=0;i<2;i++){let a=75+i*198;disc(a,220+mod(clock*33+i*24,94),7,red);text('×',a,219+mod(clock*33+i*24,94),14,ink)}} 
  if(!blink())press(x,358,gold);shield(x,358,armor);
- led('★  '+pad(n)+' / 12',pad(points)+' PT',life);banner(mode==='demo'?'←   SCORRI SUL BANCO   →':armor>0?'SCUDO ATTIVO':'TIENI PREMUTO PER SPARARE',402,mint)
+ led('★  '+pad(n)+' / 12',pad(points)+' PT',life);for(let j=0;j<7;j++)box(23+j*45,35,42,6,2,j<Math.ceil(heat)?heat>=5?red:gold:'#40625c');
+ banner(mode==='demo'?'←   SCORRI SUL BANCO   →':jam?'LASCIA PER RAFFREDDARE':armor>0?'SCUDO ATTIVO':heat>=5?'CALDA! SOLLEVA IL DITO':'TIENI PREMUTO PER SPARARE',402,jam||heat>=5?'#ff8e77':mint)
  }}
 },[['Scudo','a']]);
 game('orbita','Deriva orbitale','Pressa curva','Trascina per pilotare e sparare. Spezza gli scarti fino a liberare 12 stelle.','Tieni premuto per sparare, trascina per volare. Fuggi dai cerchi rossi con l’ipersalto.',()=>{
@@ -313,6 +315,7 @@ window.addEventListener('keydown',e=>{if($('menu').open)return;let k=e.code;if(k
 window.addEventListener('keyup',e=>delete keyHeld[e.code]);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('blur',pause);window.addEventListener('resize',fit);new ResizeObserver(fit).observe($('frame'));
+window.addEventListener('hashchange',()=>{if($('menu').open)$('menu').close();route()});
 function route(){let id=location.hash.slice(1);choose(Math.max(0,games.findIndex(g=>g.slug===id)),false);if(id==='tutti')openList()}
 
 const DX=[1,0,-1,0],DY=[0,1,0,-1];
@@ -328,7 +331,7 @@ game('inchiostro','Giro d’inchiostro','Pressa usata','Scorri per guidare il ru
  function turn(k){next=k}
  function step(){
  let to=px+py*5;inked.add(code(from,to));from=to;moves++;fx(350,480,.045,.02);
- if(to===12&&!used){freeze=4;used=true;burst(xx(px),yy(py),gold,20,'OrO'.toUpperCase())}
+ if(to===12&&!used){freeze=4;used=true;burst(xx(px),yy(py),gold,20,'ORO')}
  for(let k=0;k<19;k++)if(k%5<4&&!tiles.has(k)&&edges(k).every(e=>inked.has(e))){
  tiles.add(k);done++;add(185,xx(k%5)+32,yy(Math.floor(k/5))+32,gold,'+185');if(done>=6)return end(true,'La prima tiratura è pronta!')}
  }
